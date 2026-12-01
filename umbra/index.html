@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UMBRA – Outrun the Dark</title>
+  <meta name="description" content="A roguelike platformer in Lua/LÖVE. Run right, outpace the all-consuming darkness, defeat the Devourer.">
+  <link rel="icon" href="../umbra.svg">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #07060d; color: #cfc8e6; font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    header { max-width: 1280px; margin: 0 auto; padding: 18px 16px 10px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: 6px; color: #d9c7ff; }
+    .tag { color: #8f86ab; }
+    header nav { margin-left: auto; display: flex; gap: 14px; }
+    a { color: #ffcf80; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .stage { position: relative; width: 1280px; height: 720px; margin: 0 auto; background: #000; border: 1px solid #241d3a; border-radius: 6px; overflow: hidden; }
+    canvas { display: block; }
+    #canvas { visibility: hidden; position: absolute; top: 0; left: 0; }
+    #loadingCanvas { position: absolute; top: 0; left: 0; }
+    .info { max-width: 1280px; margin: 0 auto; padding: 14px 16px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .info h2 { font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: #a89bd0; margin: 0 0 6px; }
+    .info p, .info ul { margin: 0; color: #b3abcc; }
+    .info ul { padding-left: 18px; }
+    kbd { background: #1a1530; border: 1px solid #332a52; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; color: #e6dcff; }
+    button { background: #1a1530; color: #e6dcff; border: 1px solid #4a3d78; border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; }
+    button:hover { background: #2a2148; }
+    .narrow { display: none; max-width: 1280px; margin: 0 auto; padding: 10px 16px; color: #ffb3c0; }
+    @media (max-width: 1300px) { .narrow { display: block; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>UMBRA</h1><span class="tag">Outrun the all-consuming dark</span>
+    <nav>
+      <button onclick="goFullScreen()">Fullscreen</button>
+      <a href="umbra.love" download>Desktop download (.love)</a>
+      <a href="https://github.com/jont2k/umbra">Source</a>
+      <a href="../">← Portfolio</a>
+    </nav>
+  </header>
+  <p class="narrow">The game runs at 1280×720. On a smaller window, use Fullscreen or zoom the page out.</p>
+  <div class="stage">
+    <canvas id="loadingCanvas" oncontextmenu="event.preventDefault()" width="1280" height="720"></canvas>
+    <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+  </div>
+  <section class="info">
+    <div>
+      <h2>Controls</h2>
+      <ul>
+        <li><kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> / <kbd>Space</kbd> jump · <kbd>S</kbd> drop</li>
+        <li>Mouse aim · <b>Left click</b> shoot</li>
+        <li><b>Right click</b> / <kbd>Shift</kbd> skill · <kbd>Q</kbd> / wheel swap weapon</li>
+        <li><kbd>Esc</kbd> pause</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Goal</h2>
+      <p>The darkness is coming from the left. Run right through a freshly generated level, grab weapons, skills and shrine boons, and defeat the Devourer at the end. Red zones and lines show where an enemy attack is about to land.</p>
+    </div>
+    <div>
+      <h2>Co-op</h2>
+      <p>The browser version is singleplayer only. For online co-op (up to 4 players), install <a href="https://love2d.org">LÖVE 11.4+</a> and open the desktop download.</p>
+    </div>
+  </section>
+
+  <script>
+    function goFullScreen() {
+      var c = document.getElementById("canvas");
+      (c.requestFullscreen || c.webkitRequestFullscreen || c.mozRequestFullScreen).call(c);
+    }
+    var loadingContext = document.getElementById('loadingCanvas').getContext('2d');
+    function drawLoadingText(text) {
+      var c = loadingContext.canvas;
+      loadingContext.fillStyle = "#07060d";
+      loadingContext.fillRect(0, 0, c.width, c.height);
+      loadingContext.textAlign = 'center';
+      loadingContext.fillStyle = "#d9c7ff";
+      loadingContext.font = 'bold 64px system-ui, sans-serif';
+      loadingContext.fillText("UMBRA", c.width / 2, c.height / 2 - 30);
+      loadingContext.fillStyle = "#8f86ab";
+      loadingContext.font = '20px system-ui, sans-serif';
+      loadingContext.fillText(text, c.width / 2, c.height / 2 + 20);
+    }
+    window.onload = function () { window.focus(); };
+    window.onclick = function () { window.focus(); };
+    window.addEventListener("keydown", function (e) {
+      if ([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) e.preventDefault();
+    }, false);
+
+    var Module = {
+      arguments: ["./game.love"],
+      INITIAL_MEMORY: 67108864,
+      printErr: console.error.bind(console),
+      canvas: (function () {
+        var canvas = document.getElementById('canvas');
+        canvas.addEventListener("webglcontextlost", function (e) { alert('WebGL context lost. Please reload the page.'); e.preventDefault(); }, false);
+        return canvas;
+      })(),
+      setStatus: function (text) {
+        if (text) {
+          drawLoadingText(text);
+        } else if (Module.remainingDependencies === 0) {
+          document.getElementById('loadingCanvas').style.display = 'none';
+          document.getElementById('canvas').style.visibility = 'visible';
+        }
+      },
+      totalDependencies: 0,
+      remainingDependencies: 0,
+      monitorRunDependencies: function (left) {
+        this.remainingDependencies = left;
+        this.totalDependencies = Math.max(this.totalDependencies, left);
+        Module.setStatus(left ? 'Loading... (' + (this.totalDependencies - left) + '/' + this.totalDependencies + ')' : 'Ready.');
+      }
+    };
+    Module.setStatus('Downloading...');
+    window.onerror = function () {
+      Module.setStatus('Something went wrong. Try reloading the page.');
+      Module.setStatus = function (text) { if (text) Module.printErr('[post-exception status] ' + text); };
+    };
+    var applicationLoad = function () { Love(Module); };
+  </script>
+  <script src="game.js"></script>
+  <script async src="love.js" onload="applicationLoad(this)"></script>
+</body>
+</html>
