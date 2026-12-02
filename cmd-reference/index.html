@@ -31,7 +31,7 @@ h2{font-size:26px;line-height:1.15;margin:0 0 6px}
 .tab{display:flex;align-items:center;gap:8px;background:var(--con);height:32px;margin-top:8px;padding:0 14px;border-radius:8px 8px 0 0;font:13px var(--sans);color:#f0f0f0}
 .tab svg{width:16px;height:16px}
 .ctl{margin-left:auto;display:flex}.ctl span{width:46px;height:40px;display:grid;place-items:center;color:#bbb;font-size:13px}
-.out{font:15px/1.5 var(--mono);padding:14px 18px 4px;height:clamp(300px,46vh,480px);overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.out{position:relative;font:15px/1.5 var(--mono);padding:14px 18px 4px;height:clamp(300px,46vh,480px);overflow-y:auto;white-space:pre-wrap;word-break:break-word}
 .out .pr,.inl .pr{color:var(--cink)}
 .out .card{margin:2px 0 14px}
 .out .ttl b{color:#fff;font-weight:600}
@@ -74,7 +74,14 @@ kbd{font:12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;b
 .cmd[open]{border-color:var(--acc)}
 .body{padding:2px 16px 16px;border-top:1px solid var(--line)}
 .lbl{font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
-.syn{margin:0;font:14px/1.5 var(--mono);background:var(--bg);padding:10px 12px;border-radius:6px;white-space:pre-wrap}
+.syn{background:var(--bg);border-radius:6px;padding:2px 12px}.syn code{display:block;font:14px/1.5 var(--mono);padding:8px 0;color:var(--ink)}.syn code+code{border-top:1px dashed var(--line)}
+.opts{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:15px}
+.opts dt,.opts dd{margin:0;padding:7px 12px;border-bottom:1px solid var(--line)}
+.opts dt{font:600 14px/1.45 var(--mono);background:var(--bg);max-width:24em;overflow-wrap:anywhere}
+.opts dt:nth-last-of-type(1),.opts dd:last-child{border-bottom:0}
+.hist{margin:12px 0 0;font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 12px}
+.hist b{color:var(--ink);font-weight:600}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.opts dt{border-bottom:0;max-width:none;padding-bottom:2px}.opts dd{padding-top:2px}}
 .ex{list-style:none;margin:0;padding:0}
 .ex li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
 .ex li:last-child{border:0}
@@ -99,7 +106,7 @@ td:first-child code{font-weight:600;white-space:nowrap}
 <header class="band hero"><div class="wrap">
 <a href="../" style="display:inline-block;color:var(--mute);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:4px 10px;margin-bottom:18px">← Jon. T</a>
 <h1>Windows Command Prompt, command by command</h1>
-<p class="lede" id="lede">Type a command below to see what it does, its syntax and real examples, or browse every command by group further down.</p>
+<p class="lede" id="lede">Type a command below to see every syntax form, every switch, real examples and its version history, or browse by group further down.</p>
 
 <div class="win" id="win" aria-label="Interactive command prompt">
   <div class="bar"><div class="tab"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2" fill="#2b2b2b" stroke="#6a6a6a"/><path d="M4 6l2.5 2L4 10" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M8 10.5h4" stroke="#fff" stroke-width="1.4"/></svg>Command Prompt</div><div class="ctl" aria-hidden="true"><span>&#8212;</span><span>&#9633;</span><span>&#10005;</span></div></div>
@@ -113,9 +120,10 @@ td:first-child code{font-weight:600;white-space:nowrap}
 <main class="band" style="padding-top:12px"><div class="wrap">
 <h2>Browse all commands</h2>
 <div class="tools">
-  <input type="search" id="fq" placeholder="Filter by name or what it does, e.g. port, hash, permissions" aria-label="Filter commands">
+  <input type="search" id="fq" placeholder="Filter by name, switch or purpose, e.g. port, /mir, hash, floppy" aria-label="Filter commands">
   <label class="tg"><input type="checkbox" id="onlyB"> Built into cmd.exe</label>
   <label class="tg"><input type="checkbox" id="onlyA"> Needs admin</label>
+  <label class="tg"><input type="checkbox" id="incL" checked> Include legacy</label>
   <span id="count"></span>
 </div>
 <div class="chips" id="chips"></div>
@@ -136,618 +144,2847 @@ td:first-child code{font-weight:600;white-space:nowrap}
 </div></section>
 
 <footer class="band foot"><div class="wrap">
-<p>Flags: <b>Built-in</b> means the command lives inside cmd.exe (no separate .exe). <b>Admin</b> means run the window as administrator. Every command accepts <code>/?</code> for its full help. Official reference: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands">Microsoft Windows Commands</a>.</p>
+<p>Flags: <b>Built-in</b> means the command lives inside cmd.exe (no separate .exe). <b>Admin</b> means run the window as administrator. <b>Legacy</b> commands are gone from current Windows; their History line says when they existed. "NT-family" means Windows NT, 2000, XP and everything since; "command extensions" are cmd.exe's enhanced features, on by default since Windows 2000. Every command accepts <code>/?</code> for its full help. Official reference: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands">Microsoft Windows Commands</a>.</p>
 </div></footer>
 
 <script type="text/plain" id="data">
 ## dir | files | b
 List the files and subfolders in a directory.
-> dir [path] [/a[:attrs]] [/s] [/b] [/o[:order]] [/p] [/q]
+> DIR [drive:][path][filename] [/A[[:]attributes]] [/B] [/C] [/D] [/L] [/N] [/O[[:]sortorder]] [/P] [/Q] [/R] [/S] [/T[[:]timefield]] [/W] [/X] [/4]
+- [drive:][path][filename] :: Drive, folder or files to list; wildcards allowed
+- /A[[:]attributes] :: Only files with these attributes: D folders, R read-only, H hidden, A ready for archiving, S system, I not content indexed, L reparse points, O offline; a - prefix means NOT. /A alone shows everything
+- /B :: Bare format: names only, no heading or summary
+- /C :: Thousands separator in sizes (default); /-C turns it off
+- /D :: Wide format sorted by column
+- /L :: Lowercase names
+- /N :: Long list format with names on the far right
+- /O[[:]sortorder] :: Sort by N name, S size, E extension, D date and time, G folders first; a - prefix reverses
+- /P :: Pause after each screenful
+- /Q :: Show the owner of each file
+- /R :: Show alternate data streams
+- /S :: Include every subfolder
+- /T[[:]timefield] :: Which time to show and sort by: C created, A last accessed, W last written
+- /W :: Wide list format
+- /X :: Show 8.3 short names beside long names
+- /4 :: Four-digit years
 $ dir ;; List the current folder
 $ dir /s /b *.pdf ;; Every PDF below here, as bare paths
 $ dir /a:h /o:-s ;; Hidden files, largest first
+@ MS-DOS 1.0 onward. /S, /B, /O, /A and /L arrived in MS-DOS 5.0; /Q, /N, /X, /T, /4 and /R are Windows NT-family additions. The DIRCMD environment variable presets switches, e.g. set DIRCMD=/O:GN.
 ## cd,chdir | files | b
 Show the current directory or move to another one.
-> cd [/d] [drive:][path]
+> CHDIR [/D] [drive:][path]
+> CHDIR [..]
+> CD [/D] [drive:][path]
+> CD [..]
+- /D :: Also change the current drive
+- .. :: The parent folder
+- \ :: The root of the current drive
+- drive: :: Show the current folder on that drive without switching to it
+- (no argument) :: Print the current drive and folder
 $ cd .. ;; Up one level
 $ cd /d D:\Projects ;; Change drive and folder in one step
 $ cd ;; Print the current path
+@ MS-DOS 2.0 onward. With command extensions (on by default since Windows 2000) spaces in the path need no quotes and the name's case is matched to the disk. /D is NT-family only.
 ## md,mkdir | files | b
 Create a directory, including any missing parent folders.
-> mkdir [drive:]path
+> MKDIR [drive:]path
+> MD [drive:]path
+- [drive:]path :: Folder to create; several folders can be listed
 $ mkdir src\components\ui ;; Builds the whole chain at once
+$ md "New Folder" Archive Logs ;; Several at once
+@ MS-DOS 2.0 onward. Creating a whole chain in one go needs command extensions (Windows NT-family); MS-DOS needed one MD per level.
 ## rd,rmdir | files | b
 Remove a directory.
-> rmdir [/s] [/q] [drive:]path
+> RMDIR [/S] [/Q] [drive:]path
+> RD [/S] [/Q] [drive:]path
+- /S :: Also remove every file and subfolder inside
+- /Q :: Quiet: don't ask to confirm /S
 $ rmdir old ;; Only works if the folder is empty
 $ rmdir /s /q build ;; Delete the folder and everything in it, no prompt
+@ MS-DOS 2.0 onward. /S and /Q are NT-family; on MS-DOS 6 and Windows 9x use DELTREE instead.
 ## copy | files | b
 Copy one or more files to another location, or join files together.
-> copy [/y] [/v] [/b] source [+ source2] [destination]
+> COPY [/D] [/V] [/N] [/Y | /-Y] [/Z] [/L] [/A | /B] source [/A | /B] [+ source [/A | /B] [+ ...]] [destination [/A | /B]]
+- source :: File or files to copy; wildcards allowed
+- /A :: Treat as ASCII text (copying stops at the first Ctrl+Z)
+- /B :: Treat as binary
+- /D :: Allow the destination to be created decrypted
+- destination :: Folder and/or new name
+- /V :: Verify that new files are written correctly
+- /N :: Use short 8.3 names
+- /Y :: Overwrite without asking
+- /-Y :: Ask before overwriting
+- /Z :: Restartable mode for network copies
+- /L :: Copy a symbolic link itself, not its target
+- + :: Join several sources into one destination
 $ copy report.docx D:\Backup\
 $ copy /y *.txt D:\Notes\ ;; Overwrite without asking
 $ copy /b part1.bin + part2.bin whole.bin ;; Join two files
+$ copy con notes.txt ;; Type text, end with Ctrl+Z then Enter
+@ MS-DOS 1.0 onward. /Y and /-Y since MS-DOS 6.2, where COPYCMD presets them. /Z, /D, /N and /L are NT-family additions.
 ## xcopy | files |
-Copy files and whole folder trees. Still common, but robocopy is better for big jobs.
-> xcopy source [destination] [/s] [/e] [/i] [/h] [/y] [/d[:date]]
+Copy files and whole folder trees. Microsoft now recommends ROBOCOPY for big jobs.
+> XCOPY source [destination] [/A | /M] [/D[:date]] [/P] [/S [/E]] [/V] [/W] [/C] [/I] [/Q] [/F] [/L] [/G] [/H] [/R] [/T] [/U] [/K] [/N] [/O] [/X] [/Y] [/-Y] [/Z] [/B] [/J] [/EXCLUDE:file1[+file2][+file3]...] [/COMPRESS]
+- /A :: Only files with the archive attribute; leave it set
+- /M :: Only files with the archive attribute, then clear it
+- /D[:m-d-y] :: Only files changed on or after the date; /D alone copies only files newer than the destination's
+- /EXCLUDE:file1[+file2] :: Text files of strings; any path containing one of them is skipped
+- /P :: Ask before creating each file
+- /S :: Copy folders and subfolders, except empty ones
+- /E :: Copy all subfolders, including empty ones
+- /V :: Verify each new file
+- /W :: Wait for a key press before copying
+- /C :: Keep going after errors
+- /I :: When copying several files to a destination that doesn't exist, assume it is a folder
+- /Q :: Don't list file names
+- /F :: Show full source and destination names
+- /L :: List what would be copied, without copying
+- /G :: Allow encrypted files to go to a destination that doesn't support encryption
+- /H :: Include hidden and system files
+- /R :: Overwrite read-only files
+- /T :: Create the folder structure only (add /E for empty folders)
+- /U :: Only copy files that already exist in the destination
+- /K :: Keep attributes (normally read-only is cleared)
+- /N :: Use short names
+- /O :: Copy ownership and ACLs
+- /X :: Also copy audit settings (implies /O)
+- /Y :: Overwrite without asking
+- /-Y :: Ask before overwriting
+- /Z :: Restartable network mode
+- /B :: Copy the symbolic link itself, not its target
+- /J :: Unbuffered I/O, for very large files
+- /COMPRESS :: Request network compression (Windows 11 and Server 2022)
 $ xcopy C:\site D:\site /e /i /y ;; Copy the tree including empty folders
 $ xcopy C:\src D:\src /d /s ;; Copy only files newer than the destination's
+$ xcopy C:\proj D:\proj /t /e ;; Folder skeleton only
+@ MS-DOS 3.2 onward. /Y and /-Y since MS-DOS 6.2. /H, /K, /R and /N came with Windows 95 and NT; /O, /X, /Z, /B, /J and /COMPRESS are NT-family additions.
 ## robocopy | files |
-Robust file copy with mirroring, retries, multithreading and logging. Exit codes below 8 mean success.
-> robocopy source destination [files] [/e] [/mir] [/z] [/mt[:n]] [/r:n] [/w:n] [/log:file]
+Robust file copy with mirroring, retries, multithreading and logging. Exit codes below 8 mean success (0 nothing copied, 1 files copied, 2 extras found, 4 mismatches).
+> ROBOCOPY source destination [file [file]...] [options]
+- file :: Files to copy (wildcards; default *.*)
+- /S :: Copy subfolders, not empty ones
+- /E :: Copy subfolders, including empty ones
+- /LEV:n :: Only the top n levels of the tree
+- /Z :: Restartable mode
+- /B :: Backup mode (uses backup privilege to bypass permissions)
+- /ZB :: Restartable mode; fall back to backup mode if access is denied
+- /J :: Unbuffered I/O for large files
+- /EFSRAW :: Copy encrypted files in raw EFS mode
+- /COPY:flags :: What to copy for files: D data, A attributes, T timestamps, S security (ACLs), O owner, U auditing, X skip alternate streams. Default DAT
+- /DCOPY:flags :: What to copy for folders: D data, A attributes, T timestamps, E extended attributes, X skip alternate streams. Default DA
+- /SEC :: Same as /COPY:DATS
+- /COPYALL :: Same as /COPY:DATSOU
+- /NOCOPY :: Copy no file info (use with /PURGE)
+- /NODCOPY :: Copy no folder info
+- /SECFIX :: Fix security on all files, even skipped ones
+- /TIMFIX :: Fix timestamps on all files, even skipped ones
+- /PURGE :: Delete destination files and folders that no longer exist in the source
+- /MIR :: Mirror a tree (/E plus /PURGE)
+- /MOV :: Move files (delete from source after copying)
+- /MOVE :: Move files and folders
+- /A+:[RASHCNET] :: Add these attributes to copied files
+- /A-:[RASHCNET] :: Remove these attributes from copied files
+- /CREATE :: Create the folder tree and zero-length files only
+- /FAT :: Create destination files with 8.3 names
+- /256 :: Turn off support for paths longer than 256 characters
+- /MON:n :: Watch the source; run again after more than n changes
+- /MOT:m :: Watch the source; run again every m minutes if changed
+- /RH:hhmm-hhmm :: Run hours: when new copies may start
+- /PF :: Check run hours per file, not per pass
+- /IPG:n :: Inter-packet gap in ms, to spare bandwidth on slow lines
+- /SJ :: Copy junctions as junctions
+- /SL :: Copy symbolic links as links
+- /MT[:n] :: Multithreaded copy with n threads (1–128, default 8)
+- /NOOFFLOAD :: Copy without Windows Copy Offload
+- /COMPRESS :: Request network compression
+- /A :: Only files with the archive attribute
+- /M :: Only files with the archive attribute, then clear it
+- /IA:[RASHCNETO] :: Include only files with any of these attributes
+- /XA:[RASHCNETO] :: Exclude files with any of these attributes
+- /XF file [file]... :: Exclude files by name, path or wildcard
+- /XD dirs [dirs]... :: Exclude folders by name or path
+- /XC :: Exclude changed files
+- /XN :: Exclude newer files
+- /XO :: Exclude older files
+- /XX :: Exclude extra files and folders (only in the destination)
+- /XL :: Exclude lonely files and folders (only in the source)
+- /IS :: Include same files
+- /IT :: Include tweaked files
+- /MAX:n :: Exclude files bigger than n bytes
+- /MIN:n :: Exclude files smaller than n bytes
+- /MAXAGE:n :: Exclude files older than n days or a YYYYMMDD date
+- /MINAGE:n :: Exclude files newer than n days or a date
+- /MAXLAD:n :: Exclude files not used since n days or a date
+- /MINLAD:n :: Exclude files used since n days or a date
+- /XJ :: Exclude junction points
+- /XJD :: Exclude junction points for folders
+- /XJF :: Exclude junction points for files
+- /FFT :: Assume FAT file times (2-second precision)
+- /DST :: Allow for 1-hour daylight saving time differences
+- /R:n :: Retries on failed copies (default 1,000,000)
+- /W:n :: Seconds between retries (default 30)
+- /REG :: Save /R and /W as defaults in the registry
+- /TBD :: Wait for share names to be defined (retry error 67)
+- /LFSM :: Low free space mode: pause when the destination is nearly full
+- /L :: List only; don't copy, delete or timestamp anything
+- /X :: Report all extra files
+- /V :: Verbose: also show skipped files
+- /TS :: Include source timestamps in the output
+- /FP :: Include full path names
+- /BYTES :: Show sizes in bytes
+- /NS :: No file sizes
+- /NC :: No file classes
+- /NFL :: No file list
+- /NDL :: No folder list
+- /NP :: No progress percentage
+- /ETA :: Show estimated time of arrival
+- /LOG:file :: Write to a log file (overwrite)
+- /LOG+:file :: Append to a log file
+- /UNILOG:file :: Unicode log (overwrite); /UNILOG+: appends
+- /TEE :: Output to the console as well as the log
+- /NJH :: No job header
+- /NJS :: No job summary
+- /UNICODE :: Unicode output
+- /JOB:name :: Read parameters from a job file
+- /SAVE:name :: Save parameters to a job file
+- /QUIT :: Quit after processing the command line (to check parameters)
+- /NOSD :: No source folder given (job files)
+- /NODD :: No destination folder given (job files)
+- /IF :: Include the following files (job files)
 $ robocopy C:\Data E:\Data /mir /mt:8 ;; Mirror; also deletes extra files at the destination
 $ robocopy C:\Photos E:\Photos *.jpg /e /r:2 /w:5 /log:copy.log
-$ robocopy \\server\share D:\local /z /e ;; Restartable copy over a network
+$ robocopy \\server\share D:\local /z /e /xd node_modules .git
+$ robocopy C:\Big D:\Big /e /l /njh /njs ;; Dry run
+@ Windows NT 4 Resource Kit; built in since Windows Vista and Server 2008. /MT since Windows 7; /COMPRESS in Windows 11 and Server 2022.
 ## move | files | b
 Move files, or rename a directory.
-> move [/y | /-y] source destination
+> MOVE [/Y | /-Y] [drive:][path]filename1[,...] destination
+> MOVE [/Y | /-Y] [drive:][path]dirname1 dirname2
+- filename1 :: File or files to move
+- destination :: New location; for a single file it can include a new name
+- dirname1 dirname2 :: Rename a folder
+- /Y :: Overwrite without asking
+- /-Y :: Ask before overwriting
 $ move *.log C:\Logs\
 $ move "Old Name" "New Name" ;; Rename a folder
+@ MS-DOS 6.0 onward. COPYCMD presets /Y.
 ## ren,rename | files | b
 Rename a file or folder in place. It cannot move it.
-> ren [drive:][path]oldname newname
+> RENAME [drive:][path]filename1 filename2
+> REN [drive:][path]filename1 filename2
+- filename1 :: Current name; wildcards allowed
+- filename2 :: New name, without a drive or path; wildcards map character by character
 $ ren notes.txt notes-2026.txt
 $ ren *.jpeg *.jpg ;; Change extensions in bulk
+@ MS-DOS 1.0 onward. Renaming folders is NT-family.
 ## del,erase | files | b
 Delete files. They skip the Recycle Bin.
-> del [/p] [/f] [/s] [/q] [/a[:attrs]] names
+> DEL [/P] [/F] [/S] [/Q] [/A[[:]attributes]] names
+> ERASE [/P] [/F] [/S] [/Q] [/A[[:]attributes]] names
+- names :: Files or folders; a folder deletes the files in it (not the folder)
+- /P :: Ask before each file
+- /F :: Force-delete read-only files
+- /S :: Delete matching files in every subfolder
+- /Q :: Quiet: no prompt for global wildcards
+- /A[[:]attributes] :: Select by attributes: R read-only, S system, H hidden, A archive, I not indexed, L reparse points, O offline; a - prefix means NOT
 $ del temp.txt
 $ del /s /q *.tmp ;; Every .tmp below here, quietly
 $ del /f /a:r locked.txt ;; Include read-only files
+@ MS-DOS 1.0 onward. /P since MS-DOS 4.0; /F, /S, /Q and /A are NT-family.
 ## type | files | b
 Print the contents of a text file.
-> type [drive:][path]filename
+> TYPE [drive:][path]filename
+- filename :: One or more files; with several, each name is shown as a header
 $ type config.ini
 $ type a.txt b.txt > both.txt ;; Concatenate two files
+@ MS-DOS 1.0 onward. Several files and wildcards are NT-family.
 ## more | files |
 Show output one screen at a time.
-> command | more   or   more [/e] file
+> MORE [/E [/C] [/P] [/S] [/Tn] [+n]] < [drive:][path]filename
+> command-name | MORE [/E [/C] [/P] [/S] [/Tn] [+n]]
+> MORE /E [/C] [/P] [/S] [/Tn] [+n] [files]
+- /E :: Enable extended features
+- /C :: Clear the screen before each page
+- /P :: Expand form-feed characters
+- /S :: Squeeze runs of blank lines into one
+- /Tn :: Expand tabs to n spaces (default 8)
+- +n :: Start at line n
+- At the -- More -- prompt :: Space next page, Enter next line, P n next n lines, S n skip n lines, F next file, Q quit, = line number, ? help
 $ dir /s | more ;; Space for the next page, Q to quit
-$ more < log.txt
+$ more /e /s +10 log.txt ;; Start at line 10, squeeze blank lines
+@ MS-DOS 2.0 onward. Extended features are NT-family.
 ## tree | files |
 Draw the folder structure as a tree.
-> tree [drive:][path] [/f] [/a]
+> TREE [drive:][path] [/F] [/A]
+- /F :: Show the files in each folder
+- /A :: Use ASCII instead of line-drawing characters
 $ tree /f ;; Include files, not just folders
 $ tree C:\Projects /a > tree.txt ;; Plain ASCII, saved to a file
+@ MS-DOS 3.2 onward.
 ## attrib | files |
-Show or change file attributes: read-only, hidden, system, archive.
-> attrib [+r|-r] [+a|-a] [+s|-s] [+h|-h] [path] [/s [/d]]
+Show or change file attributes: read-only, hidden, system, archive and more.
+> ATTRIB [+R | -R] [+A | -A] [+S | -S] [+H | -H] [+O | -O] [+I | -I] [+X | -X] [+P | -P] [+U | -U] [+B | -B] [drive:][path][filename] [/S [/D]] [/L]
+- + / - :: Set or clear the attribute
+- R :: Read-only
+- A :: Archive
+- S :: System
+- H :: Hidden
+- O :: Offline
+- I :: Not content indexed
+- X :: No scrub (ReFS)
+- V :: Integrity (ReFS; shown, not settable here)
+- P :: Pinned: OneDrive keeps it on this device
+- U :: Unpinned: OneDrive keeps it online only
+- B :: SMR blob
+- /S :: Matching files in this folder and every subfolder
+- /D :: Process folders too
+- /L :: Act on a symbolic link itself, not its target
 $ attrib +h secret.txt ;; Hide a file
 $ attrib -h -s -r E:\*.* /s /d ;; Unhide everything on a USB stick
+$ attrib -u +p "C:\Users\you\OneDrive\Docs" /s /d ;; Keep a OneDrive folder offline
+@ MS-DOS 3.0 onward (R only at first; A in 3.2; S and H in 5.0). O and I arrived with NT; X, V, P, U and B are Windows 8 and 10-era additions.
 ## find | files |
 Search for a fixed text string in files or in piped output.
-> find [/i] [/c] [/n] [/v] "string" [file...]
+> FIND [/V] [/C] [/N] [/I] [/OFF[LINE]] "string" [[drive:][path]filename[ ...]]
+- /V :: Lines that do NOT contain the string
+- /C :: Only count matching lines
+- /N :: Show line numbers
+- /I :: Ignore case
+- /OFF[LINE] :: Don't skip files with the offline attribute
+- "string" :: Text to find, in double quotes (no wildcards)
 $ tasklist | find /i "chrome" ;; Filter another command's output
 $ find /c /v "" data.csv ;; Count the lines in a file
+@ MS-DOS 2.0 onward. /I since MS-DOS 5.0.
 ## findstr | files |
 Search files with regular expressions, like a basic grep.
-> findstr [/s] [/i] [/r] [/n] [/m] [/c:"string"] pattern files
+> FINDSTR [/B] [/E] [/L] [/R] [/S] [/I] [/X] [/V] [/N] [/M] [/O] [/P] [/F:file] [/C:string] [/G:file] [/D:dir list] [/A:color attributes] [/OFF[LINE]] strings [[drive:][path]filename[ ...]]
+- /B :: Match at the start of a line
+- /E :: Match at the end of a line
+- /L :: Literal search strings
+- /R :: Regular expressions (default)
+- /S :: Search this folder and every subfolder
+- /I :: Ignore case
+- /X :: Lines that match exactly
+- /V :: Lines that don't match
+- /N :: Line numbers
+- /M :: File names only
+- /O :: Character offset before each line
+- /P :: Skip files with non-printable characters
+- /OFF[LINE] :: Don't skip offline files
+- /A:attr :: Colour for file names, two hex digits
+- /F:file :: Read the list of files from a file (/ for the console)
+- /C:string :: One literal search string, spaces included
+- /G:file :: Read search strings from a file
+- /D:dir;dir :: Search a semicolon-separated list of folders
+- strings :: Space-separated alternatives (unless /C)
+- Regex :: . any character, * zero or more of the previous, ^ line start, $ line end, [class], [^class], [x-y] range, \x escape, \<xyz word start, xyz\> word end
 $ findstr /s /i /n "TODO" *.js ;; Recursive, case-insensitive, with line numbers
 $ findstr /r "^ERROR.*timeout" app.log
-$ findstr /m /s "connectionString" *.config ;; List matching file names only
+$ findstr /m /s "connectionString" *.config ;; Matching file names only
+@ Windows NT 4 Resource Kit; built in since Windows 2000. No + or | in its regex.
 ## fc | files |
 Compare two files and show the differences.
-> fc [/b] [/c] [/n] [/w] file1 file2
+> FC [/A] [/C] [/L] [/LBn] [/N] [/OFF[LINE]] [/T] [/U] [/W] [/nnnn] [drive1:][path1]filename1 [drive2:][path2]filename2
+> FC /B [drive1:][path1]filename1 [drive2:][path2]filename2
+- /A :: Abbreviated output: first and last line of each block of differences
+- /B :: Binary comparison
+- /C :: Ignore case
+- /L :: Compare as ASCII text
+- /LBn :: Stop after n consecutive mismatched lines (default 100)
+- /N :: Line numbers (text mode)
+- /OFF[LINE] :: Don't skip offline files
+- /T :: Don't expand tabs to spaces
+- /U :: Compare as Unicode text
+- /W :: Compress runs of whitespace
+- /nnnn :: Lines that must match after a difference to resync (default 2)
 $ fc /n old.txt new.txt ;; Show line numbers
 $ fc /b a.bin b.bin ;; Binary compare
+@ MS-DOS 2.0 onward.
 ## comp | files |
 Compare two files byte by byte.
-> comp [file1] [file2] [/a] [/l] [/n=lines]
-$ comp a.dat b.dat
+> COMP [data1] [data2] [/D] [/A] [/L] [/N=number] [/C] [/OFF[LINE]] [/M]
+- data1, data2 :: Files to compare (prompts if left out)
+- /D :: Show differences in decimal
+- /A :: Show differences as characters
+- /L :: Show line numbers
+- /N=number :: Compare only the first n lines
+- /C :: Ignore case
+- /OFF[LINE] :: Don't skip offline files
+- /M :: Don't ask to compare more files
+$ comp a.dat b.dat /m
+@ PC DOS 1.0 / MS-DOS onward.
+## sort | files |
+Sort lines of text from a file or piped input.
+> SORT [/R] [/+n] [/M kilobytes] [/L locale] [/REC recordbytes] [[drive1:][path1]filename1] [/T [drive2:][path2]] [/O [drive3:][path3]filename3]
+- /R :: Reverse order
+- /+n :: Start comparing at character n
+- /M kb :: Memory to use
+- /L locale :: Only "C" (binary order) is supported
+- /REC n :: Max characters per line (default 4096, up to 65535)
+- /T path :: Folder for temporary files
+- /O file :: Write output to a file (faster than redirecting)
+$ sort names.txt /o sorted.txt
+$ dir /b | sort /r
+@ MS-DOS 2.0 onward.
+## replace | files |
+Replace files in a destination with same-named files from a source, or add new ones.
+> REPLACE [drive1:][path1]filename [drive2:][path2] [/A] [/P] [/R] [/W]
+> REPLACE [drive1:][path1]filename [drive2:][path2] [/P] [/R] [/S] [/W] [/U]
+- /A :: Add only files missing from the destination (not with /S or /U)
+- /P :: Ask before each file
+- /R :: Also replace read-only files
+- /S :: Replace in every subfolder of the destination
+- /W :: Wait for you to insert a disk
+- /U :: Only replace files older than the source
+$ replace C:\new\*.dll C:\App /u ;; Update older DLLs only
+@ MS-DOS 3.2 onward.
 ## where | files |
 Find an executable or file on the PATH or under a folder.
-> where [/r dir] [/q] [/t] pattern
+> WHERE [/R dir] [/Q] [/F] [/T] pattern...
+- /R dir :: Search recursively from dir
+- /Q :: Quiet: exit code only (0 found, 1 not found)
+- /F :: Quote the results
+- /T :: Show size and modified date and time
+- pattern :: Name or wildcard
+- $env:pattern :: Search the folders in an environment variable
+- path:pattern :: Search a semicolon list of folders
 $ where python ;; Which python.exe wins on PATH
 $ where /r C:\ *.iso ;; Search a whole drive
+$ where $JAVA_HOME:java.exe
+@ Windows Server 2003 Resource Kit; built in since Windows Vista.
 ## pushd,popd | files | b
 Remember the current directory and jump elsewhere; popd jumps back.
-> pushd [path]   then   popd
+> PUSHD [path | ..]
+> POPD
+- path :: Folder to change to; a UNC path gets a temporary drive letter (from Z: down)
+- (no argument) :: List the saved folders (with extensions)
+- POPD :: Return to the last pushed folder and remove any temporary drive
 $ pushd \\server\share ;; Maps a temporary drive letter for a network path
 $ popd
+@ Windows NT onward. UNC support needs command extensions. $+ in PROMPT shows how deep the stack is.
 ## mklink | files | b
 Create symbolic links, hard links or directory junctions. Symlinks need admin or Developer Mode.
-> mklink [/d | /h | /j] link target
+> MKLINK [[/D] | [/H] | [/J]] link target
+- /D :: Directory symbolic link (the default is a file symlink)
+- /H :: Hard link (files only, same volume)
+- /J :: Directory junction (local volumes)
+- link :: Name of the new link
+- target :: Path it points to (relative or absolute)
 $ mklink /j C:\dev D:\Development ;; Junction, no admin needed
 $ mklink /d C:\Games\Data E:\GameData ;; Directory symbolic link
 $ mklink /h copy.txt original.txt ;; Hard link
+@ Windows Vista onward. Developer Mode allows symlinks without admin since Windows 10 version 1703. XP used the Resource Kit's linkd or Sysinternals junction.
 ## subst | files |
 Map a folder to a virtual drive letter.
-> subst [drive: [path]] | [drive: /d]
+> SUBST [drive1: [drive2:]path]
+> SUBST drive1: /D
+- drive1: :: Virtual drive letter
+- [drive2:]path :: Folder to map
+- /D :: Remove the virtual drive
+- (no arguments) :: List current mappings
 $ subst Z: C:\Users\you\Documents\Work
 $ subst Z: /d ;; Remove the mapping
+@ MS-DOS 3.1 onward. Mappings last until you sign out or restart.
 ## forfiles | files |
 Select files by name and age, then run a command on each one.
-> forfiles [/p path] [/m mask] [/s] [/d [+|-]date|days] [/c "command"]
+> FORFILES [/P pathname] [/M searchmask] [/S] [/C command] [/D [+ | -] {MM/dd/yyyy | dd}]
+- /P path :: Start folder (default the current one)
+- /M mask :: Search mask (default *)
+- /S :: Include subfolders
+- /C "command" :: Command per file (default "cmd /c echo @file"); use 0xHH for special characters
+- @file @fname @ext :: Name with extension, name only, extension only (quoted)
+- @path @relpath :: Full path, path relative to /P
+- @isdir @fsize @fdate @ftime :: TRUE if folder, size in bytes, date, time
+- /D [+|-]date|days :: Changed on or after (+) or on or before (-) a date, or n days ago
 $ forfiles /p C:\Logs /m *.log /d -30 /c "cmd /c del @path" ;; Delete logs older than 30 days
 $ forfiles /m *.txt /c "cmd /c echo @fname @fsize"
+@ Windows NT Resource Kit; built in since Server 2003 and Vista. The Resource Kit version used dashes: forfiles -pC:\Logs -m*.log -d-30 -c"cmd /c del @FILE".
 ## tar | files |
-Create and extract archives, including .zip files (Windows 10 1803 and later).
-> tar -c|-x|-t [-v] [-z] -f archive [files]
+Create and extract archives, including .zip files.
+> tar {-c | -r | -u} [options] -f archive [files | folders]
+> tar {-x | -t} [options] -f archive [patterns]
+- -c :: Create a new archive
+- -r :: Append files
+- -u :: Append only files newer than the copy in the archive
+- -x :: Extract
+- -t :: List contents
+- -f file :: Archive file (- means standard input or output)
+- -v :: Verbose
+- -z / -j / -J :: gzip / bzip2 / xz compression
+- -a :: Pick format and compression from the archive's extension (.zip, .tar.gz, .7z)
+- --format fmt :: ustar, pax, cpio, shar, zip, 7zip
+- -C dir :: Change to dir first
+- -k :: Don't overwrite existing files
+- -m :: Don't restore modification times
+- -O :: Extract to standard output
+- -p :: Keep permissions
+- --exclude pattern :: Skip matching files
+- --strip-components n :: Remove n leading path parts when extracting
+- -T file :: Read the list of names from a file
 $ tar -xf archive.zip ;; Extract here
 $ tar -czf backup.tar.gz project ;; Create a gzipped tarball
+$ tar -a -cf site.zip site ;; Create a .zip
 $ tar -tf archive.tar ;; List the contents
+@ Windows 10 version 1803 onward (libarchive bsdtar).
 ## expand | files |
-Extract files from .cab archives.
-> expand source.cab -F:files destination
+Extract files from .cab archives and compressed setup files (name.ex_).
+> EXPAND [-R] source destination
+> EXPAND -R source [destination]
+> EXPAND -I source [destination]
+> EXPAND -D source.cab [-F:files]
+> EXPAND source.cab -F:files destination
+- -R :: Rename expanded files (restore the last character, e.g. .ex_ to .exe)
+- -I :: Rename and ignore folder structure
+- -D :: List the files in a .cab
+- -F:files :: Files to take from a .cab (wildcards allowed)
 $ expand drivers.cab -F:* C:\Drivers
+$ expand -f:* update.msu C:\Extracted
+@ MS-DOS 5.0 onward for compressed files; .cab support from Windows 95 and NT.
 ## compact | files |
 Show or change NTFS compression on files and folders.
-> compact [/c | /u] [/s[:dir]] [/a] [/q] [/exe[:algorithm]] [files]
+> COMPACT [/C | /U] [/S[:dir]] [/A] [/I] [/F] [/Q] [/EXE[:algorithm]] [/CompactOs[:option] [/WinDir:dir]] [filename [...]]
+- /C :: Compress
+- /U :: Uncompress
+- /S[:dir] :: Include subfolders
+- /A :: Include hidden and system files
+- /I :: Keep going after errors
+- /F :: Force (re)compression, even of compressed files
+- /Q :: Report only the essentials
+- /EXE[:algorithm] :: Compression for files that are mostly read: XPRESS4K (default), XPRESS8K, XPRESS16K, LZX
+- /CompactOs[:query | always | never] :: Compress the whole operating system
+- /WinDir:dir :: Offline Windows folder (with /CompactOs:query)
+- (no arguments) :: Show compression state
 $ compact /c /s:C:\Archive ;; Compress a folder tree
 $ compact /c /exe:lzx game.exe ;; Stronger compression for program files
+$ compact /compactos:query
+@ Windows NT onward. /EXE and /CompactOs since Windows 10.
+## print | files |
+Send a text file to a printer.
+> PRINT [/D:device] [[drive:][path]filename[...]]
+- /D:device :: Printer, e.g. LPT1 or \\server\printer
+- MS-DOS-only switches :: /B buffer size, /U /M /S timing ticks, /Q queue size, /T empty the queue, /C cancel, /P add files
+$ print /d:\\office\laser readme.txt
+@ MS-DOS 2.0 onward. NT-family keeps only /D.
 ## chkdsk | disk | a
 Check a volume for file system errors and bad sectors.
-> chkdsk [volume] [/f] [/r] [/x] [/scan]
+> CHKDSK [volume[[path]filename]]] [/F] [/V] [/R] [/X] [/I] [/C] [/L[:size]] [/B] [/scan] [/spotfix] [/sdcleanup] [/offlinescanandfix] [/freeorphanedchains] [/markclean] [/perf] [/forceofflinefix]
+- volume :: Drive letter, mount point or volume name
+- filename :: FAT/FAT32 only: files to check for fragmentation
+- /F :: Fix errors (locks the volume; on C: schedules a check at restart)
+- /V :: FAT: full path of every file; NTFS: cleanup messages
+- /R :: Find bad sectors and recover readable data (implies /F)
+- /L[:size] :: NTFS: show or change the log file size in KB
+- /X :: Force a dismount first (implies /F)
+- /I :: NTFS: lighter index checking
+- /C :: NTFS: skip cycle checks in the folder structure
+- /B :: NTFS: re-evaluate bad clusters (implies /R)
+- /scan :: NTFS: online scan while the volume stays in use
+- /forceofflinefix :: NTFS with /scan: queue every repair for offline
+- /perf :: NTFS with /scan: use more resources to finish faster
+- /spotfix :: NTFS: quick offline fix of queued problems
+- /sdcleanup :: NTFS: remove unused security descriptors (implies /F)
+- /offlinescanandfix :: Run an offline scan and fix
+- /freeorphanedchains :: FAT/FAT32/exFAT: free orphaned cluster chains
+- /markclean :: FAT/FAT32/exFAT: mark clean if no corruption is found
 $ chkdsk C: ;; Read-only check
 $ chkdsk D: /f /r ;; Fix errors and recover bad sectors
-$ chkdsk C: /scan ;; Online scan without a reboot (NTFS)
+$ chkdsk C: /scan ;; Online scan, no reboot
+@ MS-DOS 1.0 onward. MS-DOS had only /F and /V; MS-DOS 6.2 recommended SCANDISK for repairs. /R, /X, /I, /C, /L are NT-family; /scan, /spotfix, /perf and the others arrived in Windows 8.
+## chkntfs | disk | a
+Show or change whether CHKDSK runs at startup.
+> CHKNTFS volume [...]
+> CHKNTFS /D
+> CHKNTFS /T[:time]
+> CHKNTFS /X volume [...]
+> CHKNTFS /C volume [...]
+- volume :: Show whether the volume is dirty (a boot-time check is due)
+- /D :: Restore default boot-time behaviour
+- /T[:time] :: Show or set the countdown before autochk runs
+- /X :: Exclude volumes from the boot-time check
+- /C :: Schedule a boot-time check
+$ chkntfs C:
+$ chkntfs /x D: ;; Never check D: at startup
+@ Windows 2000 onward.
 ## diskpart | disk | a
 Interactive disk, partition and volume manager. Mistakes here erase data.
-> diskpart, then: list disk · select disk n · list volume · clean · create partition primary · format fs=ntfs quick · assign
+> DISKPART [/s script] [/?]
+- /s script :: Run DiskPart commands from a text file
+- LIST DISK | PARTITION | VOLUME | VDISK :: Show objects
+- SELECT DISK n | PARTITION n | VOLUME n|letter | VDISK FILE=path :: Set focus
+- DETAIL DISK | PARTITION | VOLUME | VDISK :: Details of the selected object
+- CLEAN [ALL] :: Remove all partitions (ALL also zeroes every sector)
+- CONVERT GPT | MBR | DYNAMIC | BASIC :: Change partition style or disk type
+- CREATE PARTITION PRIMARY | EXTENDED | LOGICAL | EFI | MSR [SIZE=MB] [OFFSET=KB] [ID=type] :: Create a partition
+- CREATE VOLUME SIMPLE | STRIPE | RAID | MIRROR [SIZE=MB] [DISK=n,...] :: Dynamic volumes
+- CREATE VDISK FILE=path MAXIMUM=MB [TYPE=FIXED | EXPANDABLE] :: Create a VHD or VHDX
+- ATTACH VDISK [READONLY] / DETACH VDISK :: Mount or unmount a virtual disk
+- DELETE PARTITION | VOLUME | DISK [OVERRIDE] :: Delete
+- EXTEND [SIZE=MB] [DISK=n] :: Grow the selected volume into free space
+- SHRINK [DESIRED=MB] [MINIMUM=MB] [QUERYMAX] :: Shrink the selected volume
+- FORMAT [FS=NTFS | FAT32 | EXFAT | REFS] [LABEL="name"] [UNIT=size] [QUICK] [OVERRIDE] :: Format the selected volume
+- ASSIGN [LETTER=x | MOUNT=path] :: Give a drive letter or mount point
+- REMOVE [LETTER=x | MOUNT=path | ALL] :: Take a letter or mount point away
+- ACTIVE / INACTIVE :: Mark an MBR partition as bootable or not
+- ATTRIBUTES DISK | VOLUME [SET | CLEAR] [READONLY | HIDDEN | NODEFAULTDRIVELETTER | SHADOWCOPY] :: Disk and volume flags
+- ONLINE / OFFLINE DISK | VOLUME :: Bring online or take offline
+- SET ID=type [OVERRIDE] :: Change the partition type (MBR byte or GPT GUID)
+- GPT ATTRIBUTES=n :: GPT partition attributes
+- UNIQUEID DISK [ID=signature | GUID] :: Show or set the disk ID
+- RESCAN :: Look for new disks
+- AUTOMOUNT [ENABLE | DISABLE | SCRUB] :: Automatic mounting of new volumes
+- SAN [POLICY=OnlineAll | OfflineAll | OfflineShared] :: SAN policy
+- RECOVER / REPAIR / BREAK / ADD / IMPORT :: Dynamic disk tasks
+- FILESYSTEMS :: File systems the volume can use
+- HELP [command] / REM / EXIT :: Help, comments in scripts, leave
 $ diskpart ;; Opens its own DISKPART> prompt
 $ list disk
 $ select disk 1
+$ clean ;; Wipes the selected disk's partitions
+@ Windows 2000 onward, replacing FDISK. SHRINK arrived in Vista; VDISK in Windows 7.
 ## format | disk | a
 Format a volume with a file system. Erases everything on it.
-> format volume [/fs:ntfs|fat32|exfat] [/v:label] [/q] [/a:size]
+> FORMAT volume [/FS:file-system] [/V:label] [/Q] [/L[:state]] [/A:size] [/C] [/I:state] [/X] [/P:passes] [/S:state] [/DAX[:state]] [/LogSize[:size]] [/NoRepairLogs]
+> FORMAT volume [/V:label] [/Q] [/F:size] [/P:passes]
+> FORMAT volume [/V:label] [/Q] [/T:tracks /N:sectors] [/P:passes]
+> FORMAT volume [/V:label] [/Q] [/P:passes]
+> FORMAT volume [/Q]
+- volume :: Drive letter, mount point or volume name
+- /FS:fs :: FAT, FAT32, exFAT, NTFS, UDF or ReFS
+- /V:label :: Volume label
+- /Q :: Quick format (no zeroing or bad-sector scan)
+- /C :: NTFS: compress new files by default
+- /X :: Force a dismount first
+- /R:revision :: UDF: version 1.02, 1.50, 2.00, 2.01 or 2.50
+- /D :: UDF 2.50: duplicate metadata
+- /L[:enable | disable] :: NTFS: large file records
+- /S:enable | disable :: Short (8.3) file names
+- /A:size :: Allocation unit (cluster) size, e.g. 4096 or 64K
+- /F:size :: Floppy size (360, 720, 1.2, 1.44, 2.88)
+- /T:tracks /N:sectors :: Floppy geometry
+- /P:count :: Zero every sector, then overwrite count more times with random data
+- /I:enable | disable :: ReFS: integrity streams
+- /DAX[:enable | disable] :: NTFS: direct access storage mode
+- /LogSize[:size] :: NTFS log size in KB
+- /NoRepairLogs :: NTFS: no repair logs
 $ format E: /fs:exfat /q /v:USB ;; Quick-format a flash drive
+$ format F: /fs:ntfs /a:64k /q
+@ MS-DOS 1.0 onward. DOS-era switches /S (copy system files), /B, /U (unconditional), /1, /4 and /8 are gone; /S now means short names. Since Vista a full format zeroes the disk. FORMAT won't create FAT32 volumes larger than 32 GB.
 ## label | disk |
 Create, change or delete a volume label.
-> label [drive:] [label]
+> LABEL [drive:][label]
+> LABEL [/MP] [volume] [label]
+- /MP :: Treat volume as a mount point or volume name
+- (no label) :: Prompts; pressing Enter alone deletes the label
 $ label E: BACKUP
+@ MS-DOS 3.1 onward.
 ## vol | disk | b
 Show a volume's label and serial number.
-> vol [drive:]
+> VOL [drive:]
 $ vol C:
+@ MS-DOS 2.0 onward.
+## mountvol | disk | a
+Create, delete or list volume mount points.
+> MOUNTVOL [drive:]path volumename
+> MOUNTVOL [drive:]path /D
+> MOUNTVOL [drive:]path /L
+> MOUNTVOL [drive:]path /P
+> MOUNTVOL /R | /N | /E
+> MOUNTVOL drive: /S
+- path volumename :: Mount a volume (\\?\Volume{GUID}\) at a folder or drive letter
+- /D :: Remove the mount point
+- /L :: Show the volume name for a mount point
+- /P :: Remove the mount point and take the volume offline
+- /R :: Remove stale mount point folders and registry settings
+- /N :: Turn off automatic mounting of new volumes
+- /E :: Turn it back on
+- /S :: Mount the EFI system partition on a drive letter
+- (no arguments) :: List every volume name
+$ mountvol
+$ mountvol S: /s ;; Open the EFI partition as S:
+@ Windows 2000 onward. /S on UEFI systems only.
 ## fsutil | disk | a
-Low-level file system tasks: drive info, free space, dirty bit, test files.
-> fsutil subcommand ...
+Low-level file system tasks: drive info, free space, dirty bit, test files and more.
+> FSUTIL command [subcommand] [parameters]
+- 8dot3name :: Query or set short-name creation; strip short names
+- behavior :: Query or set file-system behaviour, e.g. disablelastaccess, disabledeletenotify (TRIM), symlinkevaluation
+- devdrv :: Dev Drive settings (Windows 11)
+- dirty :: Query or set a volume's dirty bit (forces a boot-time CHKDSK)
+- file :: createnew, setvaliddata, queryextents, queryfileid, setshortname, setzerodata, layout and more
+- fsinfo :: drives, drivetype, volumeinfo, ntfsinfo, refsinfo, sectorinfo, statistics
+- hardlink :: create, list
+- objectid :: Object identifiers
+- quota :: Disk quotas
+- repair :: NTFS self-healing state and queries
+- reparsepoint :: query, delete
+- resource :: Transactional Resource Manager
+- sparse :: setflag, queryflag, queryrange, setrange
+- storagereserve :: Reserved storage
+- tiering :: Storage tier flags
+- transaction :: Transactional NTFS
+- usn :: Change journal: createjournal, queryjournal, readdata, enumdata, deletejournal
+- volume :: diskfree, dismount, allocationreport, list, flush
+- wim :: WIM-backed files
 $ fsutil fsinfo drives
 $ fsutil volume diskfree C:
 $ fsutil file createnew test.bin 1073741824 ;; 1 GB empty test file
-$ fsutil dirty query C:
+$ fsutil behavior query disabledeletenotify ;; 0 means TRIM is on
+@ Windows XP onward.
 ## defrag | disk | a
 Optimize drives: defragment hard disks, retrim SSDs.
-> defrag volume [/a] [/o] [/l] [/u] [/v]
+> DEFRAG volume [/A] [/D] [/K] [/L] [/O] [/X] [/B] [/T] [/G] [/H] [/M [n]] [/U] [/V] [/I n]
+> DEFRAG /C | /E volumes [options]
+- /A :: Analyze only
+- /B :: Boot optimization
+- /C :: Every volume
+- /D :: Traditional defragmentation (the default on hard disks)
+- /E :: Every volume except those listed
+- /G :: Optimize storage tiers
+- /H :: Normal priority (default is low)
+- /I n :: With /G: spend at most n seconds per volume
+- /K :: Slab consolidation (thin-provisioned volumes)
+- /L :: Retrim (SSD)
+- /M [n] :: Run on each volume in parallel, up to n threads
+- /O :: The right optimization for each media type
+- /T :: Track an operation already running
+- /U :: Show progress
+- /V :: Verbose statistics
+- /X :: Free-space consolidation
 $ defrag C: /a ;; Analyze only
 $ defrag C: /o /u ;; Optimize the right way for the media type, with progress
 $ defrag C: /l ;; Retrim an SSD
+@ MS-DOS 6.0 onward (a full-screen program). Windows XP's command line was defrag volume [-a] [-f] [-v]; the current switches came with Windows 7 and 8.
 ## convert | disk | a
-Convert a FAT or FAT32 volume to NTFS without losing data.
-> convert volume /fs:ntfs
+Convert a FAT or FAT32 volume to NTFS without losing data. There's no way back.
+> CONVERT volume /FS:NTFS [/V] [/CvtArea:filename] [/NoSecurity] [/X]
+- /FS:NTFS :: Target file system
+- /V :: Verbose
+- /CvtArea:file :: Contiguous placeholder file to hold the MFT
+- /NoSecurity :: Give everyone access to the converted files
+- /X :: Force a dismount first
 $ convert E: /fs:ntfs
+@ Windows NT onward.
 ## vssadmin | disk | a
 Manage Volume Shadow Copies used by restore points and backups.
-> vssadmin list shadows | list writers | list shadowstorage | delete shadows ...
+> VSSADMIN command [options]
+- list shadows [/For=vol] [/Shadow=id] :: Existing shadow copies
+- list shadowstorage [/For=vol | /On=vol] :: Space used and allowed
+- list volumes / list writers / list providers :: Volumes, VSS writers, providers
+- delete shadows /For=vol [/Oldest | /All | /Shadow=id] [/Quiet] :: Delete shadow copies
+- resize shadowstorage /For=vol /On=vol /MaxSize=size | UNBOUNDED | n% :: Limit the space
+- create shadow /For=vol :: Server editions only
+- add shadowstorage / revert shadow / query reverts :: Server editions only
 $ vssadmin list shadows
-$ vssadmin list shadowstorage
+$ vssadmin resize shadowstorage /for=C: /on=C: /maxsize=10%
+@ Windows XP onward.
 ## manage-bde | disk | a
 Manage BitLocker drive encryption.
-> manage-bde -status | -on | -off | -lock | -unlock | -protectors ...
+> MANAGE-BDE -parameter [arguments]
+- -status [vol] :: Encryption state
+- -on vol [protectors] [-UsedSpaceOnly] [-EncryptionMethod m] [-SkipHardwareTest] :: Encrypt
+- -off vol :: Decrypt
+- -pause / -resume vol :: Pause or resume encryption
+- -lock / -unlock vol [-RecoveryPassword p | -RecoveryKey path | -Password] :: Lock or unlock data drives
+- -autounlock -enable | -disable | -ClearAllKeys vol :: Auto-unlock data drives
+- -protectors -get | -add | -delete | -disable | -enable | -adbackup | -aadbackup vol :: Key protectors (TPM, password, recovery password, startup key)
+- -SetIdentifier / -ForceRecovery / -changepassword / -changepin / -changekey / -KeyPackage / -upgrade vol :: Other tasks
+- -WipeFreeSpace (-w) vol :: Wipe free space
+- -ComputerName name :: Act on another computer
 $ manage-bde -status
-$ manage-bde -protectors -get C: ;; Show protectors and recovery key IDs
+$ manage-bde -protectors -get C: ;; Protectors and recovery key IDs
+$ manage-bde -protectors -disable C: -rebootcount 1 ;; Suspend for one restart (BIOS updates)
+@ Windows Vista (as manage-bde.wsf script); manage-bde.exe since Windows 7.
 ## systeminfo | sys |
 Detailed summary of OS, hardware, installed updates and network.
-> systeminfo [/s computer] [/fo table|list|csv]
+> SYSTEMINFO [/S system [/U username [/P [password]]]] [/FO format] [/NH]
+- /S system :: Remote computer
+- /U [domain\]user :: Run as this user
+- /P [password] :: Password (prompts if left blank)
+- /FO format :: TABLE, LIST (default) or CSV
+- /NH :: No column headers (TABLE and CSV)
 $ systeminfo
 $ systeminfo | findstr /b /c:"OS Name" /c:"OS Version" /c:"Total Physical Memory"
+@ Windows XP Professional onward.
 ## ver | sys | b
 Show the Windows version number.
-> ver
+> VER
 $ ver
+@ MS-DOS 2.0 onward.
 ## hostname | sys |
-Print the computer's name.
-> hostname
+Print the computer's name. It can't change it (use Settings or PowerShell's Rename-Computer).
+> HOSTNAME
 $ hostname
+@ Windows NT onward.
 ## date,time | sys | b
 Show or set the system date and time.
-> date [/t]   time [/t]
+> DATE [/T | date]
+> TIME [/T | time]
+- /T :: Print only, don't prompt for a new value
+- date :: New date in the locale's format (admin)
+- time :: New time as hh:mm[:ss[.hh]] (admin)
 $ date /t ;; Print without prompting for a new value
 $ echo %date% %time%
+@ MS-DOS 1.0 onward. /T needs command extensions.
 ## reg | sys |
 Query, add, delete, export and import registry keys. Changes under HKLM need admin.
-> reg query|add|delete|copy|export|import|compare keyname [/v value] [/t type] [/d data] [/f]
+> REG QUERY KeyName [/v [ValueName] | /ve] [/s] [/f Data [/k] [/d] [/c] [/e]] [/t Type] [/z] [/se Separator] [/reg:32 | /reg:64]
+> REG ADD KeyName [/v ValueName | /ve] [/t Type] [/s Separator] [/d Data] [/f] [/reg:32 | /reg:64]
+> REG DELETE KeyName [/v ValueName | /ve | /va] [/f] [/reg:32 | /reg:64]
+> REG COPY KeyName1 KeyName2 [/s] [/f] [/reg:32 | /reg:64]
+> REG SAVE KeyName FileName [/y] [/reg:32 | /reg:64]
+> REG RESTORE KeyName FileName [/reg:32 | /reg:64]
+> REG LOAD KeyName FileName [/reg:32 | /reg:64]
+> REG UNLOAD KeyName
+> REG COMPARE KeyName1 KeyName2 [/v ValueName | /ve] [/oa | /od | /os | /on] [/s] [/reg:32 | /reg:64]
+> REG EXPORT KeyName FileName [/y] [/reg:32 | /reg:64]
+> REG IMPORT FileName [/reg:32 | /reg:64]
+> REG FLAGS KeyName [QUERY | SET [DONT_VIRTUALIZE] [DONT_SILENT_FAIL] [RECURSE_FLAG]] [/reg:32 | /reg:64]
+- KeyName :: [\\Machine\]ROOT\Subkey; roots HKLM, HKCU, HKCR, HKU, HKCC (remote: HKLM and HKU only)
+- /v name :: Value name
+- /ve :: The default (unnamed) value
+- /va :: Every value under the key
+- /s :: Recurse into subkeys (query, copy, compare); separator for REG_MULTI_SZ (add)
+- /f :: Force without prompting (add, delete, copy); search data (query)
+- /k /d /c /e :: Query search: key names only, data only, case-sensitive, exact match
+- /t type :: REG_SZ, REG_MULTI_SZ, REG_EXPAND_SZ, REG_DWORD, REG_QWORD, REG_BINARY, REG_NONE
+- /d data :: Data to set
+- /z :: Verbose: show type numbers
+- /se char :: Separator in REG_MULTI_SZ output (default \0)
+- /reg:32 | /reg:64 :: 32-bit or 64-bit registry view
+- /y :: Overwrite an existing file
+- /oa /od /os /on :: Compare output: all, differences (default), matches, none
+- SAVE / RESTORE / LOAD / UNLOAD :: Hive files: back up, restore, mount under HKLM or HKU, unmount
+- FLAGS :: Registry virtualization flags
 $ reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" ;; Your startup programs
 $ reg add HKCU\Software\MyApp /v Theme /t REG_SZ /d dark /f
 $ reg export HKCU\Software\MyApp myapp.reg
+$ reg load HKLM\Offline D:\Windows\System32\config\SOFTWARE ;; Edit an offline hive
+@ Windows 2000 Resource Kit; built in since Windows XP. Before that: regedit /s file.reg to import silently and regedit /e file.reg key to export.
 ## winget | sys |
 Windows Package Manager: search, install and upgrade apps.
-> winget search|install|upgrade|uninstall|list|show [query] [--id id]
+> WINGET command [options]
+- install query [--id id] [-e] [--version v] [--scope user | machine] [-h | --silent] [--source s] [--override "args"] :: Install a package
+- search query [--id] [--name] [--tag] [--command] :: Find packages
+- show query :: Package details and installer info
+- list [query] [--upgrade-available] :: Installed apps
+- upgrade [query] [--all] [--include-unknown] :: Upgrade apps
+- uninstall query [--purge] :: Remove an app
+- repair query :: Repair an app
+- download query :: Download the installer only
+- export -o file / import -i file :: Save or restore a list of apps
+- pin add | remove | list :: Hold an app at a version
+- source list | add | remove | update | reset :: Package sources
+- configure file :: Apply a WinGet Configuration file
+- hash file / validate manifest :: Tools for package authors
+- settings / features :: Settings and experimental features
+- --accept-package-agreements --accept-source-agreements :: Skip licence prompts in scripts
 $ winget search vscode
 $ winget install --id Git.Git -e
 $ winget upgrade --all
+@ Windows 10 version 1809 onward and Windows 11, through the App Installer package (1.0 released in 2021).
 ## msiexec | sys |
 Install, repair or uninstall .msi packages, optionally silently.
-> msiexec /i|/x|/f package.msi [/qn] [/norestart] [/l*v log.txt]
+> MSIEXEC /i | /a | /j{u | m} | /x | /f[options] package [/qn | /qb | /passive | /quiet] [/norestart] [/l*v log] [PROPERTY=value]
+> MSIEXEC /p patch | /update patches | /uninstall patch /package product
+- /i package :: Install or configure
+- /a package :: Administrative install (network image)
+- /j[u | m] package [/t transform] [/g language] :: Advertise for the user (u) or all users (m)
+- /x package | ProductCode :: Uninstall
+- /f[p | o | e | d | c | a | u | m | s | v] package :: Repair: p missing files, o older version, e equal or older, d different, c checksum, a force all, u/m user/machine registry, s shortcuts, v re-cache
+- /p patch :: Apply a patch (.msp)
+- /update patches :: Apply updates (semicolon list)
+- /uninstall patch /package product :: Remove a patch
+- /q[n | b | r | f] :: UI level: none, basic, reduced, full
+- /quiet :: No UI
+- /passive :: Progress bar only
+- /norestart / /promptrestart / /forcerestart :: Restart behaviour
+- /l[i | w | e | a | r | u | c | m | o | p | v | x | + | ! | *] log :: Logging; /l*v logs everything verbosely
+- /t transform :: Apply a transform (.mst)
+- PROPERTY=value :: Public properties, e.g. INSTALLDIR="C:\App" ALLUSERS=1
+- /y dll / /z dll :: Call DllRegisterServer / DllUnregisterServer
 $ msiexec /i setup.msi /qn /norestart ;; Silent install
 $ msiexec /x setup.msi /l*v uninstall.log
+$ msiexec /fa setup.msi ;; Force reinstall of every file
+@ Windows Installer 1.0 (Windows 2000; a download for 95, 98 and NT 4). /quiet, /passive and the restart switches since Installer 3.0.
 ## driverquery | sys |
 List installed device drivers.
-> driverquery [/v] [/si] [/fo table|list|csv]
+> DRIVERQUERY [/S system [/U username [/P [password]]]] [/FO format] [/NH] [/SI] [/V]
+- /S /U /P :: Remote computer and credentials
+- /FO format :: TABLE (default), LIST or CSV
+- /NH :: No header
+- /SI :: Signing information
+- /V :: Verbose (not with /SI)
 $ driverquery /fo csv > drivers.csv
-$ driverquery /si ;; Show whether each driver is signed
+$ driverquery /si ;; Whether each driver is signed
+@ Windows XP onward.
+## pnputil | sys | a
+Add, remove and list driver packages and devices.
+> PNPUTIL /add-driver inf [/subdirs] [/install] [/reboot]
+> PNPUTIL /delete-driver oemN.inf [/uninstall] [/force] [/reboot]
+> PNPUTIL /export-driver oemN.inf | * folder
+> PNPUTIL /enum-drivers | /enum-devices [filters] | /enum-classes | /enum-interfaces | /enum-containers
+> PNPUTIL /disable-device | /enable-device | /restart-device | /remove-device id [/reboot]
+> PNPUTIL /scan-devices
+- /add-driver inf :: Add driver packages (wildcards; /subdirs searches folders; /install installs on matching devices)
+- /delete-driver oemN.inf :: Remove a package (/uninstall from devices first, /force even if in use)
+- /export-driver :: Copy packages out of the driver store
+- /enum-drivers :: Third-party driver packages
+- /enum-devices [/connected | /disconnected] [/class c] [/problem] [/drivers] [/ids] [/relations] :: Devices
+- /disable-device /enable-device /restart-device /remove-device :: Control a device by instance ID
+- /scan-devices :: Scan for hardware changes
+- Old syntax :: -a inf (add), -i (install), -d oemN.inf (delete), -f (force), -e (enumerate), still accepted
+$ pnputil /enum-drivers
+$ pnputil /add-driver C:\Drivers\*.inf /subdirs /install
+$ pnputil /export-driver * D:\DriverBackup ;; Back up all third-party drivers
+@ Windows Vista onward; the long-form switches since Windows 10 version 1607.
 ## powercfg | sys |
 Power plans, sleep diagnostics and battery reports. Some options need admin.
-> powercfg /list | /setactive guid | /batteryreport | /energy | /requests | /hibernate on|off
+> POWERCFG /COMMAND [ARGUMENTS]
+- /LIST, /L :: Power plans
+- /QUERY, /Q [scheme [subgroup [setting]]] :: Plan settings
+- /CHANGE, /X setting value :: Quick set: monitor-timeout-ac/dc, disk-timeout-ac/dc, standby-timeout-ac/dc, hibernate-timeout-ac/dc (minutes)
+- /SETACTIVE, /S guid :: Activate a plan (aliases SCHEME_MIN, SCHEME_MAX, SCHEME_BALANCED)
+- /GETACTIVESCHEME :: The current plan
+- /SETACVALUEINDEX / /SETDCVALUEINDEX scheme sub setting value :: Plugged-in / battery value
+- /CHANGENAME guid name [description] :: Rename a plan
+- /DUPLICATESCHEME guid [newguid] :: Copy a plan
+- /DELETE, /D guid :: Delete a plan
+- /DELETESETTING sub setting :: Delete a setting
+- /IMPORT file [guid] / /EXPORT file guid :: Load or save plans
+- /ALIASES :: Aliases for GUIDs
+- /GETSECURITYDESCRIPTOR / /SETSECURITYDESCRIPTOR :: Who can change plans
+- /HIBERNATE, /H on | off | /type reduced | full :: Hibernation and hiberfil.sys size
+- /AVAILABLESLEEPSTATES, /A :: Supported sleep states
+- /DEVICEQUERY flag :: Devices matching a flag, e.g. wake_armed
+- /DEVICEENABLEWAKE / /DEVICEDISABLEWAKE "device" :: Allow or block a device waking the PC
+- /LASTWAKE :: What last woke the PC
+- /WAKETIMERS :: Active wake timers
+- /REQUESTS :: What is blocking sleep or display-off
+- /REQUESTSOVERRIDE [type name request] :: Ignore a power request
+- /ENERGY [/OUTPUT file] [/DURATION s] :: Energy efficiency report
+- /BATTERYREPORT [/OUTPUT file] [/DURATION days] :: Battery history report
+- /SLEEPSTUDY [/OUTPUT file] :: Modern Standby report
+- /SYSTEMSLEEPDIAGNOSTICS / /SYSTEMPOWERREPORT :: Sleep transition diagnostics
+- /SRUMUTIL :: Energy estimation data
+- /POWERTHROTTLING disable | reset /path exe :: Power throttling per app
 $ powercfg /batteryreport ;; Writes battery-report.html to the current folder
 $ powercfg /requests ;; What is keeping the PC awake (admin)
-$ powercfg /hibernate off ;; Admin
+$ powercfg /change standby-timeout-ac 0 ;; Never sleep when plugged in
+@ Windows XP onward. /ENERGY since Windows 7, /BATTERYREPORT since Windows 8, /SLEEPSTUDY with Modern Standby.
 ## gpresult | sys |
 Show which Group Policy settings apply to the user and computer.
-> gpresult /r | /h file.html | /scope user|computer
+> GPRESULT [/S system [/U username [/P [password]]]] [/SCOPE scope] [/USER targetusername] [/R | /V | /Z] [(/X | /H) filename [/F]]
+- /S /U /P :: Remote computer and credentials
+- /USER name :: User to report on
+- /SCOPE USER | COMPUTER :: Which half
+- /R :: Summary
+- /V :: Verbose
+- /Z :: Super-verbose
+- /X file :: XML report
+- /H file :: HTML report
+- /F :: Overwrite the report file
 $ gpresult /r
 $ gpresult /h gp.html ;; Full HTML report
+@ Windows 2000 Resource Kit; built in since Windows XP Professional. /H and /X since Vista.
 ## gpupdate | sys |
 Refresh Group Policy now instead of waiting.
-> gpupdate [/force] [/target:user|computer]
+> GPUPDATE [/Target:{Computer | User}] [/Force] [/Wait:value] [/Logoff] [/Boot] [/Sync]
+- /Target :: Only computer or only user settings
+- /Force :: Reapply every setting, not just changed ones
+- /Wait:n :: Seconds to wait (default 600; 0 don't wait; -1 forever)
+- /Logoff :: Sign out afterwards if needed
+- /Boot :: Restart afterwards if needed
+- /Sync :: Next foreground apply is synchronous
 $ gpupdate /force
+@ Windows XP onward. Windows 2000 used secedit /refreshpolicy machine_policy /enforce.
+## tzutil | sys |
+Show or set the time zone.
+> TZUTIL /g | /s TimeZoneID[_dstoff] | /l
+- /g :: Current time zone ID
+- /s id[_dstoff] :: Set the time zone; _dstoff turns off daylight saving adjustment
+- /l :: Every ID and display name
+$ tzutil /g
+$ tzutil /s "US Mountain Standard Time" ;; Arizona (no daylight saving)
+@ Windows 7 onward.
+## w32tm | sys |
+Windows Time service: check and sync the clock.
+> W32TM /query | /resync | /config | /stripchart | /monitor | /tz | /dumpreg | /register | /unregister | /ntte | /ntpte | /debug | /leapseconds
+- /query /status | /source | /configuration | /peers [/verbose] :: Time service state
+- /resync [/computer:x] [/nowait] [/rediscover] [/soft] :: Sync now
+- /config [/manualpeerlist:"peers"] [/syncfromflags:manual | domhier | all | no] [/reliable:yes | no] [/update] :: Configure
+- /stripchart /computer:target [/samples:n] [/period:s] [/dataonly] :: Offset against a server over time
+- /monitor [/domain:x] [/computers:list] :: Domain time monitor
+- /tz :: Time zone settings
+- /dumpreg [/subkey:key] :: Registry settings
+- /register / /unregister :: Install or remove the service
+- /ntte n / /ntpte n :: Convert NT or NTP epoch times to readable form
+- /debug / /leapseconds :: Logging and leap seconds
+$ w32tm /query /status
+$ w32tm /resync
+$ w32tm /stripchart /computer:time.windows.com /samples:5 /dataonly
+@ Windows 2000 onward. Older: net time \\server /set.
+## regsvr32 | sys |
+Register or unregister a COM DLL or OCX.
+> REGSVR32 [/u] [/s] [/n] [/i[:cmdline]] dllname
+- /u :: Unregister
+- /s :: Silent: no message boxes
+- /i[:cmdline] :: Call DllInstall, optionally with a command line
+- /n :: Don't call DllRegisterServer (use with /i)
+$ regsvr32 /s mycontrol.ocx
+$ C:\Windows\SysWOW64\regsvr32 old32.dll ;; 32-bit DLL on 64-bit Windows
+@ Windows 95 and NT 4 onward.
+## rundll32 | sys |
+Run a function exported from a DLL; mostly used to open Control Panel pages and dialogs.
+> RUNDLL32 dllname,EntryPoint [arguments]
+- dllname,EntryPoint :: DLL and function name, with no space after the comma
+$ rundll32 sysdm.cpl,EditEnvironmentVariables ;; Environment Variables dialog
+$ rundll32 user32.dll,LockWorkStation ;; Lock the PC
+$ rundll32 keymgr.dll,KRShowKeyMgr ;; Stored user names and passwords
+@ Windows 95 onward (Windows 3.x had RUNDLL).
+## cscript,wscript | sys |
+Run VBScript and JScript files: cscript in the console, wscript in windows.
+> CSCRIPT [//options] scriptname.ext [script arguments]
+- //B :: Batch mode: no errors or prompts shown
+- //D :: Enable debugging
+- //E:engine :: Script engine (VBScript, JScript)
+- //H:CScript | //H:WScript :: Set the default host
+- //I :: Interactive mode (default)
+- //Job:id :: Run a job in a .wsf file
+- //Logo / //Nologo :: Show or hide the banner
+- //S :: Save these options for the current user
+- //T:n :: Time-out in seconds
+- //X :: Run in the debugger
+- //U :: Unicode for redirected I/O (cscript)
+$ cscript //nologo slmgr.vbs /dli ;; Windows licence status
+@ Windows 98 and NT 4 Option Pack onward. VBScript is deprecated: a Feature on Demand from Windows 11 24H2, to be removed later.
+## bitsadmin | sys | d
+Background Intelligent Transfer Service jobs. Deprecated; use PowerShell's BitsTransfer module.
+> BITSADMIN [/RAWRETURN] [/WRAP | /NOWRAP] command
+- /TRANSFER name [/DOWNLOAD | /UPLOAD] [/PRIORITY p] url localfile :: One-shot transfer
+- /CREATE [/DOWNLOAD | /UPLOAD | /UPLOAD-REPLY] name :: New job
+- /ADDFILE job url localfile :: Add a file to a job
+- /RESUME / /SUSPEND / /CANCEL / /COMPLETE job :: Control a job
+- /LIST [/ALLUSERS] [/VERBOSE] / /INFO job [/VERBOSE] / /MONITOR :: Status
+- /SETPRIORITY job FOREGROUND | HIGH | NORMAL | LOW :: Priority
+- /SETNOTIFYCMDLINE / /SETPROXYSETTINGS / /SETCREDENTIALS job ... :: Job settings
+- /RESET [/ALLUSERS] :: Cancel every job
+$ bitsadmin /transfer dl /download /priority normal https://example.com/f.zip C:\Temp\f.zip
+@ Windows XP SP2 Support Tools; built in since Vista. Deprecated since Windows 7.
+## wusa | sys | a
+Windows Update Standalone Installer: install or remove .msu updates.
+> WUSA file.msu [/quiet] [/norestart | /warnrestart[:s] | /promptrestart | /forcerestart] [/log:file]
+> WUSA /uninstall {file.msu | /kb:n} [/quiet] [/norestart] [/log:file]
+- file.msu :: Update package
+- /quiet :: No UI
+- /norestart :: Don't restart
+- /warnrestart[:s] / /promptrestart / /forcerestart :: Restart behaviour with /quiet
+- /uninstall :: Remove an update by package or /kb:number
+- /log:file :: Event log file (.evtx)
+$ wusa windows10.0-kb5000000-x64.msu /quiet /norestart
+@ Windows Vista onward. /extract was removed in Windows 10; use expand -f:* file.msu folder.
 ## wmic | sys | d
-WMI command line. Deprecated, and off by default in Windows 11 24H2; PowerShell's Get-CimInstance replaces it.
-> wmic alias [get properties]
+WMI command line. Deprecated and off by default in Windows 11 24H2; PowerShell's Get-CimInstance replaces it.
+> WMIC [global switches] alias | path class | class | context [verb] [verb switches]
+- /NAMESPACE:path :: WMI namespace (default root\cimv2)
+- /NODE:list :: Remote computers
+- /USER:name /PASSWORD:pw :: Credentials
+- /OUTPUT:file | CLIPBOARD | STDOUT / /APPEND:file :: Output target
+- /FORMAT:fmt :: csv, list, table, htable, xml and more
+- /INTERACTIVE / /TRACE / /RECORD:file / /PRIVILEGES:ENABLE :: Other global switches
+- Aliases :: cpu, bios, baseboard, os, computersystem, logicaldisk, diskdrive, memorychip, process, service, nic, nicconfig, product, qfe, startup, useraccount, environment and more
+- get [props] :: Read properties
+- list [brief | full | instance | status | system] :: Show
+- where "condition" :: Filter, e.g. process where "name='x.exe'"
+- call method :: Run a method, e.g. process call create "notepad"
+- set prop=value / create / delete :: Change instances
 $ wmic cpu get name
 $ wmic bios get serialnumber
+$ wmic qfe list brief ;; Installed updates
+@ Windows XP onward. Deprecated in Windows 10 21H1; a Feature on Demand off by default in Windows 11 24H2, and due to be removed.
 ## tasklist | proc |
 List running processes with PID and memory use.
-> tasklist [/v] [/svc] [/m [module]] [/fi filter] [/fo table|list|csv]
+> TASKLIST [/S system [/U username [/P [password]]]] [/M [module] | /SVC | /V] [/APPS] [/FI filter] [/FO format] [/NH]
+- /S /U /P :: Remote computer and credentials
+- /M [module] :: Processes using a DLL (every module if blank)
+- /SVC :: Services hosted in each process
+- /APPS :: Store apps and their processes
+- /V :: Verbose: user, CPU time, window title, status
+- /FI filter :: STATUS, IMAGENAME, PID, SESSION, SESSIONNAME, CPUTIME, MEMUSAGE (KB), USERNAME, SERVICES, WINDOWTITLE, MODULES with eq, ne, gt, lt, ge, le
+- /FO format :: TABLE, LIST or CSV
+- /NH :: No header
 $ tasklist /svc ;; Services hosted in each process
 $ tasklist /fi "imagename eq chrome.exe"
 $ tasklist /fi "memusage gt 500000" ;; Using more than about 500 MB
+@ Windows XP Professional onward (not XP Home). Windows 2000 had tlist in the Support Tools.
 ## taskkill | proc |
 End processes by name or PID.
-> taskkill [/pid id | /im name] [/f] [/t] [/fi filter]
+> TASKKILL [/S system [/U username [/P [password]]]] { [/FI filter] [/PID processid | /IM imagename] } [/T] [/F]
+- /S /U /P :: Remote computer and credentials
+- /FI filter :: STATUS, IMAGENAME, PID, SESSION, CPUTIME, MEMUSAGE, USERNAME, MODULES, SERVICES, WINDOWTITLE
+- /PID id :: Process ID; repeat for several
+- /IM name :: Image name; * wildcard allowed
+- /T :: End the whole process tree
+- /F :: Force
 $ taskkill /im notepad.exe
 $ taskkill /pid 4120 /f /t ;; Force-kill it and its child processes
 $ taskkill /fi "status eq not responding" /f
+@ Windows XP Professional onward. Earlier: kill from the Resource Kit.
+## tskill | proc |
+End a process in a Remote Desktop or local session (simpler than taskkill).
+> TSKILL processid | processname [/SERVER:servername] [/ID:sessionid | /A] [/V]
+- processid | processname :: What to end
+- /SERVER:name :: Remote server
+- /ID:n :: Session ID
+- /A :: Every session
+- /V :: Verbose
+$ tskill notepad /a
+@ Windows NT 4 Terminal Server; built in to Pro and higher since Windows XP.
 ## start | proc | b
 Open a program, file, folder or URL in a new process or window.
-> start ["title"] [/d path] [/min | /max] [/wait] [/b] [/high | /low] command
+> START ["title"] [/D path] [/I] [/MIN] [/MAX] [/SEPARATE | /SHARED] [/LOW | /NORMAL | /HIGH | /REALTIME | /ABOVENORMAL | /BELOWNORMAL] [/NODE node] [/AFFINITY mask] [/WAIT] [/B] [command/program] [parameters]
+- "title" :: Window title; needed whenever the program path is in quotes
+- /D path :: Starting folder
+- /B :: No new window; Ctrl+C is ignored (Ctrl+Break works)
+- /I :: Give it cmd's original environment, not the current one
+- /MIN / /MAX :: Start minimized or maximized
+- /SEPARATE / /SHARED :: 16-bit programs: own or shared memory (32-bit Windows only)
+- /LOW /NORMAL /HIGH /REALTIME /ABOVENORMAL /BELOWNORMAL :: Priority class
+- /NODE n :: Preferred NUMA node
+- /AFFINITY hex :: CPU affinity mask
+- /WAIT :: Wait until it exits
 $ start "" notepad.exe ;; The empty quotes are the window title
 $ start . ;; Open the current folder in File Explorer
+$ start /wait /low "" setup.exe
 $ start https://learn.microsoft.com
+@ Windows 95 (start.exe) and Windows NT onward; built into cmd.exe on NT.
 ## sc | proc |
 Query and control Windows services. Changing them needs admin.
-> sc query|queryex|qc|start|stop|config|create|delete [service] [options]
+> SC [\\server] command [service] [option= value ...]
+- query / queryex [type= driver | service | all] [state= active | inactive | all] [bufsize= n] [ri= n] [group= name] :: Service status
+- start service [args] / stop / pause / continue :: Control a service
+- interrogate service / control service code :: Ask for status, send a control code
+- qc service :: Show configuration
+- config service [start= boot | system | auto | demand | disabled | delayed-auto] [binpath= path] [displayname= name] [obj= account password= pw] [depend= a/b] [type= own | share | kernel | filesys] [error= normal | severe | critical | ignore] :: Change configuration; the space after = is required
+- create service binpath= path [same options as config] :: Create a service
+- delete service :: Mark a service for deletion
+- description service "text" / qdescription :: Set or show the description
+- failure service reset= s actions= restart/60000/run/1000/reboot/0 [command= cmd] [reboot= msg] / qfailure :: Recovery actions
+- failureflag / qfailureflag :: Apply recovery actions on non-crash failures
+- triggerinfo / qtriggerinfo :: Start triggers
+- privs / qprivs :: Required privileges
+- sidtype / qsidtype :: Service SID type
+- sdshow / sdset service sddl :: Security descriptor
+- showsid name / managedaccount / qmanagedaccount / preferrednode / qpreferrednode :: Other settings
+- GetDisplayName / GetKeyName / EnumDepend :: Name lookups, dependents
+- boot ok | bad :: Confirm last-known-good boot
+- Lock / QueryLock :: Service database lock
 $ sc query state= all ;; The space after state= is required
 $ sc stop spooler
 $ sc config wuauserv start= disabled
+$ sc failure MySvc reset= 86400 actions= restart/5000
+@ Windows NT Resource Kit; built in since Windows XP. In PowerShell type sc.exe, because sc is an alias of Set-Content.
 ## schtasks | proc |
 Create, run, list and delete scheduled tasks.
-> schtasks /create|/query|/run|/end|/delete|/change [options]
+> SCHTASKS /Create [/S system [/U user [/P pw]]] [/RU user [/RP pw]] /SC schedule [/MO modifier] [/D day] [/M months] [/I idletime] /TN taskname /TR taskrun [/ST starttime] [/RI interval] [/ET endtime | /DU duration] [/K] [/SD startdate] [/ED enddate] [/IT] [/NP] [/Z] [/XML file] [/V1] [/F] [/RL level] [/DELAY time] [/HRESULT]
+> SCHTASKS /Query [/S system] [/FO format | /XML [type]] [/NH] [/V] [/TN taskname] [/HRESULT]
+> SCHTASKS /Run [/S system] /TN taskname [/I] [/HRESULT]
+> SCHTASKS /End [/S system] /TN taskname [/HRESULT]
+> SCHTASKS /Change [/S system] /TN taskname [/RU user] [/RP pw] [/TR taskrun] [/ST time] [/RI interval] [/ET time | /DU duration] [/K] [/SD date] [/ED date] [/ENABLE | /DISABLE] [/IT] [/Z] [/DELAY time]
+> SCHTASKS /Delete [/S system] /TN taskname [/F] [/HRESULT]
+> SCHTASKS /ShowSid /TN taskname
+- /SC schedule :: MINUTE, HOURLY, DAILY, WEEKLY, MONTHLY, ONCE, ONSTART, ONLOGON, ONIDLE, ONEVENT
+- /MO modifier :: How often, e.g. /SC HOURLY /MO 2; for ONEVENT an XPath query
+- /D day :: Days: MON–SUN or 1–31 (* for all)
+- /M months :: JAN–DEC (* for all)
+- /TN name :: Task name (folders with \)
+- /TR command :: What to run
+- /ST /ET :: Start and end time (HH:mm)
+- /SD /ED :: Start and end date
+- /RI n / /DU hh:mm :: Repeat interval in minutes and duration
+- /K :: End the task at /ET or /DU
+- /RU user / /RP pw :: Run as (SYSTEM for the system account)
+- /RL LIMITED | HIGHEST :: Run with highest privileges
+- /IT :: Only when the user is signed in
+- /NP :: Don't store a password
+- /Z :: Delete after the final run
+- /DELAY mmmm:ss :: Random delay after the trigger
+- /XML file :: Create from or export to XML
+- /V1 :: Task visible to pre-Vista systems
+- /F :: Force: overwrite or delete without asking
+- /FO TABLE | LIST | CSV / /NH / /V :: Query output
 $ schtasks /create /sc daily /st 02:00 /tn "Nightly backup" /tr "C:\scripts\backup.bat"
+$ schtasks /create /sc onlogon /tn "Mount Z" /tr "subst Z: C:\Work" /rl highest
 $ schtasks /query /fo list /v | more
 $ schtasks /run /tn "Nightly backup"
+@ Windows XP onward, replacing AT. Task Scheduler 2.0 options (/RL, /XML, /DELAY, ONEVENT) since Vista.
+## at | proc | d
+Old scheduler. Deprecated; use SCHTASKS.
+> AT [\\computername] [[id] [/DELETE] | /DELETE [/YES]]
+> AT [\\computername] time [/INTERACTIVE] [/EVERY:date[,...] | /NEXT:date[,...]] "command"
+- id :: Job number
+- /DELETE [/YES] :: Cancel a job, or all jobs
+- time :: 24-hour hh:mm
+- /INTERACTIVE :: Let the job interact with the desktop
+- /EVERY:days :: Repeat on M, T, W, Th, F, S, Su or dates 1–31
+- /NEXT:days :: Run on the next matching day
+$ at 23:00 /every:M,W,F "C:\scripts\backup.bat"
+@ Windows NT through Windows 7. Deprecated from Windows 8; still present on Windows 10 but tasks it creates no longer run.
 ## shutdown | proc |
 Shut down, restart, sign out or hibernate, now or on a timer.
-> shutdown [/s | /r | /l | /h | /a] [/t seconds] [/f] [/o] [/m \\computer]
+> SHUTDOWN [/i | /l | /s | /sg | /r | /g | /a | /p | /h | /e | /o] [/hybrid] [/fw] [/f] [/m \\computer] [/t xxx] [/d [p|u:]xx:yy [/c "comment"]]
+- (no arguments) :: Show help
+- /i :: Remote shutdown dialog
+- /l :: Sign out
+- /s :: Shut down
+- /sg :: Shut down, then restart registered apps at next sign-in
+- /r :: Restart
+- /g :: Restart, then restart registered apps
+- /a :: Abort a pending shutdown
+- /p :: Turn off now, with no timeout or warning
+- /h :: Hibernate
+- /hybrid :: Shut down for fast startup (with /s)
+- /fw :: Restart into the UEFI firmware setup (with /r)
+- /e :: Document the reason for an unexpected shutdown
+- /o :: Advanced boot options menu (with /r)
+- /m \\computer :: Target computer
+- /t xxx :: Delay in seconds (0–315360000, default 30)
+- /c "comment" :: Reason comment (up to 512 characters)
+- /f :: Force running apps to close
+- /d [p|u:]xx:yy :: Reason code: p planned, u user-defined, xx major, yy minor
 $ shutdown /r /t 0 ;; Restart now
 $ shutdown /s /t 3600 ;; Shut down in an hour
 $ shutdown /a ;; Cancel a pending shutdown
 $ shutdown /r /o /t 0 ;; Restart into Advanced Startup options
+$ shutdown /r /fw /t 0 ;; Restart into BIOS/UEFI setup
+@ Windows XP onward (NT Resource Kit before). XP accepted - or /. /hybrid, /o and /fw since Windows 8. Windows 9x: rundll32 user.exe,ExitWindows.
 ## timeout | proc |
 Wait a number of seconds, or until a key is pressed.
-> timeout /t seconds [/nobreak]
+> TIMEOUT /T timeout [/NOBREAK]
+- /T n :: Seconds to wait (-1 to 99999); -1 waits for a key forever
+- /NOBREAK :: Ignore key presses (Ctrl+C still stops it)
 $ timeout /t 10
-$ timeout /t -1 ;; Wait for a key forever
+$ timeout /t 5 /nobreak > nul
+@ Windows Server 2003 and Vista onward. The old trick for a 10-second pause was ping -n 11 127.0.0.1 > nul.
+## waitfor | proc |
+Send or wait for a named signal, to sync scripts across computers.
+> WAITFOR [/S system [/U [domain\]user [/P [password]]]] /SI signal
+> WAITFOR [/T timeout] signal
+- signal :: Signal name (no spaces, up to 225 characters)
+- /SI :: Send the signal
+- /T n :: Give up after n seconds
+- /S /U /P :: Remote computer
+$ waitfor /t 600 BuildDone ;; Wait up to 10 minutes
+$ waitfor /si BuildDone ;; From another window or PC
+@ Windows Server 2003 Resource Kit; built in since Vista.
 ## wevtutil | proc |
 Query, export and clear event logs.
-> wevtutil el | qe log [/c:n] [/rd:true] [/f:text] | epl log file | cl log
+> WEVTUTIL command [argument [argument] ...] [/option:value [/option:value] ...]
+- el | enum-logs :: List log names
+- gl | get-log name [/f:xml] :: Log configuration
+- sl | set-log name [/e:true | false] [/ms:bytes] [/rt:true] [/ab:true] [/q:true] :: Configure a log (enable, max size, retention, auto-backup)
+- ep | enum-publishers / gp | get-publisher name :: Event providers
+- im | install-manifest / um | uninstall-manifest file :: Manifests
+- qe | query-events log [/q:xpath] [/c:n] [/rd:true] [/f:text | xml | RenderedXml] [/e:root] [/lf:true] [/sq:true] :: Read events (/rd:true newest first, /lf:true from a file)
+- gli | get-log-info name :: Size and record count
+- epl | export-log name file [/q:xpath] [/ow:true] :: Export to .evtx
+- al | archive-log file [/l:locale] :: Archive with display data
+- cl | clear-log name [/bu:backup.evtx] :: Clear a log, optionally backing it up
+- /r:remote /u:user /p:pw /a:auth /uni:true :: Remote and Unicode options
 $ wevtutil qe System /c:10 /rd:true /f:text ;; Latest 10 System events
+$ wevtutil qe Security /q:"*[System[(EventID=4625)]]" /c:20 /f:text ;; Failed sign-ins (admin)
 $ wevtutil el ;; List every log
+@ Windows Vista onward. XP used eventquery.vbs and eventtriggers.
+## eventcreate | proc | a
+Write a custom entry to an event log.
+> EVENTCREATE [/S system [/U username [/P [password]]]] /ID eventid [/L logname] [/SO srcname] /T type /D description
+- /ID n :: Event ID 1–1000
+- /L log :: APPLICATION or SYSTEM
+- /SO source :: Source name (new sources register under Application)
+- /T type :: SUCCESS, ERROR, WARNING or INFORMATION
+- /D text :: Description
+- /S /U /P :: Remote computer
+$ eventcreate /t information /id 100 /l application /so Backup /d "Nightly backup finished"
+@ Windows XP onward.
+## query,quser,qwinsta,qprocess | proc |
+Show signed-in users, sessions and processes (Remote Desktop and local).
+> QUERY USER [username | sessionname | sessionid] [/SERVER:servername]
+> QUERY SESSION [sessionname | username | sessionid] [/SERVER:servername] [/MODE] [/FLOW] [/CONNECT] [/COUNTER]
+> QUERY PROCESS [* | processid | username | sessionname | /ID:nn | programname] [/SERVER:servername] [/SYSTEM]
+> QUERY TERMSERVER [servername] [/DOMAIN:domain] [/ADDRESS] [/CONTINUE]
+- query user (quser) :: Signed-in users and session IDs
+- query session (qwinsta) :: Sessions on this machine
+- query process (qprocess) :: Processes per session
+- query termserver :: Remote Desktop servers on the network
+- /SERVER:name :: Remote host
+$ quser
+$ qwinsta /server:fileserver01
+@ Windows NT 4 Terminal Server; built in to Pro and higher since Windows XP (not Home).
 ## logoff | proc |
-Sign out of the current session.
-> logoff
+Sign out of a session.
+> LOGOFF [sessionname | sessionid] [/SERVER:servername] [/V] [/VM]
+- session :: Session name or ID (from query session)
+- /SERVER:name :: Remote host
+- /V :: Verbose
+- /VM :: Sign out of a session on a virtual machine
 $ logoff
+$ logoff 2 /server:rdsh01
+@ Windows NT 4 Terminal Server; built in since Windows XP.
 ## ipconfig | net |
 Show IP configuration, and manage DHCP leases and the DNS cache.
-> ipconfig [/all] [/release] [/renew] [/flushdns] [/displaydns] [/registerdns]
+> IPCONFIG [/allcompartments] [/? | /all | /renew [adapter] | /release [adapter] | /renew6 [adapter] | /release6 [adapter] | /flushdns | /displaydns | /registerdns | /showclassid adapter | /setclassid adapter [classid] | /showclassid6 adapter | /setclassid6 adapter [classid]]
+- /all :: Full configuration: MAC, DHCP, DNS servers, lease times
+- /release [adapter] :: Release the IPv4 address
+- /release6 [adapter] :: Release the IPv6 address
+- /renew [adapter] :: Renew the IPv4 address
+- /renew6 [adapter] :: Renew the IPv6 address
+- /flushdns :: Purge the DNS resolver cache
+- /registerdns :: Refresh DHCP leases and re-register DNS names
+- /displaydns :: Show the DNS cache
+- /showclassid / /setclassid adapter [id] :: DHCP class IDs (IPv4)
+- /showclassid6 / /setclassid6 adapter [id] :: DHCP class IDs (IPv6)
+- /allcompartments :: Every network compartment
+- adapter :: Name; wildcards allowed, e.g. "Wi-Fi*"
 $ ipconfig /all ;; MAC address, DNS servers, DHCP lease
 $ ipconfig /release && ipconfig /renew ;; Get a fresh address
 $ ipconfig /flushdns ;; Clear cached DNS lookups
+@ Windows NT and Windows 98 onward. Windows 95 had the graphical WINIPCFG.
 ## ping | net |
 Test whether a host is reachable and measure round-trip time.
-> ping [-t] [-n count] [-l size] [-4 | -6] [-a] host
+> PING [-t] [-a] [-n count] [-l size] [-f] [-i TTL] [-v TOS] [-r count] [-s count] [[-j host-list] | [-k host-list]] [-w timeout] [-R] [-S srcaddr] [-c compartment] [-p] [-4] [-6] target_name
+- -t :: Ping until stopped (Ctrl+Break shows stats, Ctrl+C stops)
+- -a :: Resolve addresses to host names
+- -n count :: Echo requests to send (default 4)
+- -l size :: Payload size in bytes (default 32)
+- -f :: Don't Fragment flag (IPv4)
+- -i TTL :: Time to live
+- -v TOS :: Type of service (IPv4, deprecated)
+- -r count :: Record route for up to count hops (IPv4)
+- -s count :: Timestamps for up to count hops (IPv4)
+- -j host-list :: Loose source route (IPv4)
+- -k host-list :: Strict source route (IPv4)
+- -w ms :: Timeout per reply
+- -R :: Use a routing header to test the reverse route (IPv6)
+- -S srcaddr :: Source address
+- -c compartment :: Routing compartment
+- -p :: Ping a Hyper-V Network Virtualization provider address
+- -4 / -6 :: Force IPv4 or IPv6
 $ ping 8.8.8.8
 $ ping -n 20 example.com
+$ ping -f -l 1472 192.168.1.1 ;; Find the path MTU
 $ ping -t 192.168.1.1 ;; Keep going until Ctrl+C
+@ Windows 95 and NT onward.
 ## tracert | net |
 Trace the route packets take to a host, hop by hop.
-> tracert [-d] [-h maxhops] [-w timeout] host
-$ tracert -d example.com ;; Skip name lookups, much faster
+> TRACERT [-d] [-h maximum_hops] [-j host-list] [-w timeout] [-R] [-S srcaddr] [-4] [-6] target_name
+- -d :: Don't resolve names (much faster)
+- -h n :: Max hops (default 30)
+- -j host-list :: Loose source route (IPv4)
+- -w ms :: Timeout per reply
+- -R :: Trace the round trip (IPv6)
+- -S srcaddr :: Source address (IPv6)
+- -4 / -6 :: Force IPv4 or IPv6
+$ tracert -d example.com
+@ Windows 95 and NT onward.
 ## pathping | net |
 Traceroute plus packet-loss statistics for each hop.
-> pathping [-n] [-q queries] host
+> PATHPING [-g host-list] [-h maximum_hops] [-i address] [-n] [-p period] [-q num_queries] [-w timeout] [-4] [-6] target_name
+- -g host-list :: Loose source route
+- -h n :: Max hops (default 30)
+- -i address :: Source address
+- -n :: Don't resolve names
+- -p ms :: Wait between pings (default 250)
+- -q n :: Queries per hop (default 100)
+- -w ms :: Timeout per reply
+- -4 / -6 :: Force IPv4 or IPv6
 $ pathping -n example.com
+@ Windows 2000 onward.
 ## nslookup | net |
 Query DNS records.
-> nslookup [-type=record] name [server]
+> NSLOOKUP [-option] [name | -] [server]
+- name :: Host to look up (an IP does a reverse lookup)
+- - :: Start interactive mode
+- server :: DNS server to ask
+- -type=X (-q=X) :: Record type: A, AAAA, ANY, CNAME, MX, NS, PTR, SOA, SRV, TXT
+- -timeout=n / -retry=n :: Seconds per try, retries
+- -debug / -d2 :: Show full responses
+- -port=n :: DNS port
+- -vc :: Use TCP
+- -[no]recurse / -domain=name / -[no]search :: Query behaviour
+- Interactive :: server x, lserver x, set type=mx, set debug, ls domain (zone transfer), root, exit
 $ nslookup example.com
 $ nslookup -type=mx gmail.com ;; Mail servers
 $ nslookup example.com 1.1.1.1 ;; Ask a specific DNS server
+@ Windows NT onward.
 ## netstat | net |
 Show active connections, listening ports and the process that owns each one.
-> netstat [-a] [-n] [-o] [-b] [-r] [-s] [-e] [interval]
+> NETSTAT [-a] [-b] [-e] [-f] [-i] [-n] [-o] [-p proto] [-q] [-r] [-s] [-t] [-x] [-y] [interval]
+- -a :: All connections and listening ports
+- -b :: Program that created each connection (admin)
+- -e :: Ethernet statistics (combine with -s)
+- -f :: Fully qualified names for foreign addresses
+- -i :: Time each TCP connection has spent in its current state
+- -n :: Numeric addresses and ports
+- -o :: Owning process ID
+- -p proto :: TCP, UDP, TCPv6 or UDPv6 (with -s also IP, IPv6, ICMP, ICMPv6)
+- -q :: All connections, listening ports and bound non-listening ports
+- -r :: Routing table
+- -s :: Per-protocol statistics
+- -t :: Offload state
+- -x :: NetworkDirect connections and listeners
+- -y :: TCP connection templates
+- interval :: Repeat every n seconds
 $ netstat -ano ;; All connections, numeric, with PID
 $ netstat -ano | findstr :3000 ;; Who is using port 3000
-$ netstat -b ;; Show program names (admin)
+$ netstat -b ;; Program names (admin)
+@ Windows 95 and NT onward. -o since XP, -b since XP SP2.
 ## arp | net |
 Show or edit the IP-to-MAC address cache.
-> arp -a | -d ip | -s ip mac
+> ARP -s inet_addr eth_addr [if_addr]
+> ARP -d inet_addr [if_addr]
+> ARP -a [inet_addr] [-N if_addr] [-v]
+- -a / -g :: Show the cache
+- -v :: Verbose: include invalid and loopback entries
+- inet_addr :: IP address
+- -N if_addr :: Only one interface
+- -d :: Delete an entry (* for all)
+- -s :: Add a static entry
+- eth_addr :: MAC as 00-aa-00-62-c6-09
 $ arp -a
+$ arp -d * ;; Clear the cache (admin)
+@ Windows 95 and NT onward.
 ## route | net |
 Show and edit the IP routing table. Changes need admin.
-> route print | add | delete | change ...
+> ROUTE [-f] [-p] [-4 | -6] command [destination] [MASK netmask] [gateway] [METRIC metric] [IF interface]
+- -f :: Clear all gateway routes
+- -p :: With ADD: survive restarts; with PRINT: show persistent routes
+- -4 / -6 :: IPv4 or IPv6 only
+- PRINT [destination] :: Show routes (wildcards allowed)
+- ADD / DELETE / CHANGE :: Add, remove or modify a route
+- MASK netmask :: Subnet mask (default 255.255.255.255)
+- METRIC n :: Cost
+- IF n :: Interface index (from route print)
 $ route print
-$ route add 10.10.0.0 mask 255.255.0.0 192.168.1.1
+$ route -p add 10.10.0.0 mask 255.255.0.0 192.168.1.1
+@ Windows 95 and NT onward.
 ## netsh | net |
 Configure network interfaces, Wi-Fi, the firewall, proxies and more.
-> netsh context [subcontext] command
+> NETSH [-a AliasFile] [-c Context] [-r RemoteMachine] [-u [Domain\]User] [-p Password | *] [Command | -f ScriptFile]
+- -a file :: Alias file
+- -c context :: Start in a context
+- -r machine :: Remote computer
+- -u / -p :: Credentials
+- -f script :: Run a script, then exit
+- advfirewall :: Firewall: show allprofiles; set allprofiles state on | off; firewall add rule name="x" dir=in action=allow protocol=TCP localport=8080; reset
+- interface (int) ip | ipv4 | ipv6 :: show config; set address "Ethernet" static ip mask gw; set dns; add dns; show interfaces; show excludedportrange protocol=tcp
+- int ip reset / winsock reset :: Reset the TCP/IP stack and Winsock catalogue
+- wlan :: show profiles; show profile name="x" key=clear; show interfaces; show drivers; show networks mode=bssid; connect name="x"; delete profile name="x"; export profile folder=x
+- lan :: Wired 802.1X profiles
+- http :: show urlacl; add urlacl url=x user=y; show sslcert; add sslcert
+- winhttp :: show proxy; set proxy proxy-server="x:8080" bypass-list="*.local"; import proxy source=ie; reset proxy
+- dhcpclient / dnsclient / namespace :: Client settings
+- mbn :: Mobile broadband
+- trace :: trace start capture=yes; trace stop
+- wfp :: Filtering platform state
+- bridge / ras / rpc :: Other contexts
+- firewall :: Old XP SP2 firewall context, deprecated
+- dump :: Print the current configuration as a script
 $ netsh wlan show profiles
 $ netsh wlan show profile name="HomeWiFi" key=clear ;; Shows a saved Wi-Fi password
-$ netsh int ip reset ;; Reset the TCP/IP stack (admin, then reboot)
+$ netsh int ip reset ;; Reset the TCP/IP stack (admin, then restart)
 $ netsh advfirewall show allprofiles
+@ Windows 2000 onward. The firewall context arrived in XP SP2; advfirewall replaced it in Vista.
 ## net | net |
-Network shares, mapped drives, computers on the network, and services.
-> net use|share|view|start|stop|accounts|config ...
+Network shares, mapped drives, sessions, services and more.
+> NET [ACCOUNTS | COMPUTER | CONFIG | CONTINUE | FILE | GROUP | HELP | HELPMSG | LOCALGROUP | PAUSE | SESSION | SHARE | START | STATISTICS | STOP | TIME | USE | USER | VIEW]
+- ACCOUNTS [/FORCELOGOFF:min | NO] [/MINPWLEN:n] [/MAXPWAGE:days | UNLIMITED] [/MINPWAGE:days] [/UNIQUEPW:n] [/DOMAIN] :: Password policy
+- COMPUTER \\name /ADD | /DEL :: Domain computer accounts (domain controllers)
+- CONFIG [SERVER | WORKSTATION] :: Service settings
+- CONTINUE / PAUSE service :: Resume or pause a service
+- FILE [id [/CLOSE]] :: Files opened over the network
+- GROUP :: Domain groups (domain controllers)
+- HELP command / HELPMSG nnnn :: Help, or explain an error number
+- LOCALGROUP :: Local groups (see its own entry)
+- SESSION [\\computer] [/DELETE] [/LIST] :: Sessions with this PC
+- SHARE name[=drive:path] [/GRANT:user,READ | CHANGE | FULL] [/USERS:n | /UNLIMITED] [/REMARK:"text"] [/CACHE:Manual | Documents | Programs | BranchCache | None] :: Share a folder; name /DELETE removes it
+- START [service] / STOP service :: Start or stop services by display or key name
+- STATISTICS [WORKSTATION | SERVER] :: Counters, and "Statistics since" shows uptime
+- TIME [\\computer | /DOMAIN[:name] | /RTSDOMAIN[:name]] [/SET] :: Show or sync time
+- USE [device | *] [\\computer\share[\volume] [password | *]] [/USER:[domain\]user] [/SMARTCARD] [/SAVECRED] [/PERSISTENT:YES | NO] [/DELETE] [/REQUESTINTEGRITY] [/REQUESTPRIVACY] [/WRITETHROUGH] [/TRANSPORT:QUIC] :: Map or disconnect drives and printers
+- USER :: Local user accounts (see its own entry)
+- VIEW [\\computer | /DOMAIN[:name]] [/ALL] :: Computers or shares on the network (needs the old browser service; often empty now)
 $ net use Z: \\server\share /persistent:yes ;; Map a network drive
-$ net use Z: /delete
-$ net share ;; Folders this PC shares
-$ net start ;; Running services
-$ net stop spooler ;; Admin
+$ net use * /delete ;; Disconnect every mapped drive
+$ net share Docs=C:\Shared /grant:Everyone,READ
+$ net statistics workstation | find "since" ;; When the PC last started
+$ net helpmsg 5 ;; Explain error 5
+@ LAN Manager, MS-DOS and Windows for Workgroups; the full form since Windows NT. NET SEND was removed in Vista (see MSG); /TRANSPORT:QUIC is Windows 11 and Server 2022.
+## msg | net |
+Send a pop-up message to a user or session.
+> MSG {username | sessionname | sessionid | @filename | *} [/SERVER:servername] [/TIME:seconds] [/V] [/W] [message]
+- username / session / * :: Recipients (* is every session)
+- @file :: File listing recipients
+- /SERVER:name :: Remote server
+- /TIME:s :: Seconds to wait for acknowledgment
+- /V :: Verbose
+- /W :: Wait for the reply
+$ msg * "Server restarting in 5 minutes"
+@ Windows XP Professional onward, replacing NET SEND.
+## mstsc | net |
+Remote Desktop Connection client.
+> MSTSC [connectionfile] [/v:server[:port]] [/g:gateway] [/admin] [/f] [/w:width /h:height] [/public] [/span] [/multimon] [/edit "file"] [/restrictedAdmin] [/remoteGuard] [/prompt] [/shadow:sessionID [/control] [/noConsentPrompt]]
+- connectionfile :: .rdp file to open
+- /v:server[:port] :: Computer to connect to
+- /g:gateway :: RD Gateway server
+- /admin :: Administrative session
+- /f :: Full screen
+- /w: /h: :: Window size
+- /public :: Don't cache passwords or bitmaps
+- /span :: Stretch across adjacent monitors
+- /multimon :: Use the monitors chosen in settings
+- /edit file :: Edit an .rdp file
+- /restrictedAdmin / /remoteGuard :: Credential-protection modes
+- /prompt :: Ask for credentials
+- /shadow:id [/control] [/noConsentPrompt] :: Watch or control another session
+$ mstsc /v:workpc.example.com /f
+$ mstsc /v:rdsh01 /shadow:3 /control
+@ Windows XP onward. /admin replaced /console in XP SP3 and Vista.
 ## curl | net |
-Transfer data to and from URLs (built in since Windows 10 1803).
-> curl [options] url
+Transfer data to and from URLs.
+> curl [options...] url
+- -o file / -O :: Save to a file / save with the remote name
+- -L :: Follow redirects
+- -I :: HEAD request: headers only
+- -i :: Include response headers in the output
+- -v :: Verbose
+- -s / -S :: Silent / still show errors when silent
+- -f :: Fail on HTTP errors without printing the body
+- -X method :: GET, POST, PUT, DELETE and others
+- -H "Name: value" :: Request header
+- -d data / --data-binary @file :: Request body
+- -F name=value / name=@file :: Multipart form upload
+- --json data :: POST JSON with the right headers
+- -u user:pass :: Basic authentication
+- -b cookies / -c file :: Send cookies / save cookies
+- -A agent / -e url :: User-Agent / Referer
+- -k :: Skip TLS certificate checks (unsafe)
+- --cacert file :: CA bundle
+- --ssl-no-revoke :: Windows only: skip certificate revocation checks
+- -x proxy :: Use a proxy
+- -C - :: Resume a download
+- -r range :: Byte range
+- --retry n :: Retry transient failures
+- -m s / --connect-timeout s :: Overall / connection timeout
+- -w format :: Print info afterwards, e.g. "%{http_code}"
+- -T file :: Upload a file
+- --limit-rate rate :: Bandwidth limit, e.g. 1M
+- -Z :: Parallel transfers
+- -# :: Progress bar
+- -h all :: Full option list (hundreds more)
 $ curl -I https://example.com ;; Response headers only
 $ curl -L -o file.zip https://example.com/file.zip ;; Follow redirects and save
+$ curl -s -o nul -w "%{http_code}" https://example.com ;; Status code only
 $ curl -X POST -H "Content-Type: application/json" -d "{\"a\":1}" https://httpbin.org/post
-## ssh,scp | net |
-OpenSSH client for remote shells and secure file copy (Windows 10 1809 and later).
-> ssh [-p port] [-i key] user@host   scp [-r] source user@host:path
+@ Windows 10 version 1803 onward. In Windows PowerShell 5.1, curl is an alias of Invoke-WebRequest; type curl.exe there.
+## ssh,scp,sftp,ssh-keygen | net |
+OpenSSH client: remote shells, secure copy and key management.
+> ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface] [-b bind_address] [-c cipher_spec] [-D port] [-E log_file] [-e escape_char] [-F configfile] [-i identity_file] [-J destination] [-L address] [-l login_name] [-m mac_spec] [-O ctl_cmd] [-o option] [-p port] [-R address] [-S ctl_path] [-W host:port] destination [command]
+> scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config] [-i identity_file] [-J destination] [-l limit] [-o ssh_option] [-P port] [-S program] source ... target
+> sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-F ssh_config] [-i identity_file] [-J destination] [-l limit] [-o ssh_option] [-P port] destination
+> ssh-keygen [-t ed25519 | rsa | ecdsa] [-b bits] [-C comment] [-f output_keyfile] [-N passphrase]
+- -p port (ssh) / -P port (scp, sftp) :: Port
+- -i file :: Private key
+- -l user :: Login name (ssh)
+- -L [bind:]port:host:hostport :: Local port forward
+- -R [bind:]port:host:hostport :: Remote port forward
+- -D port :: Dynamic SOCKS proxy
+- -J host :: Jump through another host
+- -N :: No remote command (forwarding only)
+- -f :: Go to the background after authenticating
+- -T / -t :: Disable / force a terminal
+- -v :: Verbose (-vvv for more)
+- -o Option=value :: Any config option, e.g. ServerAliveInterval=30
+- -C :: Compression
+- -X / -Y :: X11 forwarding (untrusted / trusted)
+- -A :: Agent forwarding
+- -F file :: Config file (default %USERPROFILE%\.ssh\config)
+- -q :: Quiet
+- -4 / -6 :: Force IPv4 or IPv6
+- scp -r / -p / -l kbit :: Recursive / keep times and modes / bandwidth limit
+- ssh-keygen -l -f file / -R host / -p :: Fingerprint, remove a host from known_hosts, change passphrase
 $ ssh alice@server.example.com
-$ ssh-keygen -t ed25519 ;; Make a key pair
+$ ssh -L 8080:localhost:80 alice@server.example.com ;; Tunnel a web server
+$ ssh-keygen -t ed25519 -C "laptop" ;; Make a key pair
 $ scp -r .\site alice@server.example.com:/var/www/
+@ Built in since Windows 10 version 1809 (an optional feature from 1709). OpenSSH Server is an optional feature.
+## ftp | net |
+Plain FTP client. Unencrypted and active-mode only; use sftp or curl for anything sensitive.
+> FTP [-v] [-d] [-i] [-n] [-g] [-s:filename] [-a] [-A] [-x:sendbuffer] [-r:recvbuffer] [-b:asyncbuffers] [-w:windowsize] [host]
+- -v :: Hide server responses
+- -n :: No automatic login
+- -i :: No prompts during mget and mput
+- -d :: Debugging
+- -g :: No wildcard expansion
+- -s:file :: Run commands from a file
+- -a :: Any local interface for data
+- -A :: Anonymous login
+- -x: -r: -b: -w: :: Buffer and window sizes
+- Commands :: open, user, ls, dir, cd, lcd, get, mget, put, mput, binary, ascii, prompt, hash, delete, mkdir, rename, bye
+$ ftp -s:upload.txt ftp.example.com
+@ Windows 95 and NT onward.
+## telnet | net |
+Telnet client, handy for testing whether a TCP port is open. Unencrypted. An optional Windows feature.
+> TELNET [-a] [-e escape char] [-f log file] [-l user] [-t term] [host [port]]
+- -a :: Sign in automatically as the current user
+- -e char :: Escape character
+- -f file :: Client-side log
+- -l user :: User name
+- -t term :: Terminal type: vt100, vt52, ansi, vtnt
+- host [port] :: Target (default port 23)
+$ dism /online /enable-feature /featurename:TelnetClient ;; Install it (admin)
+$ telnet mail.example.com 25 ;; Is port 25 open?
+@ Built in through Windows XP; an optional feature since Vista. PowerShell's Test-NetConnection -Port does the same test.
+## tftp | net |
+Trivial FTP client for network devices. An optional Windows feature.
+> TFTP [-i] host [GET | PUT] source [destination]
+- -i :: Binary (octet) mode
+- GET / PUT :: Download or upload
+$ tftp -i 192.168.1.1 get startup-config
+@ Windows 2000 onward; an optional feature since Vista.
+## finger | net |
+Ask a host running the Finger service about a user.
+> FINGER [-l] [user]@host [...]
+- -l :: Long format
+@ Windows NT onward. Few servers still run Finger.
 ## getmac | net |
 List network adapters and their MAC addresses.
-> getmac [/v] [/fo table|list|csv]
+> GETMAC [/S system [/U username [/P [password]]]] [/FO format] [/NH] [/V]
+- /S /U /P :: Remote computer and credentials
+- /FO :: TABLE, LIST or CSV
+- /NH :: No header
+- /V :: Verbose (adapter names)
 $ getmac /v
+@ Windows XP onward.
 ## nbtstat | net |
 NetBIOS over TCP/IP statistics and name tables.
-> nbtstat [-a name] [-A ip] [-n] [-c] [-R]
-$ nbtstat -n
+> NBTSTAT [ [-a RemoteName] [-A IP address] [-c] [-n] [-r] [-R] [-RR] [-s] [-S] [interval] ]
+- -a name :: A remote computer's name table, by name
+- -A ip :: A remote computer's name table, by IP
+- -c :: NetBIOS name cache
+- -n :: Local NetBIOS names
+- -r :: Names resolved by broadcast and WINS
+- -R :: Purge and reload the cache
+- -RR :: Release and refresh names with WINS
+- -S :: Sessions, with IP addresses
+- -s :: Sessions, with names
+- interval :: Repeat every n seconds
+$ nbtstat -A 192.168.1.20
+@ Windows 95 and NT onward.
+## pktmon | net | a
+Packet Monitor: capture and count network traffic without installing anything.
+> PKTMON command [options]
+- filter add [name] [-m mac] [-v vlan] [-d IPv4 | IPv6] [-t TCP | UDP] [-i ip] [-p port] / filter list / filter remove :: Capture filters
+- start --capture [--comp all | nics | id] [--pkt-size bytes] [-f file] [--file-size MB] [--log-mode circular] :: Start capturing
+- stop :: Stop and write the .etl file
+- counters [--type all | flow | drop] :: Live packet counts per component
+- etl2txt file [-o out] / etl2pcap file [-o out.pcapng] :: Convert a capture (pcapng opens in Wireshark)
+- comp list :: Network components and IDs
+- status / unload / reset :: State, unload driver, reset counters
+$ pktmon filter add -p 443
+$ pktmon start --capture --pkt-size 0 -f https.etl
+$ pktmon stop && pktmon etl2pcap https.etl ;; Open the .pcapng in Wireshark
+@ Windows 10 version 1809 onward; capture and pcapng conversion since version 2004.
 ## whoami | sec |
 Show the current user, groups and privileges.
-> whoami [/upn] [/user] [/groups] [/priv] [/all]
+> WHOAMI [/UPN | /FQDN | /LOGONID]
+> WHOAMI { [/USER] [/GROUPS] [/CLAIMS] [/PRIV] } [/FO format] [/NH]
+> WHOAMI /ALL [/FO format] [/NH]
+- /UPN :: User principal name (domain accounts)
+- /FQDN :: Distinguished name (domain accounts)
+- /LOGONID :: Logon ID
+- /USER :: User name and SID
+- /GROUPS :: Groups, SIDs and attributes, including the integrity level
+- /CLAIMS :: Claims
+- /PRIV :: Privileges
+- /ALL :: Everything above
+- /FO :: TABLE, LIST or CSV
+- /NH :: No header
 $ whoami
 $ whoami /groups | find "High Mandatory" ;; Any output means the window is elevated
 $ whoami /priv
+@ Windows 2000 Resource Kit; built in since Server 2003 and Vista.
 ## net user | sec |
 List, create, change and disable local user accounts. Changes need admin.
-> net user [username [password | *] [/add] [/delete] [/active:yes|no]]
+> NET USER [username [password | *] [options]] [/DOMAIN]
+> NET USER username {password | *} /ADD [options] [/DOMAIN]
+> NET USER username [/DELETE] [/DOMAIN]
+> NET USER username [/TIMES:{times | ALL}]
+> NET USER username [/ACTIVE:{YES | NO}]
+- * :: Prompt for the password
+- /ADD / /DELETE :: Create or remove the account
+- /DOMAIN :: Act on the domain
+- /ACTIVE:YES | NO :: Enable or disable
+- /COMMENT:"text" / /FULLNAME:"name" / /USERCOMMENT:"text" :: Descriptive fields
+- /COUNTRYCODE:n :: Language for help and error messages
+- /EXPIRES:{date | NEVER} :: Account expiry
+- /HOMEDIR:path / /PROFILEPATH:path / /SCRIPTPATH:path :: Home folder, profile, sign-in script
+- /PASSWORDCHG:YES | NO :: Can the user change their password
+- /PASSWORDREQ:YES | NO :: Must the account have a password
+- /LOGONPASSWORDCHG:YES | NO :: Must change at next sign-in
+- /TIMES:{times | ALL} :: Allowed sign-in hours, e.g. M-F,8AM-5PM
+- /WORKSTATIONS:{list | *} :: Computers they may sign in from
 $ net user
 $ net user alice * /add ;; Prompts for the password
 $ net user alice /active:no
+$ net user alice /logonpasswordchg:yes
+@ Windows NT onward.
 ## net localgroup | sec |
 List local groups, or add and remove members. Changes need admin.
-> net localgroup [group [name] [/add | /delete]]
+> NET LOCALGROUP [groupname [/COMMENT:"text"]] [/DOMAIN]
+> NET LOCALGROUP groupname {/ADD [/COMMENT:"text"] | /DELETE} [/DOMAIN]
+> NET LOCALGROUP groupname name [...] {/ADD | /DELETE} [/DOMAIN]
+- groupname :: Group to show or change
+- name :: User or group to add or remove (domain\user for domain accounts)
+- /ADD / /DELETE :: Create or remove a group, or a member
+- /COMMENT:"text" :: Description
 $ net localgroup administrators
 $ net localgroup administrators alice /add
+$ net localgroup "Remote Desktop Users" alice /add
+@ Windows NT onward.
 ## runas | sec |
 Run a program as another user.
-> runas [/user:name] [/savecred] [/netonly] program
+> RUNAS [ [/noprofile | /profile] [/env] [/savecred | /netonly] ] /user:UserName program
+> RUNAS [ [/noprofile | /profile] [/env] [/savecred] ] /smartcard [/user:UserName] program
+> RUNAS /trustlevel:TrustLevel program
+> RUNAS /showtrustlevels
+- /noprofile :: Don't load the user's profile (faster)
+- /profile :: Load the profile (default)
+- /env :: Keep the current environment
+- /netonly :: Use the credentials for remote access only
+- /savecred :: Save or reuse the credentials (not on Home editions)
+- /smartcard :: Use a smart card
+- /user:name :: user@domain or domain\user
+- /showtrustlevels / /trustlevel:level :: Run with reduced rights, e.g. 0x20000 (Basic User)
+- program :: Command line; quote it if it has spaces
 $ runas /user:Administrator cmd
 $ runas /netonly /user:DOMAIN\alice "mmc compmgmt.msc"
+$ runas /trustlevel:0x20000 "notepad.exe" ;; Without admin rights
+@ Windows 2000 onward. It can't elevate past UAC; use Run as administrator for that.
 ## icacls | sec |
 Show, grant, deny or reset NTFS permissions.
-> icacls path [/grant[:r] user:perm] [/deny user:perm] [/remove user] [/reset] [/t] [/c] [/save file]
+> ICACLS name /save aclfile [/T] [/C] [/L] [/Q]
+> ICACLS directory [/substitute SidOld SidNew [...]] /restore aclfile [/C] [/L] [/Q]
+> ICACLS name /setowner user [/T] [/C] [/L] [/Q]
+> ICACLS name /findsid Sid [/T] [/C] [/L] [/Q]
+> ICACLS name /verify [/T] [/C] [/L] [/Q]
+> ICACLS name /reset [/T] [/C] [/L] [/Q]
+> ICACLS name [/grant[:r] Sid:perm[...]] [/deny Sid:perm [...]] [/remove[:g | :d]] Sid[...]] [/T] [/C] [/L] [/Q] [/setintegritylevel Level:policy[...]] [/inheritance:e | d | r]
+- /save file / /restore file :: Back up or restore ACLs
+- /substitute old new :: Swap SIDs while restoring
+- /setowner user :: Change the owner
+- /findsid sid :: Find files whose ACLs mention a SID
+- /verify :: Check that ACLs are canonical
+- /reset :: Replace with default inherited ACLs
+- /grant[:r] sid:perm :: Grant (:r replaces existing explicit rights)
+- /deny sid:perm :: Deny
+- /remove[:g | :d] sid :: Remove grants, denies or both
+- /setintegritylevel [(CI)(OI)]Low | Medium | High :: Integrity label
+- /inheritance:e | d | r :: Enable, disable (copying ACEs) or remove inherited ACEs
+- /T :: Include all files and subfolders
+- /C :: Keep going after errors
+- /L :: Act on a symlink itself
+- /Q :: Suppress success messages
+- Simple rights :: N none, F full, M modify, RX read and execute, R read only, W write only, D delete
+- Specific rights :: DE delete, RC read control, WDAC write DAC, WO write owner, S synchronize, AS access system security, MA maximum allowed, GR GW GE GA generic, RD WD AD REA WEA X DC RA WA file-level rights
+- Inheritance flags :: (OI) object inherit, (CI) container inherit, (IO) inherit only, (NP) don't propagate, (I) inherited
 $ icacls C:\Share
-$ icacls C:\Share /grant Users:(OI)(CI)M ;; Modify rights for the folder, subfolders and files
+$ icacls C:\Share /grant Users:(OI)(CI)M ;; Modify for the folder, subfolders and files
 $ icacls C:\Data /reset /t /c ;; Back to inherited permissions
+$ icacls C:\Data /save acl.txt /t ;; Back up permissions
+@ Windows Server 2003 SP2 and Vista onward, replacing CACLS.
+## cacls | sec | d
+Older permissions tool. Deprecated; use ICACLS.
+> CACLS filename [/T] [/M] [/L] [/S[:SDDL]] [/E] [/C] [/G user:perm] [/R user [...]] [/P user:perm [...]] [/D user [...]]
+- /T :: Include subfolders
+- /M :: Change mounted volumes too
+- /L :: Act on a symlink itself
+- /S[:SDDL] :: Show or replace the ACL with an SDDL string
+- /E :: Edit the ACL instead of replacing it
+- /C :: Keep going after errors
+- /G user:perm :: Grant: R read, W write, C change, F full
+- /R user :: Revoke (with /E)
+- /P user:perm :: Replace: N none, R, W, C, F
+- /D user :: Deny
+$ cacls report.docx /e /g alice:r
+@ Windows NT onward; deprecated since Vista.
 ## takeown | sec | a
 Take ownership of files you are locked out of.
-> takeown /f path [/r] [/d y|n] [/a]
+> TAKEOWN [/S system [/U username [/P [password]]]] /F filename [/A] [/R [/D prompt]] [/SKIPSL]
+- /F name :: File, folder or wildcard
+- /A :: Give ownership to the Administrators group instead of you
+- /R :: Include subfolders
+- /D Y | N :: Default answer when you can't list a folder's contents
+- /SKIPSL :: Don't follow symbolic links
+- /S /U /P :: Remote computer
 $ takeown /f C:\Old /r /d y
+@ Windows Server 2003 and Vista onward.
 ## cipher | sec |
 Encrypt files with EFS, or wipe deleted data from free space.
-> cipher [/e | /d] [/s:dir] [files]   cipher /w:dir
+> CIPHER [/E | /D | /C] [/S:directory] [/B] [/H] [pathname [...]]
+> CIPHER /K [/ECC:256 | 384 | 521]
+> CIPHER /R:filename [/SMARTCARD] [/ECC:256 | 384 | 521]
+> CIPHER /U [/N]
+> CIPHER /W:directory
+> CIPHER /X[:efsfile] [filename]
+> CIPHER /Y
+> CIPHER /ADDUSER [/CERTHASH:hash | /CERTFILE:filename | /USER:username] [/S:directory] [/B] [/H] [pathname [...]]
+> CIPHER /REMOVEUSER /CERTHASH:hash [/S:directory] [/B] [/H] [pathname [...]]
+> CIPHER /REKEY [pathname [...]]
+> CIPHER /FLUSHCACHE [/SERVER:servername]
+- /E / /D :: Encrypt / decrypt
+- /C :: Show encryption details
+- /S:dir :: Include subfolders
+- /B :: Stop at the first error
+- /H :: Include hidden and system files
+- /K :: Create a new EFS key
+- /R:file :: Create a recovery agent key and certificate
+- /U [/N] :: Update keys on every encrypted file (/N only lists them)
+- /W:dir :: Wipe free space on that volume (passes of 0x00, 0xFF, then random)
+- /X[:file] :: Back up the EFS certificate and keys
+- /Y :: Show the current EFS certificate thumbprint
+- /ADDUSER / /REMOVEUSER :: Share an encrypted file with another user
+- /REKEY :: Re-encrypt with the current key
+- /FLUSHCACHE :: Clear the key cache
 $ cipher /w:C:\ ;; Overwrite free space (slow)
 $ cipher /e /s:C:\Private
+@ Windows 2000 onward. EFS needs Pro or Enterprise; /W works on every edition.
 ## certutil | sec |
-Certificate tool that also computes file hashes and Base64.
-> certutil -hashfile file [MD5|SHA1|SHA256|SHA512]
+Certificate tool that also computes file hashes and converts Base64 and hex.
+> CERTUTIL [options] -verb [arguments]
+- -hashfile file [MD2 | MD4 | MD5 | SHA1 | SHA256 | SHA384 | SHA512] :: File hash (default SHA1)
+- -encode in out / -decode in out :: Base64 encode or decode
+- -encodehex in out [type] / -decodehex in out :: Hex dump and back
+- -dump file :: Show a certificate, CRL or request
+- -store [My | Root | CA | ...] [id] :: List certificates in a store (add -user for user stores)
+- -addstore store file / -delstore store id :: Add or remove a certificate
+- -viewstore store :: Pick from a dialog
+- -verify file / -verify -urlfetch file :: Check a chain and revocation
+- -urlcache [url] [delete] :: CryptoAPI URL cache
+- -importpfx file / -exportpfx store id file :: PFX import and export
+- -repairstore store id :: Re-link a certificate to its private key
+- -generateSSTFromWU file / -syncWithWU folder :: Trusted roots from Windows Update
+- -ping / -CAInfo / -config :: Talk to a certificate authority
+- -user :: Use current-user stores
+- -f :: Force overwrite
+- -p password :: PFX password
 $ certutil -hashfile setup.exe SHA256 ;; Check a download's checksum
 $ certutil -encode in.bin out.b64
-$ certutil -store my ;; Your personal certificates
+$ certutil -store -user my ;; Your personal certificates
+@ Windows Server 2003 and Vista onward (earlier with the Server Admin Pack).
 ## cmdkey | sec |
 List, add and delete stored credentials.
-> cmdkey /list | /add:target /user:name /pass | /delete:target
+> CMDKEY [{/add | /generic}:targetname {/smartcard | /user:username {/pass{:password}}} | /delete{:targetname | /ras} | /list{:targetname}]
+- /add:target :: Domain (Windows) credential for a server
+- /generic:target :: Generic credential
+- /smartcard :: From a smart card
+- /user:name :: User name
+- /pass[:pw] :: Password (prompts if blank)
+- /delete:target :: Remove a credential
+- /delete /ras :: Remove the dial-up credential
+- /list[:target] :: List stored credentials
 $ cmdkey /list
+$ cmdkey /add:server01 /user:DOMAIN\alice /pass
 $ cmdkey /delete:server01
+@ Windows Server 2003 and Vista onward.
 ## klist | sec |
 Show or purge cached Kerberos tickets on domain networks.
-> klist [purge] [tgt]
+> KLIST [-lh LogonId.HighPart] [-li LogonId.LowPart] [tickets | tgt | purge | sessions | kcd_cache | get | add_bind | query_bind | purge_bind]
+- tickets :: Cached tickets (default)
+- tgt :: Ticket-granting ticket
+- purge :: Delete every ticket
+- sessions :: Logon sessions
+- kcd_cache :: Constrained delegation cache
+- get spn :: Request a ticket for a service
+- add_bind / query_bind / purge_bind :: Preferred domain controllers
+- -li / -lh :: Another logon session (admin)
 $ klist
 $ klist purge
+@ Windows 7 and Server 2008 R2 onward (Resource Kit earlier).
+## openfiles | sec | a
+List or close files opened by other users over the network, or locally.
+> OPENFILES /Query [/S system [/U username [/P [password]]]] [/FO format] [/NH] [/V]
+> OPENFILES /Disconnect [/S system [/U username [/P [password]]]] {[/ID id] | [/A accessedby] | [/O openmode]} [/OP openfile]
+> OPENFILES /Local [ON | OFF]
+- /Query :: List open files
+- /Disconnect :: Close files opened by network users
+- /ID id / /A user / /O mode / /OP file :: Which handles to close (* allowed)
+- /Local ON | OFF :: Track local handles (needs a restart, slows the system)
+- /FO / /NH / /V :: Output format, no header, verbose
+$ openfiles /query /v
+$ openfiles /disconnect /a alice
+@ Windows XP onward.
+## auditpol | sec | a
+Show and change the audit policy.
+> AUDITPOL command [sub-command] [options]
+- /get /category:* | /subcategory:"name" [/r] :: Show the policy (/r as CSV)
+- /set /category:"name" | /subcategory:"name" /success:enable | disable /failure:enable | disable :: Change it
+- /list /category | /subcategory:* [/v] :: Categories and subcategories
+- /backup /file:x / /restore /file:x :: Save or restore
+- /clear [/y] / /remove /user:x | /allusers :: Clear the policy
+- /resourceSACL :: Global object access auditing
+$ auditpol /get /category:*
+$ auditpol /set /subcategory:"Logon" /failure:enable
+@ Windows Vista onward.
 ## echo | script | b
 Print text, or turn command echoing on and off.
-> echo [message]   echo on|off   echo.
+> ECHO [ON | OFF]
+> ECHO [message]
+- ON / OFF :: Turn command echoing on or off
+- (no argument) :: Show whether echo is on
+- @ before a command :: Don't echo that one line
+- echo. / echo( :: Print an empty line (echo( is the most reliable form)
+- ^ :: Escape special characters: echo a ^& b
 $ @echo off ;; First line of most batch files
 $ echo Build finished at %time%
 $ echo. ;; Blank line
 $ echo started >> log.txt ;; Append a line to a file
+@ MS-DOS 2.0 onward. The @ prefix since MS-DOS 3.3.
 ## set | script | b
 Show, set or calculate environment variables for this session.
-> set [var=[value]]   set /a expression   set /p var=prompt
+> SET [variable=[string]]
+> SET /A expression
+> SET /P variable=[promptString]
+- variable=string :: Assign; spaces around = become part of the name or value
+- variable= :: Delete the variable
+- SET prefix :: List variables whose names start with prefix
+- /A :: Integer arithmetic: ( ) ! ~ - * / % + - << >> & ^ | = *= /= %= += -= &= ^= |= <<= >>= and the , separator; 0x for hex, 0 for octal
+- /P :: Read a line of input from the user
+- %var:str1=str2% :: Replace text in a variable's value (*str1 matches up to str1)
+- %var:~start,length% :: Substring; negative numbers count from the end
+- Dynamic variables :: %CD% %DATE% %TIME% %RANDOM% %ERRORLEVEL% %CMDEXTVERSION% %CMDCMDLINE% %HIGHESTNUMANODENUMBER%
 $ set ;; List every variable
 $ set name=World
 $ set /a total=5*8+2 ;; Integer arithmetic
 $ set /p answer=Continue? (y/n):
 $ echo %date:~-4% ;; Substring: the last four characters
+@ MS-DOS 2.0 onward. /A, /P, substitution and substrings need command extensions (Windows NT 4 and 2000).
 ## setlocal,endlocal | script | b
-Keep variable changes local to a batch file, and enable delayed expansion.
-> setlocal [enabledelayedexpansion] ... endlocal
+Keep variable changes local to a batch file, and turn on delayed expansion.
+> SETLOCAL [ENABLEEXTENSIONS | DISABLEEXTENSIONS] [ENABLEDELAYEDEXPANSION | DISABLEDELAYEDEXPANSION]
+> ENDLOCAL
+- ENABLEEXTENSIONS / DISABLEEXTENSIONS :: Command extensions on or off until ENDLOCAL
+- ENABLEDELAYEDEXPANSION / DISABLEDELAYEDEXPANSION :: Expand !var! when each line runs, not when it is read
+- ENDLOCAL :: Restore the variables saved at SETLOCAL (also automatic at script end)
 $ setlocal enabledelayedexpansion ;; Then use !var! inside loops and blocks
+@ Windows NT onward; the arguments since Windows 2000. No effect at the prompt, only in scripts. cmd /V:ON also turns on delayed expansion.
 ## if | script | b
 Conditional processing: compare strings and numbers, check files, exit codes and variables.
-> if [not] exist file cmd · if [/i] a==b cmd · if a equ|neq|lss|leq|gtr|geq b cmd · if errorlevel n cmd · if defined var cmd
+> IF [NOT] ERRORLEVEL number command
+> IF [NOT] string1==string2 command
+> IF [NOT] EXIST filename command
+> IF [/I] string1 compare-op string2 command
+> IF CMDEXTVERSION number command
+> IF DEFINED variable command
+> IF condition (command) ELSE (command)
+- NOT :: Invert the condition
+- ERRORLEVEL n :: True if the last exit code is n or higher
+- string1==string2 :: Exact text match (quote both sides)
+- EXIST file :: File or folder exists
+- /I :: Case-insensitive comparison
+- EQU NEQ LSS LEQ GTR GEQ :: Equal, not equal, less, less or equal, greater, greater or equal; numbers compare as numbers
+- CMDEXTVERSION n :: Command extensions version is n or higher
+- DEFINED var :: Variable exists
+- ELSE :: Must sit on the same line as the ) that closes the IF part
 $ if exist config.ini (echo found) else (echo missing)
 $ if %errorlevel% neq 0 exit /b %errorlevel%
 $ if /i "%answer%"=="y" goto continue
+$ if not defined JAVA_HOME echo Set JAVA_HOME first
+@ MS-DOS 2.0 onward (ERRORLEVEL, == and EXIST). /I, the comparison operators, DEFINED, CMDEXTVERSION and ELSE need command extensions.
 ## for | script | b
 Loop over files, folders, numbers, or lines of text and command output. Use %%i inside batch files and %i at the prompt.
-> for %i in (set) do cmd · for /d · for /r [path] · for /l %i in (start,step,end) · for /f ["options"] %i in (file | 'command' | "string")
+> FOR %variable IN (set) DO command [command-parameters]
+> FOR /D %variable IN (set) DO command [command-parameters]
+> FOR /R [[drive:]path] %variable IN (set) DO command [command-parameters]
+> FOR /L %variable IN (start,step,end) DO command [command-parameters]
+> FOR /F ["options"] %variable IN (file-set) DO command [command-parameters]
+> FOR /F ["options"] %variable IN ("string") DO command [command-parameters]
+> FOR /F ["options"] %variable IN ('command') DO command [command-parameters]
+- %variable :: One letter, case-sensitive; %%x in batch files
+- (set) :: Files, wildcards or words
+- /D :: Match folders instead of files
+- /R [path] :: Walk the tree from path, running in each folder
+- /L :: Count from start to end by step
+- /F :: Parse lines of files, strings or command output
+- eol=c :: Line comment character (default ;)
+- skip=n :: Skip the first n lines
+- delims=xxx :: Delimiters (default space and tab)
+- tokens=x,y,m-n,* :: Which tokens to assign to %a, %b and so on
+- usebackq :: `command` in back quotes, "file names" in double quotes, 'text' in single quotes
+- %~I :: Remove surrounding quotes
+- %~fI %~dI %~pI %~nI %~xI %~sI :: Full path, drive, path, name, extension, short name
+- %~aI %~tI %~zI :: Attributes, date and time, size
+- %~$PATH:I :: Search the PATH for the file
+- Combinations :: %~dpI drive and path, %~nxI name and extension, %~ftzaI dir-style line
 $ for %f in (*.txt) do echo %f
 $ for /l %i in (1,1,5) do echo %i ;; Count 1 to 5
 $ for /r %f in (*.log) do del "%f" ;; Recurse into subfolders
 $ for /f "tokens=1,3 delims=," %a in (data.csv) do echo %a %b ;; Columns 1 and 3 of a CSV
 $ for /f %h in ('hostname') do set pc=%h ;; Capture a command's output
+@ MS-DOS 2.0 onward (basic form). /D, /R, /L, /F and the ~ modifiers need command extensions (Windows NT 4 onward).
 ## goto | script | b
 Jump to a :label in a batch file.
-> goto label   goto :eof
+> GOTO label
+> GOTO :EOF
+- label :: A line starting with :label in the same script
+- :EOF :: End of the script, or return from CALL :label (needs extensions)
 $ goto :eof ;; Jump to the end, or return from a call
+@ MS-DOS 2.0 onward.
 ## call | script | b
 Run another batch file or a :label as a subroutine, then come back.
-> call file.bat [args]   call :label [args]
+> CALL [drive:][path]filename [batch-parameters]
+> CALL :label [arguments]
+- filename :: Batch file to run, returning afterwards
+- :label :: Subroutine in the same file; return with GOTO :EOF or EXIT /B
+- %* :: All arguments; %~1 and other modifiers work as in FOR
+- CALL command :: Expands %%var%% a second time (double-expansion trick)
 $ call build.bat release
 $ call :log "Starting"
+@ MS-DOS 3.3 onward (before that, COMMAND /C file.bat). CALL :label needs command extensions.
 ## exit | script | b
 Close cmd, or end a batch script with an exit code.
-> exit [/b] [code]
+> EXIT [/B] [exitCode]
+- /B :: Leave the batch script (or CALLed label) instead of cmd.exe
+- exitCode :: Sets ERRORLEVEL (with /B) or cmd's exit code
 $ exit /b 1 ;; Leave the script, keep the window, return error 1
+@ MS-DOS 2.0 (COMMAND.COM). /B and the exit code are NT-family.
 ## shift | script | b
 Shift batch parameters down one place, so %2 becomes %1.
-> shift [/n]
+> SHIFT [/n]
+- /n :: Start shifting at argument n, keeping %0 to %n-1 (needs extensions)
 $ shift
+$ shift /2
+@ MS-DOS 2.0 onward. %* isn't affected by SHIFT.
 ## pause | script | b
 Wait for a key, showing "Press any key to continue".
-> pause
+> PAUSE
 $ pause
 $ pause > nul ;; Wait silently
+@ MS-DOS 1.0 onward.
 ## rem | script | b
 A comment line in a batch file. :: also works, except inside parenthesised blocks.
-> rem comment
+> REM [comment]
+- :: :: An invalid label used as a comment; avoid inside ( ) blocks
 $ rem Backup script v2
 $ :: quick comment
+@ MS-DOS 1.0 onward.
 ## choice | script |
 Prompt for a single key press; the answer lands in ERRORLEVEL.
-> choice [/c keys] [/n] [/t seconds /d default] [/m "text"]
+> CHOICE [/C choices] [/N] [/CS] [/T timeout /D choice] [/M text]
+- /C keys :: Allowed keys (default YN)
+- /N :: Hide the [Y,N]? list
+- /CS :: Case-sensitive
+- /T n :: Timeout in seconds (0–9999)
+- /D key :: Default after the timeout
+- /M "text" :: Prompt message
+- ERRORLEVEL :: 1 for the first key, 2 for the second and so on; 255 error, 0 Ctrl+Break
+- MS-DOS 6 syntax :: CHOICE [/C[:]keys] [/N] [/S] [/T[:]c,nn] [text]; /S case-sensitive, /T:Y,5 picks Y after 5 seconds
 $ choice /c YN /m "Deploy now" ;; Y sets errorlevel 1, N sets 2
 $ choice /c 123 /t 10 /d 1 /m "Pick 1-3"
+@ MS-DOS 6.0 onward with the old syntax. Missing from Windows NT 4, 2000 and XP (Resource Kit only); back in Server 2003 and Vista with the current syntax.
+## break | script | b
+Kept for compatibility. In MS-DOS it turned extended Ctrl+C checking on or off.
+> BREAK [ON | OFF]
+- ON / OFF :: MS-DOS: check for Ctrl+C during disk access too; Windows: no effect
+$ break
+@ MS-DOS 2.0 onward. Does nothing on Windows NT-family. CONFIG.SYS had BREAK=ON.
+## verify | script | b
+Tell the system to verify that files are written correctly to disk. Kept for compatibility.
+> VERIFY [ON | OFF]
+- (no argument) :: Show the current setting
+$ verify
+@ MS-DOS 2.0 onward. Little practical effect on modern Windows; COPY /V and XCOPY /V verify a single copy.
 ## cls | con | b
 Clear the screen.
-> cls
+> CLS
 $ cls
+@ MS-DOS 2.0 onward.
 ## color | con | b
-Set console colours: background digit then text digit, 0 to F.
-> color [bf]
+Set console colours: background digit, then text digit.
+> COLOR [attr]
+- attr :: Two hex digits, background then text: 0 black, 1 blue, 2 green, 3 aqua, 4 red, 5 purple, 6 yellow, 7 white, 8 grey, 9 light blue, A light green, B light aqua, C light red, D light purple, E light yellow, F bright white
+- (no argument) :: Restore the default colours
+- Same digit twice :: Not allowed; ERRORLEVEL is set to 1
 $ color 0a ;; Green on black
+$ color 1f ;; White on blue
 $ color ;; Back to the default
+@ Windows NT onward. cmd /T:fg sets colours at start-up. In MS-DOS colours needed ANSI.SYS escape codes in PROMPT.
 ## title | con | b
 Set the window title.
-> title text
+> TITLE [string]
 $ title Build server
+@ Windows NT onward.
 ## prompt | con | b
-Change the prompt text. $p path, $g greater-than, $t time, $d date, $_ new line.
-> prompt [text]
+Change the prompt text.
+> PROMPT [text]
+- $A :: & (ampersand)
+- $B :: | (pipe)
+- $C / $F :: ( and )
+- $D / $T :: Current date / time
+- $E :: Escape character (for ANSI and VT colour codes)
+- $G / $L :: > and <
+- $H :: Backspace (erases the previous character)
+- $N / $P :: Current drive / drive and path
+- $Q :: =
+- $S :: Space
+- $V :: Windows version
+- $_ :: New line
+- $$ :: $
+- $+ :: One + per PUSHD level (extensions)
+- $M :: Remote name of a network drive (extensions)
+- (no text) :: Reset to the default $P$G
 $ prompt $t $p$g
+$ prompt $e[32m$p$g$e[0m ;; Green prompt (VT colour codes)
 $ prompt ;; Reset
+@ MS-DOS 2.0 onward. The PROMPT environment variable holds the value.
 ## path | con | b
 Show or set the executable search path for this window only.
-> path [path1;path2...]
+> PATH [[drive:]path[;...][;%PATH%]]
+> PATH ;
+- ; :: Clear the search path (only the current folder is searched)
+- %PATH% :: Keep the old path inside the new one
+- PATHEXT :: Variable listing extensions tried, e.g. .COM;.EXE;.BAT;.CMD
 $ path
 $ path %path%;C:\tools
+@ MS-DOS 2.0 onward. PATHEXT is NT-family.
 ## setx | con |
-Set an environment variable permanently. Only new windows see it. /m (machine-wide) needs admin.
-> setx var value [/m]
+Set an environment variable permanently. Only new windows see it; /M needs admin.
+> SETX [/S system [/U [domain\]user [/P [password]]]] var value [/M]
+> SETX [/S system [/U [domain\]user [/P [password]]]] var /K regpath [/M]
+> SETX [/S system [/U [domain\]user [/P [password]]]] /F file {var {/A x,y | /R x,y string} [/M] | /X} [/D delimiters]
+- var value :: Set a user variable
+- /M :: Set a system (machine-wide) variable
+- /K regpath :: Take the value from a registry value
+- /F file :: Take the value from a text file
+- /A x,y :: The token at line x, position y
+- /R x,y string :: Find string, then take the token offset by x,y
+- /X :: Show file coordinates (to work out /A and /R)
+- /D delims :: Extra delimiters
+- /S /U /P :: Remote computer
 $ setx JAVA_HOME "C:\Program Files\Java\jdk-21"
 $ setx PATH "%PATH%;C:\tools" ;; Careful: values over 1024 characters are cut off
+@ Windows Resource Kit; built in since Windows Vista.
 ## doskey | con |
 Command history and macros, which work like aliases.
-> doskey [/history] [/macros] [name=text]
+> DOSKEY [/REINSTALL] [/LISTSIZE=size] [/MACROS[:ALL | :exename]] [/HISTORY] [/INSERT | /OVERSTRIKE] [/EXENAME=exename] [/MACROFILE=filename] [macroname=[text]]
+- /REINSTALL :: Fresh copy of Doskey (clears history)
+- /LISTSIZE=n :: History buffer size
+- /MACROS[:ALL | :exename] :: List macros
+- /HISTORY :: Show history
+- /INSERT / /OVERSTRIKE :: Typing mode
+- /EXENAME=exe :: Program the macros apply to (e.g. ftp.exe)
+- /MACROFILE=file :: Load macros from a file
+- macro=text :: Define a macro; macro= deletes it
+- $1–$9 / $* :: Arguments / all arguments
+- $T :: Command separator
+- $G $G$G $L $B $$ :: > >> < | and $
+- Keys :: F7 history list, Alt+F7 clear history, F8 search history, F9 run by number, Alt+F10 clear macros
+- MS-DOS only :: /BUFSIZE=n buffer size; DOSKEY was a TSR program
 $ doskey ll=dir /b $*
+$ doskey gs=git status $T git log --oneline -5
+$ doskey /macrofile=%USERPROFILE%\macros.txt
 $ doskey /history
+@ MS-DOS 5.0 onward (a TSR loaded in AUTOEXEC.BAT). Built into the Windows console on NT.
 ## cmd | con |
 Start a new command interpreter.
-> cmd [/c | /k] [/q] [/v:on] [/e:on] [command]
+> CMD [/A | /U] [/Q] [/D] [/E:ON | /E:OFF] [/F:ON | /F:OFF] [/V:ON | /V:OFF] [/T:fg] [[/S] [/C | /K] string]
+- /C string :: Run the command, then exit
+- /K string :: Run the command, then stay open
+- /S :: Change how quotes after /C or /K are handled
+- /Q :: Echo off
+- /D :: Skip the AutoRun commands in the registry
+- /A :: ANSI output to pipes and files
+- /U :: Unicode (UTF-16) output to pipes and files
+- /T:fg :: Colours (see COLOR)
+- /E:ON | /E:OFF :: Command extensions (on by default)
+- /F:ON | /F:OFF :: Ctrl+F and Ctrl+D name completion
+- /V:ON | /V:OFF :: Delayed expansion with !var!
 $ cmd /c dir ;; Run, then close
 $ cmd /k "cd /d C:\Projects" ;; Run, then stay open
+$ cmd /v:on /c "set x=1 & echo !x!"
+@ Windows NT onward. MS-DOS and Windows 9x used COMMAND.COM (see the Legacy group).
 ## help | con |
 List commands or show help for one. Any command also accepts /?.
-> help [command]
+> HELP [command]
+> command /?
 $ help
 $ help xcopy
 $ robocopy /?
+@ MS-DOS 5.0 onward (MS-DOS 6 had a full-screen HELP plus FASTHELP). HELP lists only cmd's core commands.
 ## clip | con |
 Send output to the Windows clipboard.
-> command | clip   or   clip < file
+> command | CLIP
+> CLIP < filename
 $ ipconfig | clip
 $ clip < notes.txt
+@ Windows Server 2003 and Vista onward. PowerShell's Get-Clipboard reads it back.
 ## chcp | con |
 Show or change the active code page.
-> chcp [nnn]
+> CHCP [nnn]
+- nnn :: Code page: 437 US, 850 Western European, 852 Central European, 866 Cyrillic, 1252 Windows Latin 1, 65001 UTF-8
 $ chcp
 $ chcp 65001 ;; UTF-8
+@ MS-DOS 3.3 onward.
 ## mode | con |
-Set the console size, or configure serial and parallel ports.
-> mode con cols=n lines=n   mode [device]
+Set the console size, keyboard rate, or configure serial and parallel ports.
+> MODE COMm[:] [BAUD=b] [PARITY=p] [DATA=d] [STOP=s] [to=on | off] [xon=on | off] [odsr=on | off] [octs=on | off] [dtr=on | off | hs] [rts=on | off | hs | tg] [idsr=on | off]
+> MODE [device] [/STATUS]
+> MODE LPTn[:]=COMm[:]
+> MODE CON[:] CP SELECT=yyy
+> MODE CON[:] CP [/STATUS]
+> MODE CON[:] [COLS=c] [LINES=n]
+> MODE CON[:] [RATE=r DELAY=d]
+- COMm :: Serial port: baud rate, parity (n, e, o, m, s), data bits, stop bits, handshaking
+- /STATUS :: Status of a device (or all)
+- LPTn=COMm :: Send a printer port to a serial port
+- CP SELECT= :: Select a code page
+- COLS= LINES= :: Console window and buffer size
+- RATE= DELAY= :: Keyboard repeat rate (1–32) and delay (1–4)
+- MS-DOS display modes :: MODE 40 | 80 | BW40 | BW80 | CO40 | CO80 | MONO; MODE CON LINES=43 | 50 needed ANSI.SYS
 $ mode con cols=140 lines=50
+$ mode com1 baud=9600 parity=n data=8 stop=1
 $ mode ;; Status of all devices
+@ MS-DOS 1.x onward.
 ## assoc,ftype | con | b
 Show or change file-extension associations. Changing them needs admin.
-> assoc [.ext[=filetype]]   ftype [filetype[=command]]
+> ASSOC [.ext[=[fileType]]]
+> FTYPE [fileType[=[openCommandString]]]
+- .ext=fileType :: Link an extension to a file type
+- .ext= :: Remove the association
+- fileType=command :: Open command; %1 (or %0) is the file, %* the extra arguments
 $ assoc .txt
 $ ftype txtfile
+$ ftype Python.File="C:\Python312\python.exe" "%1" %*
+@ Windows NT onward. They change machine-wide settings only; per-user choices in Settings win on Windows 8 and later.
 ## sfc | boot | a
 System File Checker: scan and repair protected Windows files.
-> sfc /scannow | /verifyonly | /scanfile=file
+> SFC [/SCANNOW] [/VERIFYONLY] [/SCANFILE=file] [/VERIFYFILE=file] [/OFFWINDIR=offline windows directory /OFFBOOTDIR=offline boot directory [/OFFLOGFILE=log file path]]
+- /SCANNOW :: Scan and repair every protected file
+- /VERIFYONLY :: Scan without repairing
+- /SCANFILE=file :: Scan and repair one file (full path)
+- /VERIFYFILE=file :: Verify one file
+- /OFFWINDIR= /OFFBOOTDIR= :: Repair an offline Windows, e.g. from WinRE
+- /OFFLOGFILE=file :: Log for offline repair
+- Results :: %WinDir%\Logs\CBS\CBS.log
+- Windows 2000/XP only :: /SCANONCE, /SCANBOOT, /REVERT, /PURGECACHE, /CACHESIZE=x
 $ sfc /scannow
+$ sfc /scannow /offbootdir=C:\ /offwindir=C:\Windows ;; From recovery
+@ Windows 98 (a graphical tool). The command line arrived in Windows 2000; the XP-era switches were removed in Vista.
 ## dism | boot | a
 Service and repair the Windows image, components and optional features.
-> DISM /Online /Cleanup-Image /CheckHealth | /ScanHealth | /RestoreHealth
-$ DISM /Online /Cleanup-Image /RestoreHealth ;; Run before sfc when sfc cannot fix things
+> DISM.exe {/Image:path | /Online} [dism_options] {servicing_command} [servicing_arguments]
+> DISM.exe {/Get-WimInfo | /Mount-Image | /Unmount-Image | /Capture-Image | /Apply-Image | /Export-Image | /Split-Image | ...} [arguments]
+- /Online :: Act on the running Windows
+- /Image:path :: Act on a mounted or offline image
+- /Cleanup-Image /CheckHealth | /ScanHealth | /RestoreHealth [/Source:path] [/LimitAccess] :: Check and repair the component store
+- /Cleanup-Image /StartComponentCleanup [/ResetBase] / /AnalyzeComponentStore :: Clean up WinSxS
+- /Get-Features [/Format:Table] / /Enable-Feature /FeatureName:x [/All] [/Source:x] / /Disable-Feature /FeatureName:x :: Optional features
+- /Get-Capabilities / /Add-Capability /CapabilityName:x / /Remove-Capability :: Features on Demand
+- /Get-Packages / /Add-Package /PackagePath:x / /Remove-Package :: Updates and packages
+- /Get-Drivers / /Add-Driver /Driver:x [/Recurse] / /Remove-Driver / /Export-Driver /Destination:x :: Drivers
+- /Get-ProvisionedAppxPackages / /Remove-ProvisionedAppxPackage /PackageName:x :: Built-in Store apps for new users
+- /Get-WimInfo /WimFile:x / /Mount-Image / /Unmount-Image /Commit | /Discard / /Capture-Image / /Apply-Image / /Export-Image / /Split-Image :: WIM, ESD and FFU image files
+- /Get-CurrentEdition / /Get-TargetEditions / /Set-Edition :: Editions
+- /Set-TimeZone / /Get-Intl / /Set-UILang and others :: International settings
+- /LogPath:file /LogLevel:1-4 /NoRestart /Quiet /English :: General options
+$ DISM /Online /Cleanup-Image /RestoreHealth ;; Run before sfc when sfc can't fix things
 $ DISM /Online /Get-Features /Format:Table
 $ DISM /Online /Cleanup-Image /StartComponentCleanup ;; Reclaim space from old updates
+@ Windows 7 onward, replacing PkgMgr, PEimg and ImageX. /RestoreHealth since Windows 8.
 ## bcdedit | boot | a
 View and edit the Boot Configuration Data.
-> bcdedit /enum | /set {id} setting value | /deletevalue {id} setting | /default {id}
+> BCDEDIT /command [arguments]
+- /enum [ACTIVE | ALL | BOOTAPP | BOOTMGR | OSLOADER | RESUME | FIRMWARE | {id}] [/v] :: List entries (/v shows full GUIDs)
+- /set [{id}] datatype value :: Set an option, e.g. safeboot, bootmenupolicy legacy | standard, testsigning, nx, hypervisorlaunchtype, recoveryenabled, description
+- /deletevalue [{id}] datatype :: Remove an option
+- /create [{id}] /d "description" [/application type | /inherit [type] | /device] :: New entry
+- /copy {id} /d "description" :: Duplicate an entry
+- /delete {id} [/f] [/cleanup | /nocleanup] :: Delete an entry
+- /default {id} :: Default boot entry
+- /displayorder {id} [...] [/addfirst | /addlast | /remove] :: Menu order
+- /timeout seconds :: Menu timeout
+- /bootsequence {id} [...] :: One-time boot order
+- /toolsdisplayorder :: Tools menu order
+- /export file / /import file [/clean] :: Back up or restore the store
+- /store file :: Use a specific BCD store
+- /createstore / /sysstore / /mirror :: Store management
+- /bootdebug / /debug / /dbgsettings / /hypervisorsettings / /ems / /emssettings / /bootems / /event :: Debugging and console redirection
+- Well-known IDs :: {current}, {default}, {bootmgr}, {fwbootmgr}, {memdiag}
 $ bcdedit /enum
 $ bcdedit /set {current} safeboot minimal ;; Boot into Safe Mode next time
 $ bcdedit /deletevalue {current} safeboot ;; Back to normal boot
+$ bcdedit /set {default} bootmenupolicy legacy ;; Bring back F8 at startup
+@ Windows Vista onward. Windows XP and earlier used BOOT.INI, edited with BOOTCFG (see Legacy).
 ## bcdboot | boot | a
 Rebuild boot files from an installed copy of Windows.
-> bcdboot windowsdir [/s volume] [/f UEFI|BIOS|ALL]
+> BCDBOOT source [/l locale] [/s volume-letter [/f firmware]] [/v] [/m [{OS Loader GUID}]] [/addlast | /p] [/d] [/c]
+- source :: Windows folder, e.g. C:\Windows
+- /l locale :: Boot manager language (default en-us)
+- /s letter :: System partition to write to
+- /f UEFI | BIOS | ALL :: Firmware type (with /s)
+- /v :: Verbose
+- /m [{guid}] :: Merge settings from an existing OS loader entry
+- /addlast :: Put Windows Boot Manager last in the UEFI order
+- /p :: Keep Windows Boot Manager's current UEFI position
+- /d :: Keep the current default entry
+- /c :: Don't copy existing BCD elements
 $ bcdboot C:\Windows
+$ bcdboot C:\Windows /s S: /f UEFI ;; After mountvol S: /s
+@ Windows 7 onward.
 ## bootrec | boot | ar
 Repair the master boot record, boot sector and BCD. Runs only in the Windows Recovery Environment.
-> bootrec /fixmbr | /fixboot | /scanos | /rebuildbcd
+> BOOTREC /FIXMBR | /FIXBOOT | /SCANOS | /REBUILDBCD
+- /FIXMBR :: Write a new MBR (the partition table is kept)
+- /FIXBOOT :: Write a new boot sector to the system partition
+- /SCANOS :: Find Windows installations missing from the BCD
+- /REBUILDBCD :: Rebuild the BCD from the installations found
 $ bootrec /fixmbr
 $ bootrec /fixboot
 $ bootrec /rebuildbcd
+@ Windows Vista onward, in WinRE only. Replaced FIXMBR and FIXBOOT from the XP Recovery Console. On UEFI PCs /FIXBOOT often says Access is denied; use BCDBOOT instead.
 ## reagentc | boot | a
 Configure the Windows Recovery Environment.
-> reagentc /info | /enable | /disable | /boottore
+> REAGENTC /info [/target dir] [/logpath file]
+> REAGENTC /enable [/osguid {guid}] | /disable
+> REAGENTC /boottore
+> REAGENTC /setreimage /path dir [/target dir]
+> REAGENTC /setosimage /path dir [/index n] [/target dir]
+> REAGENTC /setbootshelllink /configfile file [/target dir]
+- /info :: WinRE status and location
+- /enable / /disable :: Turn WinRE on or off
+- /boottore :: Start in WinRE at the next restart
+- /setreimage /path dir :: Location of Winre.wim
+- /setosimage :: Push-button reset image (Windows 7 and 8)
+- /setbootshelllink :: Custom tool on the boot menu
+- /target dir :: Offline Windows image
+- /logpath file :: Log file
 $ reagentc /info
 $ reagentc /boottore ;; Boot into recovery on the next restart
+@ Windows 7 onward.
 ## wbadmin | boot | a
 Command-line backup and restore, including system image backups.
-> wbadmin start backup | get versions | start recovery ...
+> WBADMIN command [parameters]
+- start backup -backupTarget:x [-include:volumes] [-allCritical] [-systemState] [-vssFull | -vssCopy] [-quiet] :: One-time backup
+- start recovery -version:v -itemType:Volume | File | App -items:x [-recoveryTarget:x] [-overwrite:...] :: Restore
+- start systemstatebackup / start systemstaterecovery :: System state (Server)
+- get versions [-backupTarget:x] :: Backups available
+- get items -version:v :: What a backup contains
+- get status / stop job :: Current job
+- enable backup / disable backup :: Scheduled backups (Server)
+- delete backup / delete systemstatebackup :: Remove backups (Server)
+- get disks / get virtualmounts :: Disks
 $ wbadmin start backup -backupTarget:E: -include:C: -allCritical -quiet
 $ wbadmin get versions
+@ Windows Vista onward. Client editions support part of it. Windows XP used NTBACKUP.
+## command | legacy | l
+COMMAND.COM, the command interpreter of MS-DOS and Windows 9x. CMD.EXE replaced it.
+> COMMAND [[drive:]path] [device] [/E:nnnnn] [/P [/MSG]] [/L:nnnn] [/U:nnn] [/LOW] [/Y [/C string | /K string]]
+- [drive:]path :: Where COMMAND.COM lives (sets COMSPEC)
+- device :: Device for command input and output
+- /E:nnnnn :: Environment size in bytes (256–32768)
+- /P :: Permanent: EXIT does nothing (used by SHELL= in CONFIG.SYS); runs AUTOEXEC.BAT
+- /MSG :: Keep error messages in memory (with /P)
+- /C string :: Run the command, then exit
+- /K string :: Run the command, then stay (Windows 9x; used for AUTOEXEC-style start-up files)
+- /Y :: Step through the batch file given in /C or /K (MS-DOS 6.2+)
+- /L:nnnn / /U:nnn :: Internal buffer sizes (Windows 9x)
+- /LOW :: Keep resident data in low memory (Windows 9x)
+$ command /c dir ;; Run one command in a new COMMAND.COM
+$ SHELL=C:\COMMAND.COM C:\ /E:1024 /P ;; Line in CONFIG.SYS
+@ MS-DOS 1.0 through Windows ME. A 16-bit COMMAND.COM also shipped in 32-bit Windows NT-family for old programs; never in 64-bit Windows.
+## append | legacy | l
+Let programs open data files in listed folders as if they were in the current folder.
+> APPEND [[drive:]path[;...]] [/X[:ON | :OFF]] [/PATH:ON | /PATH:OFF] [/E]
+> APPEND ;
+- [drive:]path :: Folders to search for data files
+- /X:ON | /X:OFF :: Also search them for programs
+- /PATH:ON | /PATH:OFF :: Search them even when a file name includes a path
+- /E :: Keep the list in the APPEND environment variable
+- ; :: Clear the list
+$ append C:\Data;D:\Shared
+@ MS-DOS 3.3 through 6.22; a 16-bit copy shipped with 32-bit Windows. cmd's DPATH is the NT-family equivalent.
+## assign | legacy | l
+Send requests for one drive letter to another.
+> ASSIGN [x[:]=y[:][...]]
+> ASSIGN /STATUS
+- x=y :: Requests for x go to y
+- /STATUS :: Show current assignments
+- (no arguments) :: Reset every assignment
+$ assign a=c
+@ MS-DOS 2.0 through 5.0; removed in 6.0. Use SUBST.
+## join | legacy | l
+Make a drive appear as a folder on another drive.
+> JOIN [drive1: [drive2:]path]
+> JOIN drive1: /D
+- drive1: drive2:path :: Make drive1 appear at the (empty) folder path
+- /D :: Undo the join
+- (no arguments) :: List joins
+$ join d: c:\ddrive
+@ MS-DOS 3.1 through 5.0; removed in 6.0. Use mount points (MOUNTVOL).
+## truename | legacy | l
+Show the real, fully qualified path, seeing through SUBST, JOIN and ASSIGN.
+> TRUENAME [drive:][path][filename]
+$ truename .
+@ Undocumented internal command, MS-DOS 4.0 through Windows ME.
+## ctty | legacy | l
+Change the console to another device, such as a terminal on a serial port.
+> CTTY device
+- device :: CON (keyboard and screen), AUX, COM1–COM4
+$ ctty com1 ;; Control the PC from a terminal on COM1
+$ ctty con ;; Back to keyboard and screen
+@ MS-DOS 2.0 through Windows ME. Not in Windows NT-family.
+## deltree | legacy | l
+Delete a folder with all its files and subfolders.
+> DELTREE [/Y] [drive:]path [[drive:]path [...]]
+- /Y :: Don't ask for confirmation
+$ deltree /y C:\TEMP\OLD
+@ MS-DOS 6.0 through Windows ME. On Windows NT-family use RD /S /Q.
+## backup | legacy | l
+Back up files to floppy disks.
+> BACKUP source destination-drive: [/S] [/M] [/A] [/F[:size]] [/D:date [/T:time]] [/L[:[drive:][path]logfile]]
+- /S :: Include subfolders
+- /M :: Only files changed since the last backup
+- /A :: Add to an existing backup disk
+- /F[:size] :: Format the disk first (e.g. 360, 720, 1.44)
+- /D:date :: Only files changed on or after the date
+- /T:time :: Only files changed at or after the time (with /D)
+- /L[:file] :: Write a log (default BACKUP.LOG)
+$ backup c:\*.* a: /s /l
+@ MS-DOS 2.0 through 5.0. MSBACKUP replaced it in MS-DOS 6.0.
+## restore | legacy | l
+Restore files saved by BACKUP.
+> RESTORE drive1: drive2:[path[filename]] [/S] [/P] [/B:date] [/A:date] [/E:time] [/L:time] [/M] [/N] [/D]
+- /S :: Include subfolders
+- /P :: Ask before overwriting read-only or newer files
+- /B:date / /A:date :: Changed on or before / on or after a date
+- /E:time / /L:time :: Changed at or before / at or after a time
+- /M :: Only files changed since the backup
+- /N :: Only files that no longer exist on the destination
+- /D :: List matching files without restoring
+$ restore a: c:\*.* /s
+@ MS-DOS 2.0 through 6.22 (kept in 6.x to read old backups).
+## msbackup | legacy | l
+Full-screen backup program (a licensed version of Norton Backup).
+> MSBACKUP [setup_file] [/BW | /LCD | /MDA]
+- setup_file :: Saved backup settings (.SET)
+- /BW / /LCD / /MDA :: Black and white, LCD, monochrome adapter colours
+$ msbackup nightly.set
+@ MS-DOS 6.0 through 6.22. Windows 95 had its own Backup program.
+## edit | legacy | l
+The full-screen MS-DOS Editor.
+> EDIT [/B] [/H] [/R] [/S] [/nnn] [[drive:][path]filename(s)]
+- /B :: Monochrome
+- /H :: As many lines as the display allows
+- /R :: Open read-only
+- /S :: Short file names
+- /nnn :: Open binary files, wrapping at nnn characters
+- MS-DOS 5–6.22 form :: EDIT [file] [/B] [/G] [/H] [/NOHI]; /G fast CGA output, /NOHI no high-intensity colours
+$ edit autoexec.bat
+@ MS-DOS 5.0 onward (in 5.0 to 6.22 it ran through QBASIC /EDITOR). The 16-bit version shipped with 32-bit Windows only. In 2025 Microsoft released a new open-source Edit for Windows, installable with winget install Microsoft.Edit.
+## edlin | legacy | l
+Line-by-line text editor from the first versions of MS-DOS.
+> EDLIN [drive:][path]filename [/B]
+- /B :: Ignore Ctrl+Z end-of-file markers
+- n :: Edit line n
+- [range]L / [range]P :: List / page through lines
+- [line]I :: Insert before a line
+- [range]D :: Delete lines
+- [range][?]S text :: Search
+- [range][?]R old^Znew :: Replace
+- [range],line[,count]C / M :: Copy / move lines
+- [line]T file :: Merge (transfer) another file in
+- [n]A / [n]W :: Append / write lines (for large files)
+- E / Q :: Save and exit / quit without saving
+$ edlin config.sys
+@ MS-DOS 1.0 through 5.0 (on the supplemental disk for 6.x). A 32-bit Windows NT-family version kept it for compatibility; never in 64-bit Windows.
+## debug | legacy | l
+The classic DOS debugger: view and edit memory, disassemble, assemble and run machine code.
+> DEBUG [[drive:][path]filename [testfile-parameters]]
+- A [address] :: Assemble
+- C range address :: Compare memory
+- D [range] :: Dump memory
+- E address [list] :: Enter (edit) bytes
+- F range list :: Fill memory
+- G [=address] [addresses] :: Go (run), with optional breakpoints
+- H value1 value2 :: Hex add and subtract
+- I port / O port byte :: Read / write an I/O port
+- L / W [address [drive firstsector number]] :: Load / write a file or disk sectors
+- M range address :: Move memory
+- N [path]filename [parameters] :: Name a file for L and W
+- P / T [=address] [number] :: Proceed / trace
+- Q :: Quit
+- R [register] :: Show or change registers
+- S range list :: Search memory
+- U [range] :: Unassemble (disassemble)
+- XA / XD / XM / XS :: Expanded memory (EMS)
+$ debug program.com
+$ -d 40:0 L 20 ;; Dump the BIOS data area (at the - prompt)
+@ MS-DOS 1.0 (from 86-DOS) onward; shipped with 32-bit Windows; never in 64-bit Windows.
+## qbasic | legacy | l
+QBasic interpreter and editor.
+> QBASIC [/B] [/EDITOR] [/G] [/H] [/MBF] [/NOHI] [[/RUN] [drive:][path]filename]
+- /B :: Monochrome
+- /EDITOR (/ED) :: Run the MS-DOS Editor
+- /G :: Fast CGA output
+- /H :: Maximum lines
+- /MBF :: Microsoft Binary Format numbers
+- /NOHI :: No high-intensity colours
+- /RUN file :: Run a program before showing it
+$ qbasic /run nibbles.bas
+@ MS-DOS 5.0 through 6.22; on the Windows 95 and 98 CDs.
+## fdisk | legacy | l
+Create and delete hard disk partitions.
+> FDISK [/STATUS] [/X]
+> FDISK /MBR
+- /STATUS :: Show partition info without starting the menu
+- /X :: Don't use extended (LBA) disk access
+- /MBR :: Rewrite the master boot code (undocumented)
+- Menu :: 1 create partition, 2 set active, 3 delete partition, 4 display partitions, 5 change disk
+$ fdisk /status
+@ PC DOS 2.0 through Windows ME. FAT32 support arrived with Windows 95 OSR2. DISKPART replaced it in Windows 2000 and XP.
+## scandisk | legacy | l
+Check and repair disks; MS-DOS 6.2's replacement for CHKDSK repairs.
+> SCANDISK [drive: [drive:]... | /ALL] [/CHECKONLY | /AUTOFIX [/NOSAVE] | /CUSTOM] [/SURFACE] [/MONO] [/NOSUMMARY]
+> SCANDISK volume-name[.nnn] [/CHECKONLY | /AUTOFIX [/NOSAVE] | /CUSTOM] [/SURFACE] [/MONO] [/NOSUMMARY]
+> SCANDISK /FRAGMENT [drive:][path]filename
+> SCANDISK /UNDO [undo-drive:]
+- /ALL :: Every local drive
+- /CHECKONLY :: Report problems, don't fix them
+- /AUTOFIX :: Fix without asking
+- /NOSAVE :: With /AUTOFIX, delete lost clusters instead of saving them
+- /CUSTOM :: Use the settings in SCANDISK.INI
+- /SURFACE :: Run a surface scan without asking
+- /MONO :: Monochrome
+- /NOSUMMARY :: No summary screens
+- volume-name :: DriveSpace or DoubleSpace compressed volume file
+- /FRAGMENT file :: Check a file's fragmentation
+- /UNDO :: Undo repairs using the undo disk
+$ scandisk c: /autofix /surface
+@ MS-DOS 6.2 through Windows ME (Windows 95 and 98 also had a graphical ScanDisk). CHKDSK took over in Windows NT-family.
+## defrag (MS-DOS) | legacy | l
+The MS-DOS 6 full-screen defragmenter (a licensed Norton Speed Disk).
+> DEFRAG [drive:] [/F] [/S[:]order] [/B] [/SKIPHIGH] [/LCD | /BW | /G0]
+> DEFRAG [drive:] [/U] [/B] [/SKIPHIGH] [/LCD | /BW | /G0]
+- /F :: Full optimization: files and free space
+- /U :: Unfragment files only, leaving gaps
+- /S[:]order :: Sort entries: N name, E extension, D date, S size; - for descending
+- /B :: Restart the computer afterwards
+- /SKIPHIGH :: Load in conventional memory
+- /LCD / /BW / /G0 :: Display options
+$ defrag c: /f /s:n
+@ MS-DOS 6.0 through 6.22. For today's command see DEFRAG.
+## mem | legacy | l
+Show used and free memory.
+> MEM [/CLASSIFY | /DEBUG | /FREE | /MODULE modulename] [/PAGE]
+- /CLASSIFY (/C) :: Programs in conventional and upper memory
+- /DEBUG (/D) :: Programs and internal drivers in detail
+- /FREE (/F) :: Free areas of conventional and upper memory
+- /MODULE name (/M) :: One program's memory use
+- /PAGE (/P) :: Pause after each screen
+$ mem /c /p
+@ MS-DOS 4.0 onward. A 16-bit copy shipped with 32-bit Windows, showing the virtual DOS machine; never in 64-bit Windows.
+## memmaker | legacy | l
+Rewrite CONFIG.SYS and AUTOEXEC.BAT to free conventional memory.
+> MEMMAKER [/B] [/BATCH] [/SESSION] [/SWAP:drive] [/T] [/UNDO] [/W:size1,size2]
+- /BATCH :: Unattended, accepting the defaults
+- /B :: Monochrome
+- /SWAP:drive :: Original start-up drive letter (disk compression)
+- /T :: Turn off Token Ring detection
+- /UNDO :: Restore the previous start-up files
+- /W:n,m :: Upper memory reserved for Windows translation buffers
+- /SESSION :: Used internally while optimizing
+$ memmaker /batch
+@ MS-DOS 6.0 through 6.22.
+## emm386 | legacy | l
+Expanded memory and upper memory manager for 386 and later CPUs.
+> DEVICE=[drive:][path]EMM386.EXE [ON | OFF | AUTO] [memory] [MIN=size] [W=ON | W=OFF] [Mx | FRAME=address | /Pmmmm] [Pn=address] [X=mmmm-nnnn] [I=mmmm-nnnn] [B=address] [L=minXMS] [A=altregs] [H=handles] [D=nnn] [RAM[=mmmm-nnnn]] [NOEMS] [NOVCPI] [HIGHSCAN] [VERBOSE] [WIN=mmmm-nnnn] [NOHI] [ROM=mmmm-nnnn] [NOMOVEXBDA] [ALTBOOT] [NOBACKFILL]
+> EMM386 [ON | OFF | AUTO] [W=ON | W=OFF]
+- ON | OFF | AUTO :: Turn on, suspend, or provide EMS only when a program asks
+- memory :: KB of expanded memory to provide
+- MIN=size :: Guaranteed minimum EMS
+- RAM / NOEMS :: Upper memory blocks with or without EMS
+- FRAME= / Mx / /Pmmmm / Pn= :: Where the EMS page frame goes
+- X= / I= :: Exclude / include upper memory ranges
+- HIGHSCAN :: Search harder for usable upper memory
+- WIN= :: Reserve a range for Windows
+- NOVCPI / NOHI / NOMOVEXBDA / ALTBOOT / NOBACKFILL :: Compatibility switches
+- W=ON | W=OFF :: Weitek coprocessor support
+$ DEVICE=C:\DOS\EMM386.EXE NOEMS HIGHSCAN ;; Line in CONFIG.SYS
+@ MS-DOS 4.0 through Windows ME. Not in Windows NT-family (its DOS settings live in CONFIG.NT).
+## loadhigh,lh | legacy | l
+Load a resident program into upper memory.
+> LOADHIGH [drive:][path]filename [parameters]
+> LOADHIGH [/L:region1[,minsize1][;region2[,minsize2]...] [/S]] [drive:][path]filename [parameters]
+- /L:region[,minsize] :: Which upper memory region(s) to use
+- /S :: Shrink the region to the program's size (used by MemMaker)
+- DEVICEHIGH=driver :: The CONFIG.SYS equivalent for drivers
+$ lh /l:1 c:\dos\mouse.com
+@ MS-DOS 5.0 through Windows ME. Needs DOS=UMB and EMM386 (or another UMB provider).
+## loadfix | legacy | l
+Load a program above the first 64 KB of memory (fixes "Packed file corrupt").
+> LOADFIX [drive:][path]filename [parameters]
+$ loadfix oldgame.exe
+@ MS-DOS 5.0 onward; a 16-bit copy shipped with 32-bit Windows.
+## smartdrv | legacy | l
+SMARTDrive disk cache.
+> SMARTDRV [/X] [[drive[+ | -]]...] [/U] [/C | /R] [/F | /N] [/L] [/V | /Q | /S] [InitCacheSize [WinCacheSize]] [/E:ElementSize] [/B:BufferSize]
+- drive+ / drive- :: Turn write caching on or off for a drive
+- /X :: Turn off write-behind caching for every drive
+- /U :: Don't load CD-ROM caching
+- /C :: Write all cached data now
+- /R :: Clear the cache and restart
+- /F / /N :: Write the cache before / after the prompt returns
+- /L :: Don't load into upper memory
+- /V / /Q / /S :: Verbose, quiet, statistics
+- InitCacheSize WinCacheSize :: Cache size in KB in DOS and in Windows
+- /E: / /B: :: Element and buffer sizes
+$ smartdrv 2048 1024
+@ Windows 3.0 and MS-DOS 5.0 through Windows 98 start-up disks.
+## mscdex | legacy | l
+Give MS-DOS access to CD-ROM drives.
+> MSCDEX /D:driver [/D:driver2...] [/E] [/K] [/S] [/V] [/L:letter] [/M:number]
+- /D:driver :: Signature of the CD-ROM driver loaded in CONFIG.SYS
+- /E :: Put sector buffers in expanded memory
+- /K :: Recognise Kanji (Japanese) volumes
+- /S :: Share drives on Windows for Workgroups
+- /V :: Show memory statistics
+- /L:letter :: First drive letter to use
+- /M:n :: Number of sector buffers
+$ mscdex /d:mscd001 /l:d
+@ Released as an add-on in 1986, bundled with MS-DOS 6.x, and kept on Windows 95 and 98 start-up disks.
+## share | legacy | l
+File sharing and locking support.
+> SHARE [/F:space] [/L:locks]
+- /F:space :: Bytes reserved for file-sharing information
+- /L:locks :: Number of simultaneous locks
+$ share /l:500
+@ MS-DOS 3.0 through 6.22. Built in (VSHARE) from Windows for Workgroups 3.11 on.
+## sys | legacy | l
+Copy MS-DOS system files and COMMAND.COM to a disk to make it bootable.
+> SYS [drive1:][path] drive2:
+- drive1:path :: Where the system files are
+- drive2: :: Disk to make bootable
+$ sys a:
+@ MS-DOS 1.0 through Windows ME. NT-family uses BOOTSECT and BCDBOOT.
+## keyb | legacy | l
+Load a keyboard layout.
+> KEYB [xx[,[yyy][,[drive:][path]filename]]] [/E] [/ID:nnn]
+- xx :: Two-letter layout code: US, UK, FR, GR, IT, SP, SU, SV and others
+- yyy :: Code page
+- filename :: Keyboard definition file (KEYBOARD.SYS)
+- /E :: Enhanced keyboard on an 8086 PC
+- /ID:nnn :: Keyboard ID where a country has several
+$ keyb uk,850,c:\dos\keyboard.sys
+@ MS-DOS 3.3 through Windows ME.
+## fastopen | legacy | l
+Cache the locations of recently opened files.
+> FASTOPEN drive:[[=]n] [drive:[[=]n] [...]] [/X]
+- n :: Files to remember (10–999)
+- /X :: Use expanded memory
+$ fastopen c:=100
+@ MS-DOS 3.3 through 6.22.
+## diskcopy | legacy | l
+Copy one floppy disk to another, track by track.
+> DISKCOPY [drive1: [drive2:]] [/1] [/V] [/M]
+- /1 :: First side only
+- /V :: Verify the copy
+- /M :: Copy using memory only, with no temporary file on the hard disk
+$ diskcopy a: a:
+@ PC DOS 1.0 onward; shipped with 32-bit Windows; never in 64-bit Windows.
+## diskcomp | legacy | l
+Compare two floppy disks track by track.
+> DISKCOMP [drive1: [drive2:]] [/1] [/8]
+- /1 :: First side only
+- /8 :: Only 8 sectors per track
+$ diskcomp a: b:
+@ PC DOS 1.0 onward; shipped with 32-bit Windows; never in 64-bit Windows.
+## undelete | legacy | l
+Recover deleted files.
+> UNDELETE [[drive:][path]filename] [/DT | /DS | /DOS]
+> UNDELETE [/LIST | /ALL | /PURGE[drive] | /STATUS | /LOAD | /UNLOAD | /S[drive] | /Tdrive[-entries]]
+- /LIST :: List files that can be recovered
+- /ALL :: Recover everything without asking
+- /DOS :: Use only the DOS directory
+- /DT :: Use only the Delete Tracker file
+- /DS :: Use only the Delete Sentry folder
+- /LOAD / /UNLOAD :: Load or unload the resident part
+- /S[drive] :: Turn on Delete Sentry
+- /Tdrive[-entries] :: Turn on Delete Tracker
+- /PURGE[drive] :: Empty the Sentry folder
+- /STATUS :: Show the protection in use
+$ undelete *.doc /list
+@ MS-DOS 5.0 through 6.22. The Recycle Bin replaced it in Windows 95.
+## unformat | legacy | l
+Restore a disk erased by FORMAT, or a damaged partition table.
+> UNFORMAT drive: [/J] [/L] [/TEST] [/P] [/U]
+> UNFORMAT /PARTN [/L]
+- /J :: Check that the MIRROR file matches the disk
+- /L :: List every file found (with /PARTN, show the partition table)
+- /TEST :: Simulate without writing
+- /P :: Send messages to the printer
+- /U :: Unformat without MIRROR data
+- /PARTN :: Restore the partition table saved by MIRROR /PARTN
+$ unformat a: /test
+@ MS-DOS 5.0 through 6.22.
+## mirror | legacy | l
+Save disk information so UNFORMAT and UNDELETE can recover data.
+> MIRROR [drive:[...]] [/1] [/Tdrive[-entries][...]]
+> MIRROR [/U]
+> MIRROR [/PARTN]
+- /1 :: Keep only the latest information
+- /Tdrive[-entries] :: Load deletion tracking for a drive
+- /U :: Unload deletion tracking
+- /PARTN :: Save the partition table to a floppy
+$ mirror c: /tc
+@ MS-DOS 5.0 only.
+## recover | legacy | l
+Recover readable data from a file or disk with bad sectors.
+> RECOVER [drive:][path]filename
+> RECOVER drive:
+- drive: :: Whole-disk form (MS-DOS); renamed every file to FILEnnnn.REC, often doing more harm than good
+$ recover c:\data\report.txt
+@ MS-DOS 2.0 through 5.0; removed in 6.0. Windows NT-family kept a single-file version.
+## power | legacy | l
+Turn APM power management on or off.
+> POWER [ADV[:MAX | REG | MIN] | STD | OFF]
+- ADV:MAX | REG | MIN :: Advanced power saving levels
+- STD :: Use the hardware's own power management
+- OFF :: Turn power management off
+$ power adv:max
+@ MS-DOS 6.0 through 6.22, with POWER.EXE loaded in CONFIG.SYS.
+## msd | legacy | l
+Microsoft Diagnostics: a report on the PC's hardware and settings.
+> MSD [/B] [/I] [/F[drive:][path]filename] [/P[drive:][path]filename] [/S[drive:][path][filename]]
+- /B :: Black and white
+- /I :: Don't detect hardware at start
+- /F file :: Full report to a file (asks for your name and address)
+- /P file :: Full report without asking
+- /S [file] :: Summary report
+$ msd /s
+@ Windows 3.1 and MS-DOS 6.x.
+## msav,vsafe | legacy | l
+Microsoft Anti-Virus scanner (MSAV) and its resident monitor (VSAFE).
+> MSAV [drive: | path] [/S | /C] [/R] [/A | /L] [/N] [/P] [/F] [/VIDEO]
+> VSAFE [/option[+ | -] ...] [/NE] [/NX] [/Ax | /Cx] [/N] [/D] [/U]
+- /S / /C :: Scan only / scan and clean
+- /R :: Write a report (MSAV.RPT)
+- /A / /L :: All drives / local drives only
+- /N / /P :: No interface / command-line mode
+- /F :: Don't list each file
+- VSAFE /U :: Unload the monitor
+$ msav c: /c /r
+@ MS-DOS 6.0 through 6.22.
+## nlsfunc | legacy | l
+Load country-specific information for code page switching.
+> NLSFUNC [[drive:][path]filename]
+- filename :: Country information file (default COUNTRY.SYS)
+$ nlsfunc c:\dos\country.sys
+@ MS-DOS 3.3 through Windows ME.
+## graphics | legacy | l
+Let the Print Screen key print graphics screens.
+> GRAPHICS [type] [[drive:][path]filename] [/R] [/B] [/LCD] [/PRINTBOX:STD | /PRINTBOX:LCD]
+- type :: Printer: COLOR1, COLOR4, COLOR8, HPDEFAULT, DESKJET, LASERJET, PAINTJET, THERMAL and others
+- filename :: Printer profile (GRAPHICS.PRO)
+- /R :: Print as on screen (white on black)
+- /B :: Print the background colour (COLOR4, COLOR8)
+- /LCD / /PRINTBOX :: Aspect ratio
+$ graphics laserjetii
+@ PC DOS 2.0 through MS-DOS 6.22.
+## net send | legacy | l
+Send a pop-up message to a user, computer or domain.
+> NET SEND {name | * | /DOMAIN[:domainname] | /USERS} message
+- name :: User, computer or messaging name
+- * :: Everyone in your domain or workgroup
+- /DOMAIN[:name] :: Everyone in a domain
+- /USERS :: Everyone connected to this server
+$ net send * "Server going down in 5 minutes"
+@ Windows NT through XP and Server 2003 (Messenger service). Removed in Vista; use MSG.
+## bootcfg | legacy | l
+Edit BOOT.INI, the boot menu of Windows XP and Server 2003.
+> BOOTCFG /parameter [arguments]
+- /Query :: Show the boot entries
+- /Copy /ID n /D "description" :: Copy an entry
+- /Delete /ID n :: Delete an entry
+- /Default /ID n :: Default entry
+- /Timeout seconds :: Menu timeout
+- /Raw "/switches" /ID n [/A] :: Add raw switches, e.g. /SAFEBOOT:MINIMAL
+- /AddSw /ID n [/MM n] [/BV] [/SO] [/NG] :: Add /MAXMEM, /BASEVIDEO, /SOS or /NOGUIBOOT
+- /RmSw /ID n [/MM] [/BV] [/SO] [/NG] :: Remove those switches
+- /Debug ON | OFF | EDIT /ID n [/PORT] [/BAUD] / /EMS / /DBG1394 :: Debugging and redirection
+- /S /U /P :: Remote computer
+- Recovery Console form :: BOOTCFG /ADD | /REBUILD | /SCAN | /LIST | /DEFAULT | /DISABLEREDIRECT | /REDIRECT
+$ bootcfg /query
+$ bootcfg /raw "/safeboot:minimal" /id 1 /a
+@ Windows XP and Server 2003. BCDEDIT replaced it in Vista.
+## fixmbr,fixboot | legacy | l
+Windows 2000 and XP Recovery Console commands to repair the master boot record and boot sector.
+> FIXMBR [device-name]
+> FIXBOOT [drive:]
+- device-name :: Disk to repair, e.g. \Device\HardDisk0 (from MAP)
+- drive: :: System partition to get a new boot sector
+$ fixmbr
+$ fixboot c:
+@ Windows 2000 and XP Recovery Console only. BOOTREC replaced them in Vista.
+## listsvc,enable,disable,map,logon,systemroot | legacy | l
+Other Windows 2000 and XP Recovery Console commands: list services, set a service's start type, show drive mappings, sign in to an installation, go to the Windows folder.
+> LISTSVC
+> ENABLE servicename [SERVICE_BOOT_START | SERVICE_SYSTEM_START | SERVICE_AUTO_START | SERVICE_DEMAND_START]
+> DISABLE servicename
+> MAP [arc]
+> LOGON
+> SYSTEMROOT
+- LISTSVC :: Services and drivers with their start types
+- ENABLE / DISABLE :: Change a service or driver's start type
+- MAP [arc] :: Drive letters and device names (arc shows ARC paths)
+- LOGON :: Choose an installation and enter its admin password
+- SYSTEMROOT :: Change to %SystemRoot%
+$ disable badDriver
+@ Windows 2000 and XP Recovery Console only. Replaced by WinRE in Vista.
+## ntbackup | legacy | l
+The Windows NT, 2000 and XP backup program, scriptable from the command line.
+> NTBACKUP backup [systemstate] "@bks file name" | path /J "job name" [/P "pool name"] [/G "guid"] [/T "tape name"] [/N "media name"] [/F "file name"] [/D "set description"] [/DS "server name"] [/IS "server name"] [/A] [/V:yes | no] [/R:yes | no] [/L:f | s | n] [/M backup type] [/RS:yes | no] [/HC:on | off] [/SNAP:on | off]
+- systemstate :: Include the system state
+- @file.bks :: Selection file saved from the program
+- /J "job" :: Job name for the log
+- /F "file" :: Back up to a .bkf file
+- /T / /P / /G / /N :: Tape name, media pool, GUID, new media name
+- /A :: Append to existing media
+- /V:yes | no :: Verify afterwards
+- /R:yes | no :: Restrict access to owner and admins
+- /L:f | s | n :: Full, summary or no log
+- /M type :: normal, copy, differential, incremental or daily
+- /HC:on | off :: Hardware compression
+- /SNAP:on | off :: Use a volume shadow copy (XP)
+$ ntbackup backup C:\Data /j "Data" /f "E:\data.bkf" /m normal
+@ Windows NT 4 through Windows XP and Server 2003. WBADMIN replaced it in Vista.
 </script>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT={files:['Files & folders','#3a96dd'],disk:['Disks & storage','#c19c00'],sys:['System & software','#3b78ff'],proc:['Processes & services','#b4009e'],net:['Networking','#13a10e'],sec:['Users & security','#e74856'],script:['Batch scripting','#2fb8b8'],con:['Console & environment','#8a8a8a'],boot:['Repair & boot','#e8912d']};
-const FL={b:['Built-in','Part of cmd.exe itself'],a:['Admin','Run the window as administrator'],d:['Deprecated','Being removed from Windows'],r:['Recovery only','Only in Windows Recovery Environment']};
+const CAT={files:['Files & folders','#3a96dd'],disk:['Disks & storage','#c19c00'],sys:['System & software','#3b78ff'],proc:['Processes & services','#b4009e'],net:['Networking','#13a10e'],sec:['Users & security','#e74856'],script:['Batch scripting','#2fb8b8'],con:['Console & environment','#8a8a8a'],boot:['Repair & boot','#e8912d'],legacy:['Legacy: MS-DOS, 9x and XP','#a77ee0']};
+const FL={b:['Built-in','Part of cmd.exe itself'],a:['Admin','Run the window as administrator'],d:['Deprecated','Being removed from Windows'],r:['Recovery only','Only in Windows Recovery Environment'],l:['Legacy','Removed from current Windows']};
 
 const C=$('#data').textContent.trim().split(/\n(?=## )/).map(b=>{
   const [h,...rest]=b.split('\n');const [names,cat,fl='']=h.slice(3).split('|').map(s=>s.trim());
-  const o={names:names.split(',').map(s=>s.trim()),cat,fl,desc:'',syn:'',ex:[]};
-  for(const l of rest){if(l.startsWith('> '))o.syn=l.slice(2);else if(l.startsWith('$ ')){const [c,n='']=l.slice(2).split(' ;; ');o.ex.push([c.trim(),n.trim()])}else if(l.trim())o.desc+=(o.desc?' ':'')+l.trim()}
+  const o={names:names.split(',').map(s=>s.trim()),cat,fl,desc:'',syn:[],opt:[],ex:[],hist:''};
+  for(const l of rest){if(l.startsWith('> '))o.syn.push(l.slice(2));else if(l.startsWith('- ')){const i=l.indexOf(' :: ');o.opt.push(i<0?[l.slice(2),'']:[l.slice(2,i),l.slice(i+4)])}else if(l.startsWith('@ '))o.hist=l.slice(2);else if(l.startsWith('$ ')){const [c,n='']=l.slice(2).split(' ;; ');o.ex.push([c.trim(),n.trim()])}else if(l.trim())o.desc+=(o.desc?' ':'')+l.trim()}
+  if(!o.syn.length)o.syn=[o.names[0].toUpperCase()];
   o.id=o.names[0].replace(/\W+/g,'-');return o});
+for(const c of C)c.hay=[c.names.join(' '),c.desc,c.syn.join(' '),c.opt.map(x=>x.join(' ')).join(' '),c.ex.map(x=>x.join(' ')).join(' '),c.hist].join(' ').toLowerCase();
 const NAMES=[];for(const c of C)for(const n of c.names)NAMES.push([n.toLowerCase(),c]);
 NAMES.sort((a,b)=>b[0].length-a[0].length);
-$('#lede').textContent=`${C.length} commands in ${Object.keys(CAT).length} groups. Type one into the console to see what it does, its syntax and real examples, or browse by group below.`;
+const NOPT=C.reduce((a,c)=>a+c.opt.length,0),NLEG=C.filter(c=>c.cat==='legacy').length;
+$('#lede').textContent=`${C.length} commands, including ${NLEG} legacy ones from MS-DOS, Windows 9x and XP, with every syntax form, ${NOPT.toLocaleString()} documented switches and when each command appeared or was removed. Type one into the console, or browse by group below.`;
 
 const resolve=s=>{for(const [n,c] of NAMES)if(s===n||s.startsWith(n+' '))return c;return null};
 const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
@@ -760,7 +2997,7 @@ const print=h=>{out.insertAdjacentHTML('beforeend',h);out.scrollTop=out.scrollHe
 const lk=n=>`<button class="lk" data-run="${esc(n)}">${esc(n)}</button>`;
 function card(c){
   const col=CAT[c.cat][1];const f=[...c.fl].map(k=>FL[k][0]).join(' · ');
-  return `<div class="card"><div class="ttl"><b>${esc(c.names.join(' / ').toUpperCase())}</b>  <span style="color:${col}">■</span> ${esc(CAT[c.cat][0])}${f?`  <span class="dim">[${esc(f)}]</span>`:''}</div><div>${esc(c.desc)}</div><div class="h">Syntax</div><div class="i">${esc(c.syn||c.names[0])}</div><div class="h">Examples</div>${c.ex.map(([x,n])=>`<div class="i"><span class="x">${esc(x)}</span>${n?`<span class="n">↳ ${esc(n)}</span>`:''}</div>`).join('')}</div>`}
+  return `<div class="card"><div class="ttl"><b>${esc(c.names.join(' / ').toUpperCase())}</b>  <span style="color:${col}">■</span> ${esc(CAT[c.cat][0])}${f?`  <span class="dim">[${esc(f)}]</span>`:''}</div><div>${esc(c.desc)}</div><div class="h">Syntax</div>${c.syn.map(s=>`<div class="i">${esc(s)}</div>`).join('')}${c.opt.length?`<div class="h">Options</div>${c.opt.map(([k,v])=>`<div class="i"><span class="x">${esc(k)}</span>${v?`<span class="n">${esc(v)}</span>`:''}</div>`).join('')}`:''}${c.ex.length?`<div class="h">Examples</div>${c.ex.map(([x,n])=>`<div class="i"><span class="x">${esc(x)}</span>${n?`<span class="n">↳ ${esc(n)}</span>`:''}</div>`).join('')}`:''}${c.hist?`<div class="h">History</div><div class="i dim">${esc(c.hist)}</div>`:''}</div>`}
 function helpList(){
   return `<div class="card"><div class="dim">For more information on a specific command, type its name or click it.</div>${Object.entries(CAT).map(([k,[l,col]])=>`<div class="h"><span style="color:${col}">■</span> ${esc(l)}</div><div class="i">${C.filter(c=>c.cat===k).map(c=>lk(c.names[0])).join('  ')}</div>`).join('')}</div>`}
 function run(v){
@@ -771,7 +3008,7 @@ function run(v){
   if(s==='help'||s==='/?'){print(helpList());return}
   s=s.replace(/^help /,'').replace(/ ?\/\?$/,'');
   const c=resolve(s);
-  if(c){print(card(c));return}
+  if(c){const top=out.lastElementChild;print(card(c));out.scrollTop=Math.max(0,top.offsetTop-10);return}
   const w=s.split(' ')[0];
   let near=uniq(NAMES.filter(([n])=>n.includes(w)||w.includes(n.split(' ')[0])&&n.length>2).map(([n])=>n));
   if(!near.length)near=uniq(NAMES.map(([n])=>[n,lev(w,n)]).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]).map(x=>x[0]));
@@ -796,22 +3033,23 @@ print(`<div class="dim">Microsoft Windows command reference. Type a command, or 
 run('ipconfig');suggest();
 
 /* list */
-const active=new Set();const fq=$('#fq'),onlyB=$('#onlyB'),onlyA=$('#onlyA'),list=$('#list');
+const active=new Set();const fq=$('#fq'),onlyB=$('#onlyB'),onlyA=$('#onlyA'),incL=$('#incL'),list=$('#list');
 const badges=c=>`<span class="bdg">${[...c.fl].map(k=>`<span class="b ${k}" title="${esc(FL[k][1])}">${esc(FL[k][0])}</span>`).join('')}</span>`;
-const row=c=>`<details class="cmd" id="c-${c.id}"><summary><code class="nm">${c.names.map(esc).join(' <span class="sep">/</span> ')}</code>${badges(c)}<span class="ds">${esc(c.desc)}</span></summary><div class="body"><div class="lbl">Syntax</div><pre class="syn">${esc(c.syn||c.names[0])}</pre><div class="lbl">Examples</div><ul class="ex">${c.ex.map(([x,n])=>`<li><code>${esc(x)}</code><button class="cp" data-cp="${esc(x)}">Copy</button>${n?`<span class="nt">${esc(n)}</span>`:''}</li>`).join('')}</ul><button class="run" data-show="${esc(c.names[0])}">Show in console</button></div></details>`;
+const row=c=>`<details class="cmd" id="c-${c.id}"><summary><code class="nm">${c.names.map(esc).join(' <span class="sep">/</span> ')}</code>${badges(c)}<span class="ds">${esc(c.desc)}</span></summary><div class="body"><div class="lbl">Syntax${c.syn.length>1?` (${c.syn.length} forms)`:''}</div><div class="syn">${c.syn.map(s=>`<code>${esc(s)}</code>`).join('')}</div>${c.opt.length?`<div class="lbl">Options (${c.opt.length})</div><dl class="opts">${c.opt.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${c.ex.length?`<div class="lbl">Examples</div><ul class="ex">${c.ex.map(([x,n])=>`<li><code>${esc(x)}</code><button class="cp" data-cp="${esc(x)}">Copy</button>${n?`<span class="nt">${esc(n)}</span>`:''}</li>`).join('')}</ul>`:''}${c.hist?`<p class="hist"><b>History.</b> ${esc(c.hist)}</p>`:''}<button class="run" data-show="${esc(c.names[0])}">Show in console</button></div></details>`;
 function chips(){
   $('#chips').innerHTML=`<button class="chip" data-cat="" aria-pressed="${!active.size}">All</button>`+Object.entries(CAT).map(([k,[l,col]])=>`<button class="chip" style="--c:${col}" data-cat="${k}" aria-pressed="${active.has(k)}"><span class="dot"></span>${esc(l)} <span>${C.filter(c=>c.cat===k).length}</span></button>`).join('')}
 function render(){
   const q=fq.value.trim().toLowerCase();let n=0;const parts=[];
   for(const k in CAT){
     if(active.size&&!active.has(k))continue;
-    const items=C.filter(c=>c.cat===k&&(!onlyB.checked||c.fl.includes('b'))&&(!onlyA.checked||c.fl.includes('a'))&&(!q||(c.names.join(' ')+' '+c.desc+' '+c.syn+' '+c.ex.map(x=>x.join(' ')).join(' ')).toLowerCase().includes(q)));
+    if(k==='legacy'&&!incL.checked&&!active.has(k))continue;
+    const items=C.filter(c=>c.cat===k&&(!onlyB.checked||c.fl.includes('b'))&&(!onlyA.checked||c.fl.includes('a'))&&(!q||c.hay.includes(q)));
     if(!items.length)continue;n+=items.length;
     parts.push(`<section class="grp" style="--c:${CAT[k][1]}"><h3><span class="dot"></span>${esc(CAT[k][0])} <span class="ct">${items.length}</span></h3>${items.map(row).join('')}</section>`)}
   list.innerHTML=parts.join('')||'<p class="empty">No commands match. Try a shorter word, or clear the filters.</p>';
   $('#count').textContent=`Showing ${n} of ${C.length}`}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.cat;if(!k)active.clear();else active.has(k)?active.delete(k):active.add(k);chips();render()});
-fq.addEventListener('input',render);onlyB.addEventListener('change',render);onlyA.addEventListener('change',render);
+fq.addEventListener('input',render);for(const x of [onlyB,onlyA,incL])x.addEventListener('change',render);
 list.addEventListener('click',async e=>{
   const cp=e.target.closest('.cp');
   if(cp){let ok=false;try{await navigator.clipboard.writeText(cp.dataset.cp);ok=true}catch(_){try{const t=document.createElement('textarea');t.value=cp.dataset.cp;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
