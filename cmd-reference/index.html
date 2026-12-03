@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: practical, exact, like a well-kept reference card.
-   IDEA: the page is a Command Prompt window you can actually type into.
+   IDEA: the page is a command window you can type into: Windows Command Prompt or macOS Terminal.
    PICTURE: a live console that answers any command with its syntax and examples.
    COLOUR and TYPE: Windows light grey or night, console black #0c0c0c, Windows blue accent, Campbell palette per group; Segoe/Noto Sans + Cascadia/JetBrains Mono.
    LAYOUT: modest title, console as the first screen, then a filterable list, operators, shortcuts. */
@@ -101,28 +101,46 @@ td:first-child code{font-weight:600;white-space:nowrap}
 @media(max-width:700px){.cmd summary{grid-template-columns:minmax(0,1fr) auto}.ds{grid-column:1/-1;font-size:15px}.ctl{display:none}#count{margin-left:0;width:100%}}
 @media(max-width:600px){.out{font-size:14px;padding:12px}.inl,.sug{padding-inline:12px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.cmd[open] .body{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
+.out .pr,.inl .pr{white-space:pre}
+.plat{display:inline-flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 20px;max-width:100%}
+.plat button{display:inline-flex;align-items:center;gap:8px;font:600 15px var(--sans);min-height:44px;padding:8px 18px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer}
+.plat button svg{width:15px;height:15px}
+.plat button[aria-selected=true]{background:var(--acc);color:var(--accInk)}
+.plat button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:root[data-os=mac]{--bg:light-dark(#f5f5f7,#131315);--acc:light-dark(#0066cc,#2997ff);--accInk:light-dark(#fff,#001d3d);--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans",system-ui,sans-serif;--mono:"SF Mono",Menlo,"JetBrains Mono",monospace}
+.win.mac{--con:#1e1e1e;border-radius:12px}
+.win.mac .bar{position:relative;justify-content:center;background:#2d2d2d;height:34px;padding:0;border-bottom:1px solid #000}
+.lights{position:absolute;left:12px;top:11px;display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.mtitle{font:600 13px var(--sans);color:#bdbdbd}
+.win.mac .out .h{color:#ffd479}.win.mac .out .x,.win.mac .lk{color:#7ad7ff}
+[data-os=mac] .w-only,:root:not([data-os=mac]) .m-only{display:none}
+@media(max-width:480px){.plat{display:flex}.plat button{flex:1;justify-content:center;padding:8px 10px;font-size:14px}.mtitle{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band hero"><div class="wrap">
-<a href="../" style="display:inline-block;color:var(--mute);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:4px 10px;margin-bottom:18px">← Jon. T</a>
-<h1>Windows Command Prompt, command by command</h1>
+<a href="../" style="display:inline-block;color:var(--mute);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:4px 10px;margin-bottom:14px">← Jon. T</a><br>
+<div class="plat" role="tablist" aria-label="Operating system">
+  <button role="tab" id="t-win" data-os="win" aria-selected="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2.5l6-.8v5.8H1zM8 1.6l7-1v6.9H8zM1 8.5h6v5.8l-6-.8zM8 8.5h7v6.9l-7-1z"/></svg>Windows CMD</button>
+  <button role="tab" id="t-mac" data-os="mac" aria-selected="false"><span aria-hidden="true" style="font-size:17px;line-height:1">&#8984;</span>macOS Terminal</button>
+</div>
+<h1 id="h1">Windows Command Prompt, command by command</h1>
 <p class="lede" id="lede">Type a command below to see every syntax form, every switch, real examples and its version history, or browse by group further down.</p>
 
-<div class="win" id="win" aria-label="Interactive command prompt">
-  <div class="bar"><div class="tab"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2" fill="#2b2b2b" stroke="#6a6a6a"/><path d="M4 6l2.5 2L4 10" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M8 10.5h4" stroke="#fff" stroke-width="1.4"/></svg>Command Prompt</div><div class="ctl" aria-hidden="true"><span>&#8212;</span><span>&#9633;</span><span>&#10005;</span></div></div>
+<div class="win" id="win" aria-label="Interactive command line">
+  <div class="bar" id="bar"></div>
   <div class="out" id="out" role="log" aria-live="polite"></div>
-  <form class="inl" id="form" autocomplete="off"><span class="pr">C:\Users\you&gt;</span><label for="in" class="sr" style="position:absolute;left:-9999px">Command</label><input id="in" spellcheck="false" autocapitalize="off" placeholder="try robocopy, netstat, for, help"></form>
+  <form class="inl" id="form" autocomplete="off"><span class="pr" id="pr"></span><label for="in" style="position:absolute;left:-9999px">Command</label><input id="in" spellcheck="false" autocapitalize="off" autocorrect="off"></form>
   <div class="sug" id="sug" aria-label="Suggestions"></div>
 </div>
-<p class="hint"><kbd>Enter</kbd> runs, <kbd>Tab</kbd> completes, <kbd>&uarr;</kbd><kbd>&darr;</kbd> history. <code>help</code> lists everything, <code>cls</code> clears. Options after a name are fine: <code>dir /s</code> still finds <code>dir</code>.</p>
+<p class="hint" id="hint"></p>
 </div></header>
 
 <main class="band" style="padding-top:12px"><div class="wrap">
 <h2>Browse all commands</h2>
 <div class="tools">
-  <input type="search" id="fq" placeholder="Filter by name, switch or purpose, e.g. port, /mir, hash, floppy" aria-label="Filter commands">
-  <label class="tg"><input type="checkbox" id="onlyB"> Built into cmd.exe</label>
-  <label class="tg"><input type="checkbox" id="onlyA"> Needs admin</label>
+  <input type="search" id="fq" aria-label="Filter commands">
+  <label class="tg"><input type="checkbox" id="onlyB"> <span id="lb"></span></label>
+  <label class="tg"><input type="checkbox" id="onlyA"> <span id="la"></span></label>
   <label class="tg"><input type="checkbox" id="incL" checked> Include legacy</label>
   <span id="count"></span>
 </div>
@@ -133,18 +151,19 @@ td:first-child code{font-weight:600;white-space:nowrap}
 <section class="band" style="padding-top:8px"><div class="wrap cols">
 <div>
 <h2>Operators and special symbols</h2>
-<p class="lede" style="margin-bottom:14px">These glue commands together. They work at the prompt and in batch files.</p>
+<p class="lede" style="margin-bottom:14px" id="opsl"></p>
 <table class="stack"><thead><tr><th>Symbol</th><th>What it does</th><th>Example</th></tr></thead><tbody id="ops"></tbody></table>
 </div>
 <div>
 <h2>Keyboard shortcuts</h2>
-<p class="lede" style="margin-bottom:14px">In a real Command Prompt window.</p>
+<p class="lede" style="margin-bottom:14px" id="keysl"></p>
 <table class="stack"><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody id="keys"></tbody></table>
 </div>
 </div></section>
 
 <footer class="band foot"><div class="wrap">
-<p>Flags: <b>Built-in</b> means the command lives inside cmd.exe (no separate .exe). <b>Admin</b> means run the window as administrator. <b>Legacy</b> commands are gone from current Windows; their History line says when they existed. "NT-family" means Windows NT, 2000, XP and everything since; "command extensions" are cmd.exe's enhanced features, on by default since Windows 2000. Every command accepts <code>/?</code> for its full help. Official reference: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands">Microsoft Windows Commands</a>.</p>
+<p class="w-only">Flags: <b>Built-in</b> means the command lives inside cmd.exe (no separate .exe). <b>Admin</b> means run the window as administrator. <b>Legacy</b> commands are gone from current Windows; their History line says when they existed. "NT-family" means Windows NT, 2000, XP and everything since; "command extensions" are cmd.exe's enhanced features, on by default since Windows 2000. Every command accepts <code>/?</code> for its full help. Official reference: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands">Microsoft Windows Commands</a>.</p>
+<p class="m-only">Flags: <b>Built-in</b> means it's part of the zsh shell itself. <b>sudo</b> means it needs administrator rights: put <code>sudo</code> in front and enter your password. <b>Recovery only</b> changes work only in macOS Recovery. <b>Legacy</b> commands have been removed or deprecated; their History line says when. Some tools need Terminal to have Full Disk Access (System Settings &gt; Privacy &amp; Security). macOS uses BSD versions of the Unix tools, so options can differ from Linux. Homebrew (brew) isn't built in. <code>man command</code> shows the full manual. Official guide: <a href="https://support.apple.com/guide/terminal/welcome/mac">Apple Terminal User Guide</a>.</p>
 </div></footer>
 
 <script type="text/plain" id="data">
@@ -2966,88 +2985,2572 @@ The Windows NT, 2000 and XP backup program, scriptable from the command line.
 $ ntbackup backup C:\Data /j "Data" /f "E:\data.bkf" /m normal
 @ Windows NT 4 through Windows XP and Server 2003. WBADMIN replaced it in Vista.
 </script>
+<script type="text/plain" id="data-mac">
+## ls | files |
+List directory contents.
+> ls [-@ABCFGHILOPRSTUWabcdefghiklmnopqrstuvwxy1%,] [--color=when] [-D format] [file ...]
+- -l :: Long format: permissions, links, owner, group, size, date, name
+- -a :: Include entries starting with . (hidden files)
+- -A :: Like -a, but without . and ..
+- -h :: Human-readable sizes (K, M, G) with -l or -s
+- -R :: List subfolders recursively
+- -t :: Sort by modification time, newest first
+- -S :: Sort by size, largest first
+- -r :: Reverse the sort order
+- -1 :: One entry per line
+- -G :: Colour output (or set CLICOLOR=1)
+- --color=always | auto | never :: Colour control (newer macOS)
+- -F :: Add type markers: / folder, * executable, @ symlink, = socket, % whiteout, | FIFO
+- -p :: Add / after folders only
+- -d :: List folders themselves, not their contents
+- -i :: Show inode numbers
+- -@ :: Show extended attribute names and sizes (with -l)
+- -e :: Show access control lists (with -l)
+- -O :: Show file flags such as hidden or uchg (with -l)
+- -T :: Full date and time (with -l)
+- -u / -U / -c :: Use last access / creation / status change time
+- -n :: Numeric user and group IDs
+- -o :: Long format without the group
+- -s :: Size in blocks; -k uses 1024-byte blocks
+- -m :: Comma-separated list
+- -C / -x :: Multi-column, sorted down / across
+- -H / -L / -P :: Follow symlinks on the command line / always / never
+- -f :: Don't sort
+- -q / -w / -b / -B :: How to show non-printing characters: ?, raw, C escapes, octal
+- -W :: Show whiteouts
+- -D format :: Date format for -l, as in strftime
+$ ls -lah ;; Everything, long format, readable sizes
+$ ls -lt | head ;; Ten most recently changed
+$ ls -l@ ;; Show extended attributes such as quarantine
+@ Part of every macOS release (BSD ls). --color arrived in macOS 13 Ventura's newer FreeBSD-based ls.
+## cd | files | b
+Change the current directory (a zsh built-in).
+> cd [-qsLP] [dir]
+> cd [-qsLP] old new
+> cd [-qsLP] {+|-}n
+- dir :: Folder to go to; ~ is home, .. is the parent, / is the root
+- - :: Back to the previous folder
+- old new :: Replace old with new in the current path
+- +n / -n :: Jump to entry n of the directory stack (see dirs)
+- -L / -P :: Keep or resolve symbolic links in the path
+- -s :: Refuse to change if the path contains symlinks
+- -q :: Quiet
+$ cd ~/Projects
+$ cd - ;; Back to where you were
+$ cd "/Volumes/Untitled" ;; Quote names with spaces, or drag a folder into Terminal
+@ Shell built-in. zsh has been the default shell since macOS 10.15 Catalina; bash before that.
+## pwd | files | b
+Print the current folder.
+> pwd [-L | -P]
+- -L :: Logical path, keeping symlinks (default)
+- -P :: Physical path, symlinks resolved
+$ pwd
+$ pwd | pbcopy ;; Copy the path
+@ Shell built-in, also /bin/pwd.
+## mkdir | files |
+Create folders.
+> mkdir [-pv] [-m mode] directory_name ...
+- -p :: Create missing parent folders; no error if it exists
+- -v :: Print each folder created
+- -m mode :: Permissions, e.g. 700
+$ mkdir -p src/components/ui
+@ Every macOS release (BSD).
+## rmdir | files |
+Remove empty folders.
+> rmdir [-p] directory ...
+- -p :: Also remove parent folders that become empty
+$ rmdir -p a/b/c
+@ Every macOS release (BSD).
+## cp | files |
+Copy files and folders.
+> cp [-R [-H | -L | -P]] [-fi | -n] [-aclpSsvXx] source_file target_file
+> cp [-R [-H | -L | -P]] [-fi | -n] [-aclpSsvXx] source_file ... target_directory
+- -R :: Copy folders recursively (a trailing / on the source copies its contents)
+- -H / -L / -P :: With -R: follow command-line symlinks / follow all / follow none (default)
+- -a :: Archive: same as -pPR
+- -c :: Clone the file on APFS (instant, uses no extra space until changed)
+- -f :: Overwrite without asking
+- -i :: Ask before overwriting
+- -n :: Never overwrite
+- -p :: Keep times, owner, group, permissions, ACLs and extended attributes
+- -v :: Print each file copied
+- -X :: Don't copy extended attributes or resource forks
+- -x :: Don't cross into other file systems
+- -S :: Don't create sparse files
+$ cp -R ~/Site /Volumes/Backup/
+$ cp -c big.mov big-copy.mov ;; Instant APFS clone
+$ cp -av src/ dest/ ;; Copy contents, keeping metadata
+@ Every macOS release. -c needs macOS 10.12 Sierra or later on APFS.
+## mv | files |
+Move or rename files and folders.
+> mv [-f | -i | -n] [-hv] source target
+> mv [-f | -i | -n] [-v] source ... directory
+- -f :: Overwrite without asking
+- -i :: Ask before overwriting
+- -n :: Never overwrite
+- -h :: If the target is a symlink to a folder, replace the link
+- -v :: Print each move
+$ mv draft.txt final.txt
+$ mv -n *.jpg ~/Pictures/
+@ Every macOS release.
+## rm | files |
+Delete files and folders. They skip the Trash.
+> rm [-f | -i] [-dIRrvWx] file ...
+> unlink [--] file
+- -r / -R :: Delete folders and everything in them
+- -f :: Don't ask, and ignore missing files
+- -i :: Ask before each deletion
+- -I :: Ask once before deleting more than three files or recursing
+- -d :: Remove empty folders too
+- -v :: Print each file deleted
+- -x :: Don't cross into other file systems
+- -W :: Undelete whiteouts (union mounts)
+$ rm notes.txt
+$ rm -rf build ;; Delete a folder, no prompts. Double-check the path
+$ rm -i *.log
+@ Every macOS release. To use the Trash from Terminal, macOS 15 Sequoia adds the trash command (see its own entry).
+## trash | files |
+Move files to the Trash instead of deleting them.
+> trash [-v] [-s] file ...
+- -v :: Verbose
+- -s :: Stop at the first error
+$ trash old-report.pdf
+@ macOS 15 Sequoia onward (/usr/bin/trash). Before that, Homebrew's trash or osascript -e 'tell app "Finder" to delete POSIX file "/path"'.
+## ln | files |
+Create hard or symbolic links.
+> ln [-Ffhinsv] source_file [target_file]
+> ln [-Ffhinsv] source_file ... target_dir
+- -s :: Symbolic link (otherwise a hard link)
+- -f :: Replace an existing target
+- -F :: Replace an existing target folder (with -s)
+- -h / -n :: Don't follow a target that is a symlink
+- -i :: Ask before replacing
+- -v :: Verbose
+$ ln -s ~/Dropbox/Notes ~/Notes
+@ Every macOS release. Finder aliases are different from symlinks and don't work in Terminal.
+## touch | files |
+Create empty files or change timestamps.
+> touch [-A [-][[hh]mm]SS] [-achm] [-r file] [-t [[CC]YY]MMDDhhmm[.SS]] [-d YYYY-MM-DDThh:mm:SS[.frac][tz]] file ...
+- -a / -m :: Change only access / modification time
+- -c :: Don't create missing files
+- -h :: Change a symlink itself
+- -r file :: Copy times from another file
+- -t stamp :: Set a time, e.g. 202612251200
+- -d date :: ISO 8601 date and time
+- -A offset :: Shift the time by an amount
+$ touch .gitkeep
+$ touch -t 202601010000 old.txt
+@ Every macOS release.
+## find | files |
+Search folder trees by name, type, size, date and more, and act on the results.
+> find [-H | -L | -P] [-EXdsx] [-f path] path ... [expression]
+- -H / -L / -P :: Symlinks: follow on command line / always / never
+- -E :: Extended regular expressions for -regex
+- -d / -depth :: Depth-first (contents before folder)
+- -x :: Stay on one file system
+- -name pattern / -iname :: Name matches a wildcard (case-insensitive with -iname)
+- -path pattern / -ipath :: Whole path matches
+- -regex re / -iregex :: Whole path matches a regex
+- -type t :: f file, d folder, l symlink, p pipe, s socket, b c devices
+- -size [+|-]n[ckMGTP] :: Size bigger (+) or smaller (-), e.g. +100M
+- -mtime / -atime / -ctime / -Btime [+|-]n[smhdw] :: Modified / accessed / changed / created n days (or units) ago
+- -mmin / -amin / -cmin / -Bmin [+|-]n :: Same, in minutes
+- -newer file :: Changed more recently than file
+- -user name / -group name / -nouser / -nogroup :: Owner checks
+- -perm [-|+]mode :: Permission bits
+- -empty :: Empty files and folders
+- -maxdepth n / -mindepth n :: Limit depth
+- -prune :: Don't descend into a matched folder
+- -xattr / -xattrname name / -flags flags :: Extended attributes and file flags
+- -print / -print0 / -ls :: Output; -print0 pairs with xargs -0
+- -delete :: Delete matches
+- -exec cmd {} \; / -exec cmd {} + :: Run a command per match, or with many at once
+- -execdir / -ok / -okdir :: Run in the match's folder / ask first
+- ! / -not, -and, -or, ( ) :: Combine tests (escape parentheses: \( \))
+$ find . -name "*.log" -mtime +30 -delete ;; Logs older than 30 days
+$ find ~ -type f -size +1G 2>/dev/null ;; Files over 1 GB
+$ find . -name node_modules -type d -prune -exec rm -rf {} +
+@ Every macOS release (BSD find). Spotlight's mdfind is much faster for indexed searches.
+## mdfind,mdls,mdutil | files |
+Spotlight from Terminal: search the index, read metadata, control indexing.
+> mdfind [-live] [-count] [-onlyin directory] [-name fileName] [-0] [-attr attr] [-s smartFolderName] [-literal] [-interpret] query
+> mdls [-name attributeName] [-raw [-nullMarker markerString]] file ...
+> mdutil [-pEsav] [-i on | off] mountPoint ...
+- query :: Words, or metadata queries like kMDItemContentType == "com.adobe.pdf"
+- -onlyin dir :: Limit to a folder
+- -name text :: Match file names only
+- -count :: Count matches
+- -live :: Keep running and update as files change
+- -0 :: NUL-separated output for xargs -0
+- -attr attr :: Print an attribute for each match
+- -literal / -interpret :: Treat the query literally / as typed in Spotlight
+- mdls -name attr / -raw :: Read one attribute, without formatting
+- mdutil -s :: Indexing status of a volume
+- mdutil -i on | off :: Turn indexing on or off (sudo)
+- mdutil -E :: Erase and rebuild the index (sudo)
+- mdutil -a / -v / -p :: All volumes / verbose / publish metadata
+$ mdfind -onlyin ~/Documents "invoice 2026"
+$ mdfind "kMDItemWhereFroms == '*github.com*'" ;; Files downloaded from GitHub
+$ mdls -name kMDItemWhereFroms ~/Downloads/file.zip
+$ sudo mdutil -E / ;; Rebuild the Spotlight index
+@ Mac OS X 10.4 Tiger onward, with Spotlight.
+## xattr | files |
+Show and remove extended attributes, such as the quarantine flag on downloads.
+> xattr [-lrsvx] file ...
+> xattr -p [-lrsvx] attr_name file ...
+> xattr -w [-rsx] attr_name attr_value file ...
+> xattr -d [-rsv] attr_name file ...
+> xattr -c [-rsv] file ...
+- (no option) :: List attribute names
+- -l :: Names and values
+- -p name :: Print one value
+- -w name value :: Write a value
+- -d name :: Delete an attribute
+- -c :: Clear every attribute
+- -r :: Recurse into folders
+- -s :: Act on a symlink itself
+- -v :: Show file names
+- -x :: Values in hex
+$ xattr -l ~/Downloads/tool.dmg
+$ xattr -d com.apple.quarantine ~/Applications/Tool.app ;; Only for apps you trust
+$ xattr -cr ~/Projects/site ;; Strip all attributes
+@ Mac OS X 10.5 Leopard onward.
+## ditto | files |
+Copy folders, or create and extract archives, keeping macOS metadata.
+> ditto [-v] [-V] [-X] [--keepParent] [--rsrc | --norsrc] [--extattr | --noextattr] [--acl | --noacl] [--qtn | --noqtn] [--hfsCompression | --nohfsCompression] src ... dst
+> ditto -c [-z | -j | -k] [--keepParent] [--sequesterRsrc] [--zlibCompressionLevel n] src archive
+> ditto -x [-z | -j | -k] archive ... dst
+- -c :: Create an archive (cpio by default)
+- -x :: Extract an archive
+- -k :: PKZip format (.zip, like Finder's Compress)
+- -z / -j :: gzip / bzip2 compression (cpio)
+- --keepParent :: Include the source folder itself in the archive
+- --sequesterRsrc :: Store resource forks and metadata in __MACOSX (Finder style)
+- -V / -v :: Print every file / each folder
+- -X :: Don't cross file systems
+- --rsrc / --extattr / --acl / --qtn :: Keep (or with --no..., drop) resource forks, attributes, ACLs, quarantine
+- --hfsCompression :: Compress files on the destination
+- --zlibCompressionLevel n :: 0–9
+- --arch arch :: Keep only one architecture of universal binaries
+$ ditto -c -k --sequesterRsrc --keepParent MyApp.app MyApp.zip ;; Same as Finder's Compress
+$ ditto -x -k archive.zip ~/Desktop/
+$ ditto -V /Volumes/Old/Photos ~/Pictures/Photos
+@ Mac OS X 10.0 onward.
+## chflags | files |
+Set file flags such as hidden or locked.
+> chflags [-fhvx] [-R [-H | -L | -P]] flags file ...
+- hidden / nohidden :: Hide or show in Finder
+- uchg / nouchg :: Lock or unlock (Finder's Locked box)
+- schg / noschg :: System immutable (needs Recovery to clear when SIP is on)
+- uappnd / sappnd :: Append-only
+- nodump :: Skip in backups
+- opaque :: Opaque in union mounts
+- -R :: Recurse
+- -h :: Act on symlinks
+- -v :: Verbose
+- -f :: Ignore errors
+- -x :: Stay on one file system
+$ chflags hidden ~/Secret
+$ chflags nohidden ~/Library ;; Show the Library folder
+$ chflags -R nouchg ~/Locked
+@ Every macOS release (BSD).
+## stat | files |
+Detailed file info: size, inode, owner, all four timestamps.
+> stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]
+- -x :: Verbose, Linux-like output
+- -f format :: Custom format: %z size, %N name, %Sm modified, %SB created, %Sp permissions, %Su owner
+- -l :: Like ls -lT
+- -s :: Shell variable assignments
+- -r :: Raw numbers
+- -L :: Follow symlinks
+- -t fmt :: Time format for %S fields
+- -F :: Type marker as in ls -F
+- -n / -q :: No newline / quiet
+$ stat -x file.txt
+$ stat -f "%z bytes, created %SB" file.txt
+@ Every macOS release (BSD stat; its options differ from Linux stat).
+## file | files |
+Identify a file's type from its contents.
+> file [-bcdDhiIkLnNprsvz] [--extension] [--mime-encoding] [--mime-type] [-e testname] [-F separator] [-f namefile] [-m magicfiles] [-M magicfiles] file ...
+- -b :: Brief: omit the file name
+- -I / --mime :: MIME type and encoding
+- --mime-type / --mime-encoding :: Only one of them
+- -h / -L :: Don't follow / follow symlinks
+- -z :: Look inside compressed files
+- -k :: Keep going after the first match
+- -s :: Read block and character devices
+- -f file :: Read names from a file
+$ file mystery.bin
+$ file /bin/ls ;; Shows arm64e and x86_64 slices on universal binaries
+@ Every macOS release.
+## du | files |
+Disk usage of files and folders.
+> du [-Aclnx] [-H | -L | -P] [-g | -h | -k | -m] [-a | -s | -d depth] [-B blocksize] [-I mask] [-t threshold] [file ...]
+- -h :: Human-readable sizes
+- -s :: One total per argument
+- -d n :: Only show n levels deep
+- -a :: Every file, not just folders
+- -c :: Grand total
+- -k / -m / -g :: Kilobytes / megabytes / gigabytes
+- -x :: Stay on one file system
+- -I mask :: Ignore matching names
+- -t size :: Only entries at least this size (negative for at most)
+- -A :: Apparent size (for compressed or sparse files)
+- -H / -L / -P :: Symlink handling
+$ du -sh ~/Library/Caches
+$ du -hd 1 ~ | sort -h ;; Biggest folders in home
+@ Every macOS release.
+## tar | files |
+Create and extract archives: tar, tar.gz, zip, xz and more (libarchive bsdtar).
+> tar {-c | -r | -u} [options] [-f archive] [files | folders]
+> tar {-x | -t} [options] [-f archive] [patterns]
+- -c / -r / -u :: Create / append / append newer
+- -x / -t :: Extract / list
+- -f file :: Archive file (- for stdin or stdout)
+- -v :: Verbose
+- -z / -j / -J / --lzma :: gzip / bzip2 / xz / lzma
+- -a :: Choose the format from the archive's extension
+- --format fmt :: ustar, pax, cpio, shar, zip, 7zip and others
+- -C dir :: Change folder first
+- -k :: Don't overwrite existing files
+- -p :: Keep permissions and ACLs
+- --exclude pattern :: Skip matching files
+- --strip-components n :: Remove leading path parts on extract
+- --no-mac-metadata / --disable-copyfile :: Don't add AppleDouble ._ files
+- -T file :: Read names from a file
+$ tar -czf site.tar.gz site
+$ tar -xf archive.tar.xz -C ~/Downloads
+$ COPYFILE_DISABLE=1 tar -czf clean.tgz folder ;; No ._ files
+@ Every macOS release; bsdtar since Mac OS X 10.6 Snow Leopard (GNU tar before).
+## zip,unzip | files |
+Create and extract .zip archives.
+> zip [-aABcdDeEfFghjklLmoqrRSTuvVwXyz!@$] [-b path] [-n suffixes] [-t date] [-tt date] [-x list] [-i list] zipfile [file ...]
+> unzip [-Z] [-cflptTuvz[abjnoqsCKLMVWX$/:^]] file[.zip] [file(s) ...] [-x xfile(s) ...] [-d exdir]
+- zip -r :: Include folders recursively
+- zip -e :: Encrypt with a password (weak ZipCrypto)
+- zip -9 / -0 :: Best compression / store only
+- zip -x pattern :: Exclude, e.g. -x "*.DS_Store"
+- zip -u / -f :: Update changed files / freshen existing ones
+- zip -m :: Move files into the zip (deletes originals)
+- zip -y :: Store symlinks as links
+- zip -q / -v :: Quiet / verbose
+- unzip -l :: List contents
+- unzip -d dir :: Extract to a folder
+- unzip -o / -n :: Overwrite / never overwrite
+- unzip -t :: Test the archive
+- unzip -p :: Extract to stdout
+- unzip -q :: Quiet
+$ zip -r site.zip site -x "*.DS_Store"
+$ unzip -l archive.zip
+$ unzip archive.zip -d ~/Desktop/out
+@ Every macOS release (Info-ZIP). Use ditto -c -k for Finder-identical zips.
+## gzip,gunzip | files |
+Compress or decompress single files with gzip.
+> gzip [-cdfhkLlNnqrtVv] [-S suffix] file [file [...]]
+> gunzip [-cfhkLNqrtVv] [-S suffix] file [file [...]]
+- -d :: Decompress (same as gunzip)
+- -c :: Write to stdout, keep the original
+- -k :: Keep the original file
+- -1 … -9 :: Faster … smaller
+- -l :: Show compression stats
+- -r :: Recurse into folders
+- -t :: Test integrity
+- -v :: Verbose
+$ gzip -k big.log
+$ gunzip -c data.csv.gz | head
+@ Every macOS release.
+## rsync | files |
+Synchronise files and folders, locally or over SSH.
+> rsync [options] source ... destination
+- -a :: Archive: recursive, keep links, permissions, times, owner, group
+- -v :: Verbose
+- -z :: Compress during transfer
+- -n / --dry-run :: Show what would change
+- --delete :: Delete files missing from the source
+- -e ssh :: Remote shell (default is ssh)
+- --exclude pattern / --exclude-from file :: Skip files
+- -P :: --partial --progress
+- -h :: Human-readable numbers
+- -u :: Skip files that are newer at the destination
+- -r -l -p -t -g -o -D :: The parts that make up -a
+- source/ vs source :: A trailing slash copies the contents, not the folder
+$ rsync -avh --progress ~/Photos/ /Volumes/Backup/Photos/
+$ rsync -avz --delete site/ alice@server:/var/www/site/
+$ rsync -avn src/ dest/ ;; Dry run
+@ Every Mac OS X release. Apple shipped rsync 2.6.9 for years; macOS 15 Sequoia moved to openrsync, which supports the common options.
+## open | app |
+Open files, folders, URLs and apps, as if double-clicked.
+> open [-e] [-t] [-f] [-F] [-W] [-R] [-n] [-g] [-j] [-h] [-u URL] [-s sdk] [-b bundle_identifier] [-a application] [--env VAR] [--stderr PATH] [--stdin PATH] [--stdout PATH] [--arch ARCH] [--args arg1 ...] file ...
+- file :: File, folder or URL to open with its default app
+- -a app :: Open with a specific app
+- -b id :: App by bundle ID, e.g. com.apple.TextEdit
+- -e :: Open with TextEdit
+- -t :: Open with the default text editor
+- -f :: Read stdin and open it in the text editor
+- -R :: Reveal in Finder instead of opening
+- -W :: Wait until the app quits
+- -n :: Open a new instance even if it's running
+- -g :: Keep the app in the background
+- -j :: Launch hidden
+- -F :: Don't restore the app's windows
+- -h :: Search header file locations (developer)
+- -u URL :: Open a URL
+- --args ... :: Pass the rest as arguments to the app
+- --env / --stdin / --stdout / --stderr :: Environment and I/O for the launched app
+- --arch arch :: Launch a specific architecture, e.g. x86_64
+$ open . ;; This folder in Finder
+$ open -a "Visual Studio Code" .
+$ open -R ~/Downloads/file.zip ;; Reveal in Finder
+$ open https://developer.apple.com
+@ NeXTSTEP heritage; in every Mac OS X release.
+## cat | text |
+Print and join files.
+> cat [-belnstuv] [file ...]
+- -n :: Number every line
+- -b :: Number non-blank lines
+- -s :: Squeeze repeated blank lines
+- -e :: Show $ at line ends (implies -v)
+- -t :: Show tabs as ^I (implies -v)
+- -v :: Show non-printing characters
+- -u :: Unbuffered
+- -l :: Lock the output file
+$ cat a.txt b.txt > both.txt
+$ cat -n script.sh
+@ Every macOS release.
+## less,more | text |
+Page through text. more on macOS is less.
+> less [-?] [-a] [-F] [-i] [-I] [-J] [-M] [-N] [-R] [-S] [-X] [-p pattern] [+cmd] [file ...]
+- -N :: Line numbers
+- -S :: Chop long lines instead of wrapping
+- -i / -I :: Case-insensitive search (smart / always)
+- -R :: Show colour codes
+- -F :: Quit if it fits on one screen
+- -X :: Leave text on screen after quitting
+- -M :: Verbose prompt with position
+- -p pattern :: Start at the first match
+- +F :: Follow the file like tail -f
+- Keys :: Space / b page down / up, /text search, n N next / previous match, g G top / bottom, F follow, v open in editor, q quit
+$ less -N /var/log/system.log
+$ git log | less -R
+@ Every Mac OS X release.
+## head,tail | text |
+Show the start or end of files; tail -f follows a growing log.
+> head [-n count | -c bytes] [file ...]
+> tail [-F | -f | -r] [-q] [-b number | -c number | -n number] [file ...]
+- head -n n :: First n lines (default 10)
+- head -c n :: First n bytes
+- tail -n n :: Last n lines; +n starts from line n
+- tail -c n / -b n :: Last n bytes / 512-byte blocks
+- tail -f :: Keep printing as the file grows
+- tail -F :: Like -f, but reopen if the file is replaced (log rotation)
+- tail -r :: Print in reverse order
+- tail -q :: No file name headers
+$ head -n 20 data.csv
+$ tail -f /var/log/install.log
+$ tail -n +2 data.csv ;; Skip the header line
+@ Every macOS release.
+## grep | text |
+Search text with regular expressions.
+> grep [-abcdDEFGHhIiJLlMmnOopqRSsUVvwXxZz] [-A num] [-B num] [-C num] [-e pattern] [-f file] [--binary-files=value] [--color[=when]] [--context[=num]] [--exclude] [--exclude-dir] [--include] [--include-dir] [--label] [--line-buffered] [--null] [pattern] [file ...]
+- -i :: Ignore case
+- -v :: Lines that don't match
+- -n :: Line numbers
+- -r / -R :: Recurse into folders
+- -l / -L :: Names of files that match / don't match
+- -c :: Count matching lines
+- -w / -x :: Whole words / whole lines
+- -E :: Extended regex (like egrep)
+- -F :: Fixed strings, no regex
+- -o :: Only the matching part
+- -A n / -B n / -C n :: Lines after / before / around each match
+- -e pattern :: Pattern (repeat for several)
+- -f file :: Patterns from a file
+- -m n :: Stop after n matches
+- -h / -H :: Hide / show file names
+- -s / -q :: No error messages / quiet, exit code only
+- -a / -I :: Treat binaries as text / skip binaries
+- -b :: Byte offset
+- --color=auto :: Highlight matches
+- --include / --exclude / --exclude-dir glob :: Filter files in -r searches
+- --null :: NUL after file names
+$ grep -rn "TODO" src/
+$ grep -rl --include="*.js" "fetch(" .
+$ ps aux | grep -i [s]afari ;; The [s] trick hides grep itself
+@ Every macOS release (BSD grep since 10.8 Mountain Lion; GNU grep before).
+## sed | text |
+Stream editor: find and replace, delete or insert lines.
+> sed [-Ealnru] command [-I extension] [-i extension] [file ...]
+> sed [-Ealnru] [-e command] [-f command_file] [-I extension] [-i extension] [file ...]
+- -i ext :: Edit files in place, saving backups with ext. On macOS give '' for no backup: sed -i '' …
+- -I ext :: In place, treating files as one stream
+- -E / -r :: Extended regular expressions
+- -n :: Print only lines you p
+- -e cmd / -f file :: Script from argument / file
+- -a :: Delay opening w files
+- -l / -u :: Line-buffered / unbuffered
+- s/re/repl/flags :: Substitute; flags g all, n nth, p print, I case-insensitive, w file
+- d / p / q :: Delete / print / quit
+- a\ text / i\ text / c\ text :: Append / insert / change lines
+- y/abc/xyz/ :: Transliterate
+- = / l :: Line number / show unambiguously
+- N / D / P / h / H / g / G / x :: Multi-line and hold-space commands
+- Addresses :: 5, $, /re/, 5,10, /start/,/end/, ! to invert
+$ sed -i '' 's/http:/https:/g' *.html ;; Note the '' after -i on macOS
+$ sed -n '10,20p' file.txt
+$ sed '/^#/d' config ;; Drop comment lines
+@ Every macOS release (BSD sed, which differs from GNU sed, especially -i).
+## awk | text |
+Pattern scanning and processing: columns, totals, reports.
+> awk [-safe] [-version] [-d[file]] [-F fs] [-v var=value] [prog | -f progfile] [file ...]
+- -F fs :: Field separator, e.g. -F, for CSV or -F'\t'
+- -v var=value :: Set a variable before the program runs
+- -f file :: Program from a file
+- $0 / $1 … $NF :: Whole line / fields / last field
+- NR / NF / FS / OFS / RS :: Line number, field count, separators
+- BEGIN { } / END { } :: Run before / after the input
+- /re/ { } / $3 > 100 { } :: Patterns that select lines
+- printf / length / substr / split / tolower / gsub :: Built-in functions
+$ awk -F, '{ print $1, $3 }' data.csv
+$ awk '{ s += $5 } END { print s }' sizes.txt
+$ ps aux | awk '$3 > 50 { print $2, $11 }' ;; Processes over 50% CPU
+@ Every macOS release (the "one true awk").
+## cut | text |
+Cut columns or characters out of each line.
+> cut -b list [-n] [file ...]
+> cut -c list [file ...]
+> cut -f list [-w | -d delim] [-s] [file ...]
+- -f list :: Fields, e.g. 1,3 or 2-4
+- -d c :: Field delimiter (default tab)
+- -w :: Fields separated by runs of whitespace
+- -s :: Skip lines without a delimiter
+- -c list / -b list :: Characters / bytes
+- -n :: Don't split multi-byte characters (with -b)
+$ cut -d, -f1,3 data.csv
+$ echo $PATH | tr ':' '\n' | cut -c1-40
+@ Every macOS release. -w is macOS and BSD only.
+## sort,uniq | text |
+Sort lines; remove or count duplicates.
+> sort [-bcCdfghiRMmnrsuVz] [-k field1[,field2]] [-S memsize] [-T dir] [-t char] [-o output] [file ...]
+> uniq [-c | -d | -D | -u] [-i] [-f num] [-s chars] [input_file [output_file]]
+- sort -n / -g / -h :: Numeric / general numeric / human sizes (2K, 1G)
+- sort -r :: Reverse
+- sort -k n[,m] :: Sort by field n (to m)
+- sort -t c :: Field separator
+- sort -u :: Unique lines only
+- sort -f / -d / -i :: Ignore case / dictionary order / ignore non-printing
+- sort -M / -V / -R :: Month names / version numbers / random
+- sort -o file :: Output file (can be the input)
+- sort -c / -C :: Check whether already sorted
+- uniq -c :: Prefix each line with its count
+- uniq -d / -D / -u :: Only duplicated / all duplicates / only unique lines
+- uniq -i :: Ignore case
+- uniq -f n / -s n :: Skip n fields / characters
+$ sort -t, -k2 -n data.csv
+$ sort access.log | uniq -c | sort -rn | head ;; Most frequent lines
+@ Every macOS release. uniq only collapses adjacent lines, so sort first.
+## wc | text |
+Count lines, words, characters and bytes.
+> wc [--libxo] [-Lclmw] [file ...]
+- -l :: Lines
+- -w :: Words
+- -c :: Bytes
+- -m :: Characters (multi-byte aware)
+- -L :: Longest line length
+$ wc -l *.py
+$ ls | wc -l ;; How many items here
+@ Every macOS release.
+## tr | text |
+Translate, squeeze or delete characters.
+> tr [-Ccsu] string1 string2
+> tr [-Ccu] -d string1
+> tr [-Ccu] -s string1
+> tr [-Ccu] -ds string1 string2
+- string1 string2 :: Replace characters in string1 with those in string2
+- -d :: Delete characters in string1
+- -s :: Squeeze repeats into one
+- -c / -C :: Use the complement of string1
+- -u :: Unbuffered
+- Classes :: [:upper:] [:lower:] [:digit:] [:space:] [:alpha:] [:punct:]
+$ tr '[:lower:]' '[:upper:]' < in.txt
+$ tr -d '\r' < windows.txt > unix.txt ;; Strip Windows line endings
+@ Every macOS release.
+## diff | text |
+Compare files or folders line by line.
+> diff [-aBbdipTtw] [-c | -e | -f | -n | -q | -u | -y] [--brief] [--color=when] [-D string] [-I pattern] [-L label] [-r] [-N] [-S name] [-x pattern] [-X file] file1 file2
+- -u :: Unified format (like git)
+- -c :: Context format
+- -y :: Side by side
+- -q / --brief :: Only say whether files differ
+- -r :: Compare folders recursively
+- -N :: Treat missing files as empty
+- -i / -w / -b / -B :: Ignore case / all whitespace / whitespace changes / blank lines
+- -x pattern / -X file :: Skip matching names
+- -I pattern :: Ignore changes that match
+- --color=auto :: Colour output (newer macOS)
+- -e / -n / -f :: ed script / RCS / forward ed formats
+$ diff -u old.conf new.conf
+$ diff -rq dir1 dir2
+@ Every macOS release. GNU diff until macOS 13 Ventura; FreeBSD-based diff after.
+## xargs | text |
+Build command lines from input, e.g. run a command for every file found.
+> xargs [-0oprt] [-E eofstr] [-I replstr [-R replacements] [-S replsize]] [-J replstr] [-L number] [-n number [-x]] [-P maxprocs] [-s size] [utility [argument ...]]
+- -0 :: Input is NUL-separated (pair with find -print0, mdfind -0)
+- -I str :: Replace str in the command with each input line
+- -J str :: Put all input at the position of str
+- -n n :: At most n arguments per command
+- -L n :: n lines per command
+- -P n :: Run up to n commands in parallel
+- -p :: Ask before each command
+- -t :: Print each command first
+- -o :: Reopen stdin as /dev/tty for the command
+- -r :: Don't run if input is empty
+$ find . -name "*.tmp" -print0 | xargs -0 rm
+$ cat urls.txt | xargs -n1 -P4 curl -sO
+@ Every macOS release.
+## tee | text |
+Copy input to a file and to the screen.
+> tee [-ai] [file ...]
+- -a :: Append instead of overwriting
+- -i :: Ignore Ctrl+C
+$ make 2>&1 | tee build.log
+$ echo "127.0.0.1 test.local" | sudo tee -a /etc/hosts ;; Write to a root-owned file
+@ Every macOS release.
+## pbcopy,pbpaste | text |
+Copy to and paste from the macOS clipboard.
+> pbcopy [-help] [-pboard {general | ruler | find | font}]
+> pbpaste [-help] [-pboard {general | ruler | find | font}] [-Prefer {txt | rtf | ps}]
+- -pboard name :: Which pasteboard (default general; find is the Find field)
+- -Prefer type :: Preferred format when pasting
+$ cat ~/.ssh/id_ed25519.pub | pbcopy
+$ pbpaste > clip.txt
+$ pbpaste | sort | uniq | pbcopy ;; Clean up the clipboard in place
+@ Mac OS X 10.0 onward.
+## base64 | text |
+Encode or decode Base64.
+> base64 [-Ddh] [-b count] [-i input_file] [-o output_file]
+- -d / -D / --decode :: Decode
+- -b n / --break=n :: Wrap lines at n characters
+- -i file / -o file :: Input and output files
+$ base64 -i logo.png | pbcopy
+$ echo "aGVsbG8=" | base64 -d
+@ Mac OS X 10.7 onward. -d (lowercase) arrived in macOS 13 Ventura; older versions use -D.
+## shasum,md5 | text |
+Checksums: SHA-1, SHA-2 family and MD5.
+> shasum [-a algorithm] [-bctUp0] [--tag] [--check] [file ...]
+> md5 [-pqrtx] [-s string] [file ...]
+- -a n :: 1, 224, 256, 384, 512, 512224 or 512256 (default 1)
+- -c / --check file :: Verify sums listed in a file
+- -b / -t / -U :: Binary / text / universal newline mode
+- md5 -s text :: Hash a string
+- md5 -q / -r :: Hash only / reversed format
+$ shasum -a 256 installer.dmg ;; Compare with the publisher's checksum
+$ md5 -s "hello"
+@ Every Mac OS X release.
+## iconv | text |
+Convert text between character encodings.
+> iconv [-cs] -f fromcode -t tocode [file ...]
+> iconv -l
+- -f / -t :: From and to encodings, e.g. WINDOWS-1252, UTF-8, UTF-16LE
+- -c :: Drop characters that can't be converted
+- -s :: Suppress warnings
+- -l :: List encodings
+$ iconv -f WINDOWS-1252 -t UTF-8 old.txt > new.txt
+@ Every Mac OS X release.
+## textutil | text |
+Convert between text, RTF, HTML, Word and other document formats.
+> textutil [command] [options] file ...
+- -convert fmt :: To txt, html, rtf, rtfd, doc, docx, odt, wordml or webarchive
+- -cat fmt :: Join files into one of those formats
+- -info :: Show a document's details
+- -output path :: Output file
+- -stdin / -stdout :: Read / write the console
+- -encoding name / -inputencoding name :: Text encodings
+- -format fmt :: Force the input format
+- -strip :: Drop metadata (with -convert)
+- -font name / -fontsize n :: Font for plain text conversions
+$ textutil -convert docx notes.rtf
+$ textutil -convert txt -stdout report.docx | wc -w
+@ Mac OS X 10.4 Tiger onward.
+## vim,vi,nano | text |
+Text editors in the terminal. nano on macOS is a link to pico.
+> vim [options] [file ...]
+> nano [options] [file]
+- vim -R :: Read-only
+- vim +n file :: Open at line n
+- vim -d a b :: Diff mode
+- vim -u NONE :: No configuration
+- vim keys :: i insert, Esc normal mode, :w save, :q quit, :wq save and quit, :q! discard, /text search, u undo
+- nano keys :: Ctrl+O save, Ctrl+X exit, Ctrl+W search, Ctrl+K cut line, Ctrl+U paste
+$ vim ~/.zshrc
+$ nano /etc/hosts ;; Needs sudo to save
+@ vim ships with macOS. nano was GNU nano until macOS 12 Monterey; it now opens pico.
+## man | text |
+Read the manual page for a command.
+> man [-adfhkotw] [-m machine] [-p string] [-M path] [-P pager] [-S list] [section] name ...
+- section :: 1 commands, 5 file formats, 8 admin commands, e.g. man 5 crontab
+- -k word :: Search page descriptions (same as apropos)
+- -f name :: One-line summary (same as whatis)
+- -a :: Show every matching page
+- -w :: Print the page's file path
+- -P pager :: Pager to use
+$ man ls
+$ man -k network
+$ man -P cat ls | grep -A3 -- "-l " ;; Print without the pager
+@ Every macOS release.
+## df | disk |
+Free and used space on mounted volumes.
+> df [-b | -g | -H | -h | -k | -m | -P] [-acilnY] [-T type] [-t type] [file | filesystem ...]
+- -h :: Human-readable, powers of 1024
+- -H :: Human-readable, powers of 1000 (matches Finder)
+- -k / -m / -g :: Kilobytes / megabytes / gigabytes
+- -i :: Include inode counts
+- -l :: Local file systems only
+- -a :: Include hidden mounts
+- -T type / -t type :: Only these file system types, e.g. apfs
+- -P :: POSIX format
+- -n :: Use cached statistics
+- -c :: Grand total
+$ df -h
+$ df -H / ;; Same numbers Finder shows
+@ Every macOS release.
+## diskutil | disk |
+Manage disks, partitions, APFS containers and volumes. Erasing needs care; many changes need sudo.
+> diskutil verb [options]
+- list [internal | external] [physical | virtual] [disk] :: Disks, partitions and identifiers
+- info disk | volume / info -all :: Details of a disk or volume
+- activity :: Live disk arbitration events
+- listFilesystems :: Formats you can erase to
+- mount / unmount [force] volume :: Mount or unmount a volume
+- mountDisk / unmountDisk [force] disk :: All volumes on a disk
+- eject disk :: Unmount and eject
+- rename volume name :: Rename a volume
+- verifyVolume / repairVolume volume :: Check or repair (First Aid)
+- verifyDisk / repairDisk disk :: Check or repair the partition map
+- eraseDisk format name [APFS | GPT | MBR] disk :: Erase a whole disk (formats: APFS, JHFS+, ExFAT, MS-DOS FAT32, free)
+- eraseVolume format name volume :: Erase one volume
+- partitionDisk disk [n] [GPT | MBR] format name size ... :: Repartition
+- splitPartition / mergePartitions / resizeVolume volume size :: Change partitions
+- zeroDisk / randomDisk [n] disk :: Overwrite a whole disk
+- secureErase [freespace] level disk :: Overwrite (hard disks only; meaningless on SSDs)
+- apfs list :: APFS containers and volumes
+- apfs addVolume container APFS name [-role r] / apfs deleteVolume volume :: Add or remove volumes
+- apfs resizeContainer container size :: Resize a container
+- apfs listSnapshots / deleteSnapshot volume -uuid id :: Snapshots
+- apfs encryptVolume / decryptVolume / unlockVolume / lockVolume / listCryptoUsers :: Encryption
+- appleRAID list | create | delete :: Software RAID
+- image create / attach :: Disk images (macOS 15 Sequoia; hdiutil also works)
+$ diskutil list
+$ diskutil info / | grep -i "free space"
+$ diskutil eraseDisk APFS "USB" GPT disk4 ;; Check the disk number first!
+$ diskutil unmountDisk force disk4
+@ Mac OS X 10.0 onward. apfs verbs since macOS 10.13 High Sierra; coreStorage (cs) verbs are deprecated (see Legacy).
+## hdiutil | disk |
+Create, mount, convert and verify disk images (.dmg).
+> hdiutil verb [options]
+- create -size n -fs fmt -volname name file.dmg :: New blank image (fs APFS, HFS+, ExFAT)
+- create -srcfolder folder [-format UDZO | ULFO | ULMO | UDRO] file.dmg :: Image from a folder
+- -encryption AES-128 | AES-256 [-stdinpass] :: Encrypted image
+- attach file.dmg [-nobrowse] [-readonly] [-mountpoint dir] :: Mount
+- detach /Volumes/name | disk [-force] :: Unmount
+- convert in.dmg -format fmt -o out.dmg :: Change format: UDZO zlib, ULFO lzfse, ULMO lzma, UDRW read-write, UDSP sparse, UDSB sparse bundle
+- resize -size n file.dmg :: Resize
+- compact file.sparsebundle :: Reclaim free space
+- verify file.dmg :: Check checksums
+- imageinfo file.dmg :: Details
+- info :: Mounted images
+- makehybrid -iso -joliet -o out.iso folder :: ISO and hybrid images
+- chpass / segment / pmap :: Change password, split, partition map
+$ hdiutil create -srcfolder MyApp -format ULFO -volname MyApp MyApp.dmg
+$ hdiutil attach installer.dmg -nobrowse
+$ hdiutil convert ubuntu.iso -format UDRW -o ubuntu.img
+@ Mac OS X 10.0 onward. ULFO (lzfse) since 10.11 El Capitan; ULMO (lzma) since 10.15 Catalina.
+## tmutil | disk |
+Time Machine from the command line. Most verbs need sudo, and Terminal may need Full Disk Access.
+> tmutil verb [options]
+- status :: What Time Machine is doing
+- startbackup [--auto] [--block] [--rotation] [--destination id] :: Back up now (--block waits)
+- stopbackup :: Stop the current backup
+- enable / disable :: Turn automatic backups on or off
+- destinationinfo :: Backup disks
+- setdestination [-a] path | URL :: Set (-a adds) a destination
+- removedestination id :: Remove a destination
+- listbackups / latestbackup :: Backups on the destination
+- delete -d path -t timestamp :: Delete a backup
+- listlocalsnapshots / :: Local APFS snapshots
+- localsnapshot :: Make a local snapshot now
+- deletelocalsnapshots date | / :: Delete local snapshots
+- thinlocalsnapshots / [bytes] [urgency] :: Free space by thinning snapshots
+- addexclusion [-p] path / removeexclusion [-p] path / isexcluded path :: Exclusions (-p is a fixed path)
+- compare [-a] [snapshot] :: What changed between backups
+- restore src dst :: Restore files
+- machinedirectory / inheritbackup / associatedisk :: Advanced
+$ tmutil status
+$ sudo tmutil startbackup --block
+$ tmutil listlocalsnapshots /
+$ tmutil addexclusion ~/Downloads
+@ Mac OS X 10.7 Lion onward. Local APFS snapshot verbs since 10.13 High Sierra.
+## mount,umount | disk |
+Mount and unmount file systems.
+> mount [-adfrkuvw] [-t ufs | external_type] [-o options] special | node
+> mount (no arguments)
+> umount [-fv] special | node
+- (no arguments) :: List mounted file systems
+- -t type :: apfs, hfs, msdos, exfat, smbfs, nfs, afpfs, webdav
+- -o options :: e.g. rdonly, nobrowse, noowners
+- -r / -w :: Read-only / read-write
+- -u :: Change options of a mounted volume
+- -f :: Force
+- -a :: Everything in /etc/fstab
+- umount -f :: Force unmount
+$ mount | grep /Volumes
+$ mkdir ~/share && mount_smbfs //alice@server/share ~/share
+$ sudo umount -f /Volumes/Stuck
+@ Every macOS release. diskutil mount and unmount are the friendlier ways on macOS.
+## fsck_apfs,fsck_hfs | disk | a
+Check and repair file systems (what Disk Utility's First Aid runs).
+> fsck_apfs [-n] [-y] [-l] [-s] [-x] [-S] [-o] [-q] device
+> fsck_hfs [-b size] [-B path] [-c size] [-D flags] [-d] [-E] [-f] [-g] [-l] [-m mode] [-n] [-p] [-q] [-R flags] [-r] [-S] [-x] [-y] device
+- -n :: Check only, answer no to every repair
+- -y :: Answer yes to every repair
+- -l :: Check a live (mounted) volume, read-only
+- -q :: Quick check of whether it's clean
+- -x / -s :: XML output / skip snapshots (APFS)
+- -f / -r :: Force / rebuild the catalog (HFS+)
+$ diskutil verifyVolume / ;; Usually the better choice
+$ sudo fsck_apfs -n -l /dev/disk3s1
+@ fsck_hfs since Mac OS X 10.0; fsck_apfs since 10.13 High Sierra. Run in single-user mode on older Macs; on modern Macs use Recovery.
+## asr | disk | a
+Apple Software Restore: copy a volume or image block by block.
+> asr restore --source source --target target [--erase] [--noprompt] [--noverify] [--puppetstrings]
+> asr imagescan --source image
+> asr info --source image
+- restore :: Copy a disk image or volume onto a target volume
+- --erase :: Erase the target first (needed for block copies)
+- --noprompt :: Don't ask to confirm
+- --noverify :: Skip verification
+- imagescan :: Prepare an image for restoring
+$ sudo asr restore --source base.dmg --target /Volumes/Target --erase
+@ Mac OS X 10.0 onward. Restoring the boot volume is limited on Apple silicon.
+## bless | disk | a
+Set the startup volume and boot settings. Mostly for Intel Macs.
+> bless --info [mountpoint] [--getBoot]
+> bless --mount mountpoint [--setBoot] [--nextonly] [--file path]
+> bless --folder path [--bootefi] [--setBoot]
+> bless --netboot --server bsdp://... (old)
+- --info / --getBoot :: Show the current boot volume
+- --mount path --setBoot :: Choose a startup volume
+- --nextonly :: Only for the next restart
+- --folder path :: Bless a System folder
+$ bless --info --getBoot
+@ Mac OS X 10.0 onward. On Apple silicon use System Settings > Startup Disk; most bless options don't apply.
+## gpt,fdisk | disk | a
+Low-level partition table tools: GPT and MBR.
+> gpt [-r] [-v] show | add | remove | create | destroy | label ... device
+> fdisk [-ieu] [-f mbrboot] [-c cylinders] [-h heads] [-s sectors] [-S size] [-r] [-a style] device
+- gpt show disk :: Print the GPT, with types and offsets
+- gpt add -b start -s size -t type disk :: Add a partition
+- gpt remove -i n disk :: Remove partition n
+- fdisk device :: Show the MBR
+- fdisk -i / -e :: Initialise / edit the MBR interactively
+$ sudo gpt -r show disk0
+@ Every Mac OS X release. diskutil is the safer way.
+## sw_vers | sys |
+Show the macOS version and build.
+> sw_vers [-productName | -productVersion | -productVersionExtra | -buildVersion]
+- -productName :: macOS
+- -productVersion :: e.g. 15.2
+- -productVersionExtra :: Rapid Security Response letter, e.g. (a)
+- -buildVersion :: Build, e.g. 24C101
+$ sw_vers
+$ sw_vers -productVersion
+@ Mac OS X 10.3 onward. -productVersionExtra since macOS 13 Ventura.
+## system_profiler | sys |
+Full hardware and software report, like System Information.
+> system_profiler [-listDataTypes] [-xml | -json] [-detailLevel mini | basic | full] [-timeout seconds] [dataType ...]
+- -listDataTypes :: Every report section
+- dataType :: e.g. SPHardwareDataType, SPSoftwareDataType, SPStorageDataType, SPDisplaysDataType, SPPowerDataType, SPUSBDataType, SPBluetoothDataType, SPNetworkDataType, SPAirPortDataType, SPApplicationsDataType, SPMemoryDataType
+- -detailLevel :: mini (no personal info), basic, full
+- -xml / -json :: Machine-readable output
+- -timeout n :: Give up on slow sections after n seconds
+$ system_profiler SPHardwareDataType ;; Model, chip, memory, serial number
+$ system_profiler SPPowerDataType | grep -i "cycle count" ;; Battery cycles
+$ system_profiler -json SPStorageDataType > storage.json
+@ Mac OS X 10.0 onward. -json since 10.15 Catalina.
+## uname,arch | sys |
+Kernel and CPU architecture details; arch can also launch a program under Rosetta.
+> uname [-amnoprsv]
+> arch [-arch_name | -arch arch_name] [-c] [-d envname] [-e envname=value] [-h] prog [args ...]
+- uname -a :: Everything
+- uname -m :: Machine type: arm64 or x86_64
+- uname -r / -v :: Darwin version / build details
+- uname -n / -s / -p :: Host name / kernel name / processor type
+- arch (no arguments) :: Current architecture (arm64 or i386)
+- arch -x86_64 prog :: Run under Rosetta on Apple silicon
+- arch -arm64 prog :: Run natively
+$ uname -m
+$ arch -x86_64 zsh ;; An Intel-mode shell on Apple silicon
+@ Every Mac OS X release. arch -x86_64 needs Rosetta 2 (softwareupdate --install-rosetta).
+## defaults | sys |
+Read and write app and system preferences (plist settings). Restart the app afterwards.
+> defaults [-currentHost | -host hostname] read [domain [key]]
+> defaults [-currentHost | -host hostname] read-type domain key
+> defaults [-currentHost | -host hostname] write domain { 'plist' | key 'value' }
+> defaults [-currentHost | -host hostname] rename domain old_key new_key
+> defaults [-currentHost | -host hostname] delete domain [key]
+> defaults [-currentHost | -host hostname] { domains | find word | export domain file | import domain file | help }
+- domain :: App bundle ID (com.apple.finder), a plist path, or -g / NSGlobalDomain for system-wide
+- -string / -int / -float / -bool / -date / -data :: Value types for write
+- -array / -array-add / -dict / -dict-add :: Collections
+- read-type :: Show a key's type
+- domains :: Every domain
+- find word :: Search keys and values
+- export / import domain file :: Back up or restore (- for stdout or stdin)
+- -currentHost :: Settings for this Mac only (ByHost)
+$ defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder ;; Show hidden files
+$ defaults write com.apple.screencapture location ~/Pictures/Screenshots && killall SystemUIServer
+$ defaults write com.apple.dock autohide-delay -float 0 && killall Dock
+$ defaults read -g AppleInterfaceStyle ;; Prints Dark in dark mode
+@ NeXTSTEP heritage; every Mac OS X release. Keys change between versions and aren't documented by Apple.
+## softwareupdate | sys |
+Check for and install macOS updates, full installers and Rosetta.
+> softwareupdate [-l | --list] [--all | --recommended] [--include-config-data] [--no-scan] [--product-types type]
+> softwareupdate [-i | --install] [-a | --all] [-r | --recommended] [-R | --restart] [--stdinpass] [--user name] [label ...]
+> softwareupdate [-d | --download] [label ...]
+> softwareupdate --fetch-full-installer [--full-installer-version version] [--launch-installer]
+> softwareupdate --list-full-installers | --install-rosetta [--agree-to-license] | --history [--all] | --background | --dump-state | --evaluate-products
+- -l / --list :: Available updates
+- -i label / --install :: Install updates (-a all, -r recommended)
+- -R / --restart :: Restart if needed
+- -d / --download :: Download only
+- --fetch-full-installer [--full-installer-version x] :: Download a full "Install macOS" app
+- --list-full-installers :: Versions available
+- --install-rosetta --agree-to-license :: Install Rosetta 2 on Apple silicon
+- --history :: Installed updates
+- --background :: Trigger a background check
+- --stdinpass --user name :: Apple silicon: authorise with a volume owner password
+$ softwareupdate -l
+$ sudo softwareupdate -ia --restart
+$ softwareupdate --fetch-full-installer --full-installer-version 15.2
+$ softwareupdate --install-rosetta --agree-to-license
+@ Mac OS X 10.0 onward. --fetch-full-installer since 10.15 Catalina. --ignore was removed in 10.15 Catalina.
+## pmset | sys |
+Power management: sleep timers, wake schedules, battery and power assertions. Changes need sudo.
+> pmset [-a | -b | -c | -u] setting value [setting value ...]
+> pmset -g [live | custom | cap | sched | ups | ps | batt | assertions | log | therm | stats | rawlog | uuid | sysload | everything]
+> pmset schedule [cancel | cancelall] type date+time [owner]
+> pmset repeat type weekdays time
+> pmset restoredefaults | sleepnow | displaysleepnow | touch
+- -a / -b / -c / -u :: All power sources / battery / charger / UPS
+- displaysleep n :: Display sleep minutes (0 never)
+- sleep n / disksleep n :: System / disk sleep minutes
+- womp 0 | 1 :: Wake for network access
+- powernap 0 | 1 :: Power Nap
+- standby / hibernatemode / autopoweroff :: Deep sleep behaviour
+- lidwake / acwake :: Wake on lid open / power connect
+- tcpkeepalive / ttyskeepawake :: Stay reachable / stay awake for SSH sessions
+- lowpowermode 0 | 1 :: Low Power Mode
+- -g batt / ps :: Battery percentage and source
+- -g assertions :: What is preventing sleep
+- -g log :: Sleep and wake history
+- schedule / repeat :: Wake, sleep, poweron, shutdown or restart at times (MTWRFSU)
+- sleepnow / displaysleepnow :: Sleep now
+$ pmset -g batt
+$ pmset -g assertions | grep -i prevent
+$ sudo pmset -c displaysleep 15 sleep 0
+$ sudo pmset repeat wakeorpoweron MTWRF 08:00:00
+@ Mac OS X 10.0 onward. Some settings vary by model; Apple silicon ignores several Intel-era ones.
+## caffeinate | sys |
+Keep the Mac awake while a command runs or for a set time.
+> caffeinate [-disu] [-t timeout] [-w pid] [utility arguments ...]
+- -d :: Keep the display awake
+- -i :: Prevent idle sleep (default)
+- -m :: Keep disks awake
+- -s :: Keep the system awake on AC power
+- -u :: Declare the user active (wakes the display)
+- -t n :: For n seconds
+- -w pid :: Until that process exits
+- utility :: Stay awake while this command runs
+$ caffeinate -d ;; Until Ctrl+C
+$ caffeinate -i -t 3600
+$ caffeinate -s ./long-build.sh
+@ OS X 10.8 Mountain Lion onward.
+## systemsetup | sys | a
+Set computer name, time, remote login, power-failure restart and more. Needs sudo and often Full Disk Access.
+> systemsetup [-getdate | -setdate mm:dd:yy | -gettime | -settime hh:mm:ss | -gettimezone | -settimezone tz | -listtimezones | -getusingnetworktime | -setusingnetworktime on | off | -getnetworktimeserver | -setnetworktimeserver server | -getsleep | -setsleep minutes | -getcomputername | -setcomputername name | -getlocalsubnetname | -setlocalsubnetname name | -getremotelogin | -setremotelogin on | off | -getremoteappleevents | -setremoteappleevents on | off | -getrestartpowerfailure | -setrestartpowerfailure on | off | -getwakeonnetworkaccess | -setwakeonnetworkaccess on | off | -getstartupdisk | -setstartupdisk path | -liststartupdisks | -printCommands | -help]
+- -settimezone tz / -listtimezones :: Time zone, e.g. America/Phoenix
+- -setusingnetworktime on :: Automatic time
+- -setcomputername name :: Computer name
+- -setremotelogin on | off :: SSH server (Remote Login)
+- -setremoteappleevents on | off :: Remote Apple Events
+- -setrestartpowerfailure on :: Restart after a power failure
+- -setsleep n :: Sleep minutes
+- -setstartupdisk path :: Startup disk (Intel only)
+$ sudo systemsetup -settimezone America/Phoenix
+$ sudo systemsetup -getremotelogin
+@ Mac OS X 10.5 Leopard onward. Several options are restricted or removed on recent macOS and Apple silicon.
+## scutil | sys |
+System configuration: computer names, DNS, proxies and reachability.
+> scutil --get ComputerName | LocalHostName | HostName
+> scutil --set ComputerName | LocalHostName | HostName name
+> scutil --dns | --proxy | --nwi | --nc list
+> scutil -r [-W] { nodename | address | local-address remote-address }
+> scutil -w dynamic-store-key [-t timeout]
+- --get / --set ComputerName :: Friendly name shown in Sharing
+- LocalHostName :: Bonjour name (name.local)
+- HostName :: The Unix host name
+- --dns :: DNS resolver configuration
+- --proxy :: Proxy settings
+- --nwi :: Network interface reachability
+- --nc list / start / stop :: VPN connections
+- -r host :: Is a host reachable?
+- (no arguments) :: Interactive dynamic store
+$ sudo scutil --set ComputerName "Jon's MacBook"
+$ scutil --dns | grep nameserver
+$ scutil --nc list ;; VPN configurations
+@ Mac OS X 10.1 onward.
+## hostname | sys |
+Show or set the host name for this session.
+> hostname [-f] [-s | -d] [name-of-host]
+- -s :: Short name, without the domain
+- -d :: Domain only
+- -f :: Full name
+- name :: Set it until restart (sudo); use scutil --set HostName to keep it
+$ hostname -s
+@ Every macOS release.
+## date | sys |
+Show, convert or set the date and time.
+> date [-jnRu] [-r seconds | filename] [-v [+|-]val[ymwdHMS]] ... [+output_fmt]
+> date [-jnu] [[[mm]dd]HH]MM[[cc]yy][.ss]
+> date [-jnRu] -f input_fmt new_date [+output_fmt]
+- +format :: e.g. +%Y-%m-%d, +%s (Unix time), +%A
+- -u :: UTC
+- -R :: RFC 2822 format
+- -r n | file :: The time n seconds after 1970, or a file's modified time
+- -v [+|-]n[ymwdHMS] :: Adjust, e.g. -v-1d yesterday, -v+2H
+- -j :: Don't set the clock (use with -f)
+- -f fmt date :: Parse a date in fmt
+$ date +%Y-%m-%d
+$ date -v-1d +%F ;; Yesterday
+$ date -r 1767225600 ;; From a Unix timestamp
+@ Every macOS release (BSD date; GNU date's -d isn't available).
+## cal | sys |
+Show a calendar.
+> cal [-3hjy] [-A number] [-B number] [[month] year]
+- -3 :: Previous, current and next month
+- -y :: Whole year
+- -j :: Day of the year
+- -A n / -B n :: Months after / before
+- -h :: Don't highlight today
+$ cal -3
+$ cal 12 2026
+@ Every macOS release.
+## uptime,w | sys |
+How long the Mac has been up, who is signed in, and load averages.
+> uptime
+> w [-dhin] [-M core] [-N system] [user ...]
+- w :: Users, their terminals and what they're running
+- w -h :: No header
+- w -i :: Sort by idle time
+$ uptime
+@ Every macOS release.
+## sysctl | sys |
+Read kernel and hardware values.
+> sysctl [-bdehiNnoqx] name[=value] ...
+> sysctl [-bdehNnoqx] -a
+- -a :: Everything
+- -n :: Values only
+- name :: e.g. hw.model, hw.memsize, hw.ncpu, machdep.cpu.brand_string, kern.osversion, kern.boottime
+- name=value :: Set a value (sudo; few are writable)
+$ sysctl -n machdep.cpu.brand_string
+$ sysctl hw.memsize hw.ncpu
+$ sysctl kern.boottime
+@ Every macOS release.
+## nvram | sys | a
+Read and set firmware variables.
+> nvram [-x] [-p] [-f filename] [-d name] [-c] name[=value] ...
+- -p :: Print every variable
+- -x :: XML output
+- name=value :: Set a variable
+- -d name :: Delete a variable
+- -c :: Clear every variable
+- -f file :: Set variables from a file
+$ nvram -p
+$ sudo nvram StartupMute=%01 ;; Silence the startup chime
+@ Mac OS X 10.0 onward. On Apple silicon many variables are protected; boot-args needs reduced security in Recovery.
+## kmutil | sys | a
+Kernel extension management on macOS 11 and later (replaces kextload and kextstat).
+> kmutil subcommand [options]
+- showloaded [--list-only] [--bundle-identifier id] :: Loaded kexts
+- load -p path | -b bundle-id :: Load a kext
+- unload -b bundle-id :: Unload a kext
+- inspect :: Kernel collections
+- find -b bundle-id :: Locate a kext
+- create / install / rebuild :: Build kernel collections
+- trigger-panic-medic / clear-staging :: Troubleshooting
+$ kmutil showloaded | grep -v com.apple
+@ macOS 11 Big Sur onward. Third-party kexts need user approval and, on Apple silicon, reduced security.
+## log | proc |
+Unified logging: view, stream and collect system logs (Console's command-line twin).
+> log show [--archive path | --file path] [--predicate filter] [--process name] [--start date] [--end date] [--last num[m|h|d]] [--style default | compact | json | ndjson | syslog] [--info] [--debug] [--source]
+> log stream [--level default | info | debug] [--predicate filter] [--process pid | name] [--style ...] [--type activity | log | trace]
+> log collect [--output path] [--last num[m|h|d]] [--start date] [--size num]
+> log config [--subsystem name] [--mode level:info | debug | off] [--status] [--reset]
+> log erase [--all | --ttl]
+- show :: Search stored logs
+- stream :: Watch live
+- --predicate :: Filter, e.g. 'process == "kernel"' or 'eventMessage CONTAINS "error"'
+- --last 1h / --start / --end :: Time range
+- --info / --debug :: Include lower levels
+- --style :: Output format
+- collect :: Save a .logarchive (sudo)
+- config :: Change logging levels
+$ log show --last 30m --predicate 'eventMessage CONTAINS[c] "error"'
+$ log stream --process Safari --level debug
+$ sudo log collect --last 1h --output ~/Desktop/
+@ macOS 10.12 Sierra onward, replacing syslog files.
+## ps | proc |
+List processes.
+> ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]] [-g grp[,grp...]] [-u uid[,uid...]] [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+> ps [-L]
+- aux :: Every process, user-oriented columns (BSD style)
+- -ef :: Every process, full format (System V style)
+- -A / -e :: Every process
+- -a / -x :: Include other users' / processes without a terminal
+- -u user / -U user :: By effective / real user
+- -p pid :: Specific processes
+- -o fmt :: Columns, e.g. pid,ppid,%cpu,%mem,etime,command
+- -O fmt :: Add columns to the default
+- -r / -m :: Sort by CPU / memory
+- -c :: Short command name only
+- -w / -ww :: Wider output / unlimited width
+- -j / -l / -v :: Job / long / virtual memory formats
+- -M :: Threads
+- -T :: Processes on this terminal
+- -L :: List column names
+$ ps aux | grep -i chrome
+$ ps -ax -o pid,%cpu,%mem,command -r | head ;; Top CPU users
+$ ps -p 4120 -o etime= ;; How long it has run
+@ Every macOS release.
+## top | proc |
+Live view of processes and system resources.
+> top [-a | -d | -e | -c mode] [-F | -f] [-h] [-i interval] [-l samples] [-ncols columns] [-o key | -O skey] [-R | -r] [-S] [-s delay_secs] [-n nprocs] [-stats keys] [-pid processid] [-user username] [-U username] [-u]
+- -o key :: Sort by cpu, mem, pid, time, threads, ports, command and others
+- -O key :: Secondary sort key
+- -s n :: Refresh every n seconds
+- -l n :: Print n samples and exit (-l 1 for a snapshot)
+- -n n :: Show only n processes
+- -stats keys :: Columns, e.g. pid,command,cpu,mem
+- -pid n / -user name :: Only these processes
+- -u :: Sort by CPU (same as -o cpu -O time)
+- -c a | d | e | n :: Count mode: accumulative, delta, absolute, non-event
+- -F / -f :: Don't / do count shared libraries
+- -R / -r :: Don't / do traverse memory objects
+- -S :: Swap usage
+- Keys :: o sort, s delay, p pid, u user, q quit, ? help
+$ top -o cpu
+$ top -l 1 -n 10 -o mem -stats pid,command,mem ;; One snapshot, top 10 by memory
+@ Every macOS release (Apple's own top, not procps).
+## kill,killall | proc |
+Send signals to processes: by PID (kill) or by name (killall).
+> kill [-s signal_name] pid ...
+> kill -l [exit_status]
+> kill -signal_name pid ... | kill -signal_number pid ...
+> killall [-delmsvqz] [-help] [-I] [-u user] [-t tty] [-c procname] [-SIGNAL] [procname ...]
+- -l :: List signal names
+- -9 / -KILL :: Force (can't be caught)
+- -15 / -TERM :: Ask politely (default)
+- -1 / -HUP :: Hang up; many daemons reload their settings
+- -STOP / -CONT :: Pause / resume
+- -INT / -QUIT / -USR1 / -USR2 :: Other signals
+- killall -m :: Match names as a regex
+- killall -u user :: Only that user's processes
+- killall -s :: Show what would be killed
+- killall -I :: Ask before each one
+- killall -v / -q / -e / -z :: Verbose / quiet / exact effective-user match / skip zombies
+$ kill 4120
+$ kill -9 4120
+$ killall Dock ;; Restart the Dock
+$ killall -HUP mDNSResponder ;; Part of flushing DNS
+@ Every macOS release.
+## pgrep,pkill | proc |
+Find or signal processes by name or other attributes.
+> pgrep [-Lafilnoqvx] [-F pidfile] [-G gid] [-P ppid] [-U uid] [-d delim] [-g pgrp] [-t tty] [-u euid] pattern ...
+> pkill [-signal] [-ILafilnovx] [-F pidfile] [-G gid] [-P ppid] [-U uid] [-g pgrp] [-t tty] [-u euid] pattern ...
+- -l :: Show names with PIDs
+- -f :: Match the full command line
+- -i :: Ignore case
+- -x :: Exact name match
+- -n / -o :: Newest / oldest only
+- -u user / -U user :: By effective / real user
+- -P ppid :: Children of a process
+- -a :: Include ancestors (pgrep)
+- -v :: Invert the match
+- -I :: Ask before each kill (pkill)
+- -signal :: Signal to send, e.g. -9 (pkill)
+$ pgrep -lf node
+$ pkill -f "python manage.py runserver"
+@ Mac OS X 10.8 Mountain Lion onward.
+## lsof | proc |
+List open files, including network sockets: who has this file, who is using this port.
+> lsof [-?abChlnNOPRtUvVX] [-A A] [-c c] [+c c] [+|-d s] [+|-D D] [+|-e s] [+|-f [cfgGn]] [-F [f]] [-g [s]] [-i [i]] [-k k] [+|-L [l]] [+|-m m] [+|-M] [-o [o]] [-p s] [+|-r [t[m<fmt>]]] [-s [p:s]] [-S [t]] [-T [t]] [-u s] [+|-w] [-x [fl]] [--] [names]
+- -i [spec] :: Network files: -i :3000, -i TCP, -i @host, -i 4 or -i 6
+- -s TCP:LISTEN :: Only listening TCP sockets (with -i)
+- -n / -P :: Don't resolve host names / port names
+- -p pid :: One process
+- -c name :: Commands starting with name
+- -u user :: One user (^user to exclude)
+- +D dir / +d dir :: Everything open below a folder / in a folder
+- -t :: PIDs only (for kill)
+- -a :: AND the conditions together
+- -r n :: Repeat every n seconds
+- -F fields :: Machine-readable output
+- names :: Files or mount points to check
+$ lsof -nP -iTCP:3000 -sTCP:LISTEN ;; What's on port 3000
+$ kill $(lsof -t -i:8080) ;; Kill whatever holds port 8080
+$ lsof +D /Volumes/USB ;; Why a disk won't eject
+@ Every Mac OS X release. macOS netstat has no PID column, so lsof is the usual tool.
+## launchctl | proc |
+Control launchd: background services, agents and daemons.
+> launchctl bootstrap | bootout domain-target [service-path ...]
+> launchctl enable | disable service-target
+> launchctl kickstart [-kp] service-target
+> launchctl print domain-target | service-target
+> launchctl print-disabled domain-target
+> launchctl kill signal service-target
+> launchctl blame service-target
+> launchctl list [label] / load [-wF] path / unload [-w] path / start label / stop label (legacy)
+- Domains :: system, gui/<uid> (your session, uid from id -u), user/<uid>
+- Service target :: domain/label, e.g. gui/501/com.example.agent
+- bootstrap / bootout :: Load / unload a plist into a domain
+- enable / disable :: Allow or block a service (persists)
+- kickstart -k :: Restart a service now (-p prints the PID)
+- print :: Full state of a domain or service
+- print-disabled :: Disabled services
+- blame :: Why a service was launched
+- kill signal :: Signal a service
+- procinfo pid / dumpstate / limit / setenv / getenv :: Diagnostics and environment
+- reboot [system | userspace | logout | apps] :: Restart parts of the OS
+- list :: Loaded jobs with PID and last exit status (legacy but still handy)
+- load -w / unload -w :: Legacy syntax; -w changes the disabled state
+- Plist folders :: ~/Library/LaunchAgents, /Library/LaunchAgents, /Library/LaunchDaemons
+$ launchctl list | grep -v com.apple
+$ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.me.backup.plist
+$ sudo launchctl kickstart -k system/com.apple.audio.coreaudiod ;; Fix stuck audio
+@ Mac OS X 10.4 Tiger onward. bootstrap, bootout, kickstart and print arrived in 10.10 Yosemite; load and unload are legacy.
+## crontab | proc |
+Edit scheduled jobs for cron. Apple prefers launchd agents; cron needs Full Disk Access for many paths.
+> crontab [-u user] file
+> crontab [-u user] {-l | -r | -e}
+- -e :: Edit your crontab (uses $EDITOR)
+- -l :: List it
+- -r :: Remove it
+- file :: Install from a file
+- -u user :: Another user's (sudo)
+- Line format :: minute hour day month weekday command, e.g. 0 2 * * * /path/script.sh
+$ crontab -e
+$ crontab -l
+@ Every macOS release; deprecated in favour of launchd since Mac OS X 10.4 Tiger but still works.
+## nice,renice | proc |
+Run a command with a different priority, or change a running process's priority.
+> nice [-n increment] utility [argument ...]
+> renice priority [[-p] pid ...] [[-g] pgrp ...] [[-u] user ...]
+> renice -n increment [[-p] pid ...] [[-g] pgrp ...] [[-u] user ...]
+- -n n :: Niceness from -20 (highest priority) to 20 (lowest); default +10
+- renice -p / -g / -u :: By PID, process group or user
+- Negative values :: Need sudo
+$ nice -n 15 ./batch-job.sh
+$ sudo renice -n -5 -p 4120
+@ Every macOS release. taskpolicy -b runs a command in the background QoS tier.
+## nohup | proc |
+Run a command that keeps going after you close Terminal.
+> nohup utility [arg ...]
+- Output :: Goes to nohup.out unless redirected
+$ nohup ./server.sh > server.log 2>&1 &
+@ Every macOS release. zsh's disown does the same for a job already running.
+## shutdown,reboot,halt | proc | a
+Shut down, restart or sleep the Mac.
+> shutdown [-] [-h [-u] [-n] | -r [-n] | -s | -k] time [warning-message ...]
+> reboot [-lnq]
+> halt [-lnqu]
+- -h :: Halt (shut down)
+- -r :: Restart
+- -s :: Sleep
+- -k :: Warn users but don't shut down
+- -u :: With -h, wait 5 minutes for a UPS
+- -n :: Don't flush caches first (not recommended)
+- time :: now, +minutes, or yymmddhhmm
+$ sudo shutdown -r now
+$ sudo shutdown -h +30 "Going down for maintenance"
+$ osascript -e 'tell app "System Events" to restart' ;; Lets apps save first
+@ Every macOS release. shutdown and reboot skip apps' save prompts.
+## vm_stat,memory_pressure | proc |
+Virtual memory statistics and memory pressure.
+> vm_stat [[-c count] interval]
+> memory_pressure [-l warn | critical] [-p percent_free] [-S] [-s sleep_seconds]
+- vm_stat interval :: Repeat every n seconds
+- vm_stat -c n :: n samples
+- memory_pressure (no options) :: Current pressure and free percentage
+- memory_pressure -l level / -p n :: Simulate pressure (testing)
+$ vm_stat 2
+$ memory_pressure | tail -1
+@ vm_stat in every Mac OS X release; memory_pressure since OS X 10.9 Mavericks.
+## powermetrics | proc | a
+Detailed CPU, GPU, energy, thermal and battery measurements.
+> powermetrics [-i sample_interval_ms] [-n sample_count] [-s samplers] [--show-process-energy] [--show-process-gpu] [--show-usage-summary] [-f text | plist] [-o file] [--hide-cpu-duty-cycle]
+- -i ms :: Sample interval (default 5000)
+- -n n :: Number of samples
+- -s list :: Samplers: cpu_power, gpu_power, ane_power, thermal, battery, tasks, network, disk, interrupts, smc
+- --show-process-energy :: Energy impact per process
+- -f plist :: Machine-readable output
+- -o file :: Write to a file
+$ sudo powermetrics -s cpu_power,gpu_power -i 1000 -n 5
+$ sudo powermetrics -s thermal -n 1 ;; Thermal pressure
+@ OS X 10.9 Mavericks onward.
+## fs_usage,sample | proc | a
+Trace file system activity live (fs_usage) or take a CPU sample of a process (sample).
+> fs_usage [-e] [-w] [-f mode] [-b] [-t seconds] [-R rawfile [-S start_time] [-E end_time]] [pid | cmd [pid | cmd] ...]
+> sample pid | partial-executable-name [duration [samplingInterval]] [-wait] [-mayDie] [-fullPaths] [-e] [-file filename]
+- fs_usage -f mode :: network, filesys, pathname, exec, diskio, cachehit
+- fs_usage -w :: Wide output
+- fs_usage -e pid :: Exclude processes
+- fs_usage -t n :: Stop after n seconds
+- sample duration interval :: Seconds to sample, ms between samples
+- sample -file path :: Where to save the report
+- sample -wait :: Wait for the process to start
+$ sudo fs_usage -w -f filesys Finder
+$ sample Safari 5 -file ~/Desktop/safari.txt ;; What a hung app is doing
+@ Every Mac OS X release.
+## ifconfig | net |
+Show and configure network interfaces.
+> ifconfig [-L] [-m] [-r] [-v] interface [create] [address_family] [address [dest_address]] [parameters]
+> ifconfig -a [-L] [-d] [-m] [-r] [-u] [-v] [address_family]
+> ifconfig -l [-d] [-u] [address_family]
+> ifconfig [-L] [-d] [-m] [-r] [-u] [-v] [-C]
+- -a :: Every interface
+- -l :: Names only (en0, en1, lo0, utun0 …)
+- -u / -d :: Only interfaces that are up / down
+- -v :: Verbose, including link quality
+- -L :: IPv6 address lifetimes
+- -m :: Supported media
+- interface up | down :: Bring up or take down (sudo)
+- inet addr netmask mask :: Set an IPv4 address (sudo)
+- inet6 addr prefixlen n :: Set an IPv6 address
+- alias / -alias :: Add or remove an extra address
+- ether xx:xx:xx:xx:xx:xx :: Change the MAC address until restart
+- mtu n :: MTU
+$ ifconfig en0
+$ ifconfig | grep "inet " ;; Every IPv4 address
+$ ipconfig getifaddr en0 ;; Just the address
+@ Every macOS release. Changes don't persist; use networksetup or System Settings for that.
+## ipconfig | net |
+macOS's ipconfig: query DHCP and interface details. It is a different tool from Windows ipconfig.
+> ipconfig getifaddr interface
+> ipconfig getoption interface option-name
+> ipconfig getpacket interface
+> ipconfig getsummary interface
+> ipconfig set interface { DHCP | BOOTP | MANUAL ip mask | INFORM ip | NONE }
+> ipconfig ifcount | waitall | setverbose 0 | 1
+- getifaddr en0 :: The interface's IPv4 address
+- getoption en0 router | domain_name_server | subnet_mask | lease_time :: One DHCP option
+- getpacket en0 :: The full DHCP response
+- getsummary en0 :: Interface summary
+- set en0 DHCP :: Renew a DHCP lease (sudo)
+- set en0 MANUAL ip mask :: Static address (sudo)
+$ ipconfig getifaddr en0
+$ ipconfig getoption en0 router
+$ sudo ipconfig set en0 DHCP ;; Renew the lease
+@ Mac OS X 10.0 onward.
+## networksetup | net |
+Configure network services, Wi-Fi, DNS and proxies, as in System Settings. Changes need sudo.
+> networksetup -command [arguments]
+- -listallhardwareports :: Ports with device names and MAC addresses
+- -listallnetworkservices / -listnetworkserviceorder :: Services (Wi-Fi, Ethernet, VPN …)
+- -getinfo service :: IP, router, DNS for a service
+- -setdhcp service / -setmanual service ip mask router :: DHCP or a static address
+- -getdnsservers / -setdnsservers service servers | empty :: DNS servers
+- -getsearchdomains / -setsearchdomains service domains :: Search domains
+- -getwebproxy / -setwebproxy service host port / -setwebproxystate service on | off :: HTTP proxy
+- -setsecurewebproxy / -setsocksfirewallproxy / -setautoproxyurl / -setproxybypassdomains :: Other proxies
+- -setairportpower en0 on | off :: Wi-Fi on or off
+- -setairportnetwork en0 SSID [password] :: Join a network
+- -getairportnetwork en0 :: Current network (may show nothing on recent macOS without Location access)
+- -listpreferredwirelessnetworks en0 / -removepreferredwirelessnetwork en0 SSID :: Saved networks
+- -setnetworkserviceenabled service on | off :: Turn a service on or off
+- -createnetworkservice / -removenetworkservice / -ordernetworkservices :: Manage services
+- -getmacaddress port / -detectnewhardware :: Hardware
+- -setv6off / -setv6automatic service :: IPv6
+- -getcomputername / -setcomputername name :: Computer name
+- -connectpppoeservice / -disconnectpppoeservice :: PPPoE
+$ networksetup -listallhardwareports
+$ sudo networksetup -setdnsservers Wi-Fi 1.1.1.1 1.0.0.1
+$ sudo networksetup -setdnsservers Wi-Fi empty ;; Back to DHCP DNS
+$ networksetup -setairportpower en0 off
+@ Mac OS X 10.5 Leopard onward.
+## wdutil | net | a
+Wireless diagnostics: Wi-Fi details, logs and diagnostics reports.
+> wdutil info | diagnose [-q] [-f outputDirectoryPath] | log [{+|-}{dhcp | od | dns | eapol | wifi}] | dump | clean
+- info :: Current Wi-Fi network, signal (RSSI), noise, channel, transmit rate
+- diagnose :: Full diagnostics report
+- log +wifi / -wifi :: Turn extra Wi-Fi logging on or off
+- dump / clean :: Save or clear logs
+$ sudo wdutil info
+@ Recent macOS, replacing most uses of the removed airport tool (see Legacy).
+## networkQuality | net |
+Measure internet speed and responsiveness (Apple's speed test).
+> networkQuality [-C configuration_url] [-c] [-d] [-f protocol] [-h] [-I interface] [-k] [-p] [-r host] [-S port] [-s] [-u] [-v]
+- -s :: Run upload and download one after the other
+- -v :: Verbose
+- -c :: JSON output
+- -I iface :: Use a specific interface
+- -d / -u :: Skip download / upload
+- -r host :: Measure latency to a host too
+- -k :: Skip TLS certificate checks
+$ networkQuality
+$ networkQuality -s -v
+@ macOS 12 Monterey onward.
+## ping | net |
+Test reachability and round-trip time. Use ping6 for IPv6.
+> ping [-AaDdfnoQqRrv] [-b boundif] [-c count] [-G sweepmaxsize] [-g sweepminsize] [-h sweepincrsize] [-i wait] [-k trafficclass] [-l preload] [-M mask | time] [-m ttl] [-p pattern] [-S src_addr] [-s packetsize] [-t timeout] [-W waittime] [-z tos] host
+- -c n :: Stop after n pings (default is forever, Ctrl+C to stop)
+- -i s :: Seconds between pings
+- -t s :: Give up after s seconds
+- -W ms :: Wait for each reply
+- -s bytes :: Payload size
+- -D :: Don't Fragment
+- -m ttl :: Time to live
+- -a :: Audible ping
+- -q :: Summary only
+- -o :: Exit after the first reply
+- -n :: Numeric output
+- -S addr / -b iface :: Source address / interface
+- -g / -G / -h :: Sweep packet sizes
+- -f :: Flood (sudo)
+$ ping -c 5 1.1.1.1
+$ ping -D -s 1472 -c 1 192.168.1.1 ;; MTU test
+$ ping6 -c 3 ipv6.google.com
+@ Every macOS release.
+## traceroute | net |
+Show each hop to a host. Use traceroute6 for IPv6.
+> traceroute [-adDeFISnrvx] [-A as_server] [-f first_ttl] [-g gateway] [-i iface] [-M first_ttl] [-m max_ttl] [-P proto] [-p port] [-q nqueries] [-s src_addr] [-t tos] [-w waittime] [-z pausemsecs] host [packetsize]
+- -n :: Don't resolve names
+- -I :: Use ICMP instead of UDP
+- -P proto :: Protocol: UDP, TCP, ICMP, GRE
+- -m n :: Max hops (default 64)
+- -q n :: Probes per hop (default 3)
+- -w s :: Wait per probe
+- -p port :: Base port
+- -a :: Show AS numbers
+- -i iface / -s addr :: Interface / source address
+$ traceroute -n example.com
+@ Every macOS release.
+## netstat | net |
+Network statistics: connections, routing table, interface counters.
+> netstat [-AaLlnW] [-f address_family | -p protocol]
+> netstat [-gilns] [-v] [-f address_family] [-I interface]
+> netstat -i | -I interface [-w wait] [-c queue] [-abdgqRtS]
+> netstat -s [-s] [-f address_family | -p protocol] [-w wait]
+> netstat -r [-Aaln] [-f address_family]
+- -a :: Include listening sockets
+- -n :: Numeric addresses and ports
+- -p proto :: tcp, udp, icmp and others
+- -f inet | inet6 | unix :: Address family
+- -r :: Routing table
+- -i / -I iface :: Interface counters
+- -b :: Bytes in and out (with -i)
+- -w n :: Repeat every n seconds
+- -s :: Per-protocol statistics
+- -L :: Listen queue sizes
+- -v :: More detail, including process name and PID on recent macOS
+- -W :: Don't truncate addresses
+$ netstat -anv -p tcp | grep LISTEN
+$ netstat -rn ;; Routing table
+@ Every macOS release. lsof -i is often easier for finding which process owns a port.
+## route | net | a
+Show and change the routing table.
+> route [-dnqtv] command [[modifiers] args]
+- add [-net | -host] dest gateway [-netmask mask] [-interface] :: Add a route
+- delete dest :: Remove a route
+- change dest gateway :: Change a route
+- get dest :: Which route a destination uses
+- monitor :: Watch routing changes live
+- flush :: Remove every gateway route
+- -n :: Numeric
+$ route -n get default ;; Your default gateway
+$ sudo route add -net 10.10.0.0/16 192.168.1.1
+@ Every macOS release.
+## arp | net |
+Show or edit the IP-to-MAC address cache.
+> arp [-n] [-i interface] hostname
+> arp [-n] [-i interface] [-l] -a
+> arp -d hostname [pub] [ifscope interface]
+> arp -d [-i interface] -a
+> arp -s hostname ether_addr [temp] [reject] [blackhole] [pub [only]] [ifscope interface]
+> arp -S hostname ether_addr [temp] [reject] [blackhole] [pub [only]] [ifscope interface]
+> arp -f filename
+- -a :: The whole cache
+- -n :: Don't resolve names
+- -i iface :: One interface
+- -d host / -d -a :: Delete one or all entries (sudo)
+- -s / -S :: Add a static entry (-S replaces any existing one)
+- -f file :: Add entries from a file
+$ arp -an
+$ sudo arp -d -a ;; Clear the cache
+@ Every macOS release.
+## dig,host,nslookup | net |
+DNS lookups.
+> dig [@server] [-b address] [-c class] [-f filename] [-k filename] [-m] [-p port#] [-q name] [-t type] [-x addr] [-y [hmac:]name:key] [-4] [-6] [name] [type] [class] [queryopt ...]
+> host [-aCdlnrsTwv] [-c class] [-N ndots] [-R number] [-t type] [-W wait] [-m flag] [-4] [-6] name [server]
+> nslookup [-option] [name | -] [server]
+- @server :: DNS server to ask, e.g. @1.1.1.1
+- type :: A, AAAA, MX, NS, TXT, CNAME, SOA, SRV, PTR, ANY
+- -x addr :: Reverse lookup
+- +short :: Just the answer
+- +trace :: Follow delegation from the root
+- +noall +answer :: Answer section only
+- +tcp / +dnssec :: Use TCP / request DNSSEC records
+- host -t type name :: Simple lookup
+- host -a :: Everything
+$ dig +short example.com
+$ dig MX gmail.com +short
+$ dig @8.8.8.8 example.com +trace
+$ host 8.8.8.8
+@ Every Mac OS X release (BIND tools). These bypass macOS's resolver cache; dscacheutil -q host uses it.
+## dscacheutil | net |
+Query the directory and DNS cache, and flush it.
+> dscacheutil -h
+> dscacheutil -q category [-a key value]
+> dscacheutil -cachedump [-buckets] [-entries [category]]
+> dscacheutil -configuration
+> dscacheutil -flushcache
+> dscacheutil -statistics
+- -q host -a name x :: Look a host up the way apps do
+- -q user / group / service :: Directory lookups
+- -flushcache :: Flush the cache (pair with killall -HUP mDNSResponder)
+- -statistics / -configuration :: Cache stats and setup
+$ sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder ;; Flush DNS
+$ dscacheutil -q host -a name example.com
+@ Mac OS X 10.5 Leopard onward, replacing lookupd. -cachedump stopped working in recent versions.
+## curl | net |
+Transfer data to and from URLs.
+> curl [options...] url
+- -o file / -O :: Save to a file / with the remote name
+- -L :: Follow redirects
+- -I / -i :: Headers only / include headers
+- -v :: Verbose
+- -s / -S :: Silent / still show errors
+- -f :: Fail on HTTP errors
+- -X method :: GET, POST, PUT, DELETE …
+- -H "Name: value" :: Header
+- -d data / --data-binary @file / --json data :: Request body
+- -F name=@file :: Multipart upload
+- -u user:pass :: Basic authentication
+- -b / -c file :: Send / save cookies
+- -A agent :: User-Agent
+- -k :: Skip TLS checks (unsafe)
+- -x proxy :: Proxy
+- -C - :: Resume a download
+- --retry n / -m s / --connect-timeout s :: Retries and timeouts
+- -w format :: e.g. "%{http_code} %{time_total}"
+- -T file :: Upload
+- --limit-rate rate :: Bandwidth limit
+- -Z :: Parallel transfers
+- -h all :: Full option list
+$ curl -fsSL https://example.com/install.sh | less ;; Read a script before running it
+$ curl -L -o file.zip https://example.com/file.zip
+$ curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" https://example.com
+@ Every Mac OS X release; Apple updates it with macOS.
+## ssh,scp,sftp,ssh-keygen,ssh-add | net |
+OpenSSH: remote shells, secure copy and key management, with Keychain support for passphrases.
+> ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-B bind_interface] [-b bind_address] [-c cipher_spec] [-D [bind_address:]port] [-E log_file] [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file] [-J destination] [-L address] [-l login_name] [-m mac_spec] [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address] [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]] destination [command [argument ...]]
+> scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config] [-i identity_file] [-J destination] [-l limit] [-o ssh_option] [-P port] [-S program] [-X sftp_option] source ... target
+> ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile] [-m format] [-N new_passphrase] [-O option] [-t dsa | ecdsa | ecdsa-sk | ed25519 | ed25519-sk | rsa] [-w provider] [-Z cipher]
+> ssh-add [-cCDdKkLlqvXx] [-E fingerprint_hash] [-H hostkey_file] [-h destination_constraint] [-S provider] [-t life] [--apple-use-keychain] [--apple-load-keychain] [file ...]
+- -p / -P port :: Port (ssh / scp and sftp)
+- -i file :: Private key
+- -L / -R / -D :: Local, remote and SOCKS forwarding
+- -J host :: Jump host
+- -N / -f :: No command / background
+- -o Option=value :: Any setting, e.g. ServerAliveInterval=30
+- -v :: Verbose
+- scp -r / -p :: Recursive / keep times
+- ssh-keygen -t ed25519 -C comment :: New key pair
+- ssh-keygen -R host :: Remove a host from known_hosts
+- ssh-add --apple-use-keychain key :: Store the passphrase in Keychain (macOS 12+; -K before)
+- ssh-add --apple-load-keychain :: Load keys saved in Keychain
+- Config tip :: In ~/.ssh/config: UseKeychain yes and AddKeysToAgent yes
+$ ssh-keygen -t ed25519 -C "jon@mac"
+$ ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+$ ssh -L 5432:localhost:5432 alice@db.example.com
+$ sudo systemsetup -setremotelogin on ;; Turn on this Mac's SSH server
+@ Every Mac OS X release. --apple-use-keychain replaced -K in macOS 12 Monterey.
+## nc | net |
+netcat: test ports, send raw TCP or UDP, quick listeners.
+> nc [-46AacCDdFhklnrStUuvz] [-I length] [-i interval] [-O length] [-P proxy_username] [-p source_port] [-s source] [-T ToS] [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]] [hostname] [port[s]]
+- -z :: Scan without sending data
+- -v :: Verbose
+- -l :: Listen on a port
+- -u :: UDP
+- -w s :: Timeout
+- -n :: Don't resolve names
+- -k :: Keep listening after a client leaves
+- -G s :: Connection timeout (macOS)
+- -x proxy / -X 4 | 5 | connect :: Through a proxy
+$ nc -vz example.com 443 ;; Is the port open?
+$ nc -vz 192.168.1.10 20-25 ;; Scan a range
+$ nc -l 9000 ;; Listen; connect from another machine
+@ Every Mac OS X release (BSD netcat).
+## tcpdump | net | a
+Capture packets from the command line.
+> tcpdump [-AbdDefhHIJKlLnNOpqStuUvxX#] [-B buffer_size] [-c count] [-C file_size] [-E spi@ipaddr algo:secret] [-F file] [-G rotate_seconds] [-i interface] [-j tstamp_type] [-k (metadata_arg)] [-M secret] [-Q in | out | inout] [-r file] [-s snaplen] [-T type] [-W filecount] [-w file] [-y datalinktype] [-z postrotate-command] [-Z user] [expression]
+- -i iface :: Interface: en0, any, pktap,all
+- -n / -nn :: No name / port resolution
+- -w file :: Write a .pcap for Wireshark
+- -r file :: Read a capture
+- -c n :: Stop after n packets
+- -s n :: Bytes per packet (0 for all)
+- -v / -vv / -X / -A :: More detail / hex and ASCII / ASCII
+- -k :: macOS: show process names and other metadata (needs -i pktap)
+- -Q in | out :: Direction
+- -D :: List interfaces
+- expression :: Filter, e.g. host 1.2.3.4 and port 443
+$ sudo tcpdump -i en0 -nn port 53 ;; Watch DNS queries
+$ sudo tcpdump -i pktap,all -k NP -nn tcp port 443 ;; With process names
+$ sudo tcpdump -i en0 -w capture.pcap
+@ Every Mac OS X release. pktap and -k are Apple additions.
+## pfctl | net | a
+Control the pf packet filter (the low-level firewall).
+> pfctl [-AdeghMmNnOqRrvz] [-a anchor] [-D macro=value] [-F modifier] [-f file] [-i interface] [-K host | network] [-k host | network] [-L statefile] [-o level] [-p device] [-S statefile] [-s modifier] [-t table -T command [address ...]] [-x level]
+- -e / -d :: Enable / disable pf
+- -E / -X token :: Enable with a reference token / release it
+- -f file :: Load rules, e.g. /etc/pf.conf
+- -n :: Parse only, don't load
+- -s rules | nat | states | info | all :: Show rules, NAT, states, statistics
+- -F rules | nat | states | all :: Flush
+- -a anchor :: Work inside an anchor
+- -t table -T add | delete | show :: Edit tables
+$ sudo pfctl -s info
+$ sudo pfctl -sr
+$ sudo pfctl -nf /etc/pf.conf ;; Check a rules file
+@ Mac OS X 10.7 Lion onward, replacing ipfw (see Legacy). The Application Firewall is socketfilterfw.
+## smbutil | net |
+SMB (Windows file sharing) client utilities.
+> smbutil view [-options] //[domain;][user[:password]@]server
+> smbutil statshares -a | -m mount_path
+> smbutil lookup [-w host] name
+> smbutil status [-ae] hostname
+> smbutil identity / multichannel / logout
+- view :: Shares on a server
+- statshares -a :: Details of mounted shares (SMB version, signing)
+- lookup name :: Resolve a NetBIOS name
+- status host :: NetBIOS name and workgroup
+$ smbutil view //alice@fileserver
+$ smbutil statshares -a
+@ Mac OS X 10.0 onward.
+## sudo | sec |
+Run a command as root (or another user). Asks for your password; Touch ID can be enabled.
+> sudo -h | -K | -k | -V
+> sudo -v [-ABkNnS] [-g group] [-h host] [-p prompt] [-u user]
+> sudo -l [-ABkNnS] [-g group] [-h host] [-p prompt] [-U user] [-u user] [command [arg ...]]
+> sudo [-ABbEHnPS] [-C num] [-D directory] [-g group] [-h host] [-p prompt] [-R directory] [-T timeout] [-u user] [VAR=value] [-i | -s] [command [arg ...]]
+> sudo -e [-ABkNnS] [-C num] [-D directory] [-g group] [-h host] [-p prompt] [-R directory] [-T timeout] [-u user] file ...
+- command :: Run as root
+- -u user :: Run as another user
+- -i :: Root login shell
+- -s :: Root shell keeping your environment
+- -l :: What you're allowed to run
+- -v :: Refresh the timestamp without running anything
+- -k / -K :: Forget the cached password / remove the timestamp entirely
+- -e file :: Edit a file safely (sudoedit)
+- -E :: Keep your environment variables
+- -H :: Set HOME to the target user's
+- -b :: Run in the background
+- -n :: Never prompt (fail instead)
+- -S :: Read the password from stdin
+- Touch ID :: Copy /etc/pam.d/sudo_local.template to sudo_local and uncomment the pam_tid line (macOS 14+)
+$ sudo !! ;; Re-run the last command with sudo
+$ sudo -i
+$ sudo -e /etc/hosts
+@ Every Mac OS X release. sudo_local (Touch ID that survives updates) since macOS 14 Sonoma.
+## chmod | sec |
+Change permissions and ACLs.
+> chmod [-fhv] [-R [-H | -L | -P]] mode file ...
+> chmod [-fhv] [-R [-H | -L | -P]] [-a | +a | =a] ACE file ...
+> chmod [-fhv] [-R [-H | -L | -P]] [-E] file ...
+> chmod [-fhv] [-R [-H | -L | -P]] [-C] file ...
+> chmod [-fhv] [-R [-H | -L | -P]] [-N] file ...
+- Octal mode :: e.g. 755 (rwxr-xr-x), 644 (rw-r--r--), 600 (rw-------)
+- Symbolic mode :: [ugoa][+-=][rwxXst], e.g. u+x, go-w, a=r
+- -R :: Recurse
+- -h :: Change a symlink itself
+- -v :: Verbose
+- -f :: Quiet
+- +a "user allow perms" :: Add an ACL entry, e.g. +a "alice allow read,write"
+- -a "entry" / =a# n :: Remove / replace an ACL entry
+- -N :: Remove every ACL entry
+- -E / -C :: Read ACL entries from stdin / check ACLs are canonical
+$ chmod +x script.sh
+$ chmod 600 ~/.ssh/id_ed25519
+$ chmod -R go-rwx ~/Private
+@ Every macOS release; ACL support since Mac OS X 10.4 Tiger.
+## chown,chgrp | sec |
+Change the owner and group of files.
+> chown [-fhnvx] [-R [-H | -L | -P]] owner[:group] file ...
+> chown [-fhnvx] [-R [-H | -L | -P]] :group file ...
+> chgrp [-fhnvx] [-R [-H | -L | -P]] group file ...
+- owner:group :: New owner and optional group (staff is the default user group, admin for admins)
+- -R :: Recurse
+- -h :: Change a symlink itself
+- -n :: Numeric IDs
+- -v / -f :: Verbose / quiet
+- -x :: Stay on one file system
+$ sudo chown -R $(whoami):staff /usr/local/lib/node_modules
+$ chgrp admin shared.txt
+@ Every macOS release.
+## id,whoami,groups | sec |
+Show your user name, user ID and groups.
+> id [-A] [-F] [-G [-n]] [-g [-nr]] [-p] [-P] [-u [-nr]] [user]
+> whoami
+> groups [user]
+- id -u / -g :: Numeric user / group ID (-n for names)
+- id -G :: Every group ID
+- id -F :: Full name
+- id -p :: Human-readable form
+- groups :: Group names
+$ id
+$ id -u ;; 501 for the first account, used in launchctl gui/501
+$ groups | grep -w admin
+@ Every macOS release.
+## passwd | sec |
+Change a password.
+> passwd [-i infosystem [-l location]] [-u authname] [user]
+- user :: Another user's password (admin)
+- -i infosystem :: file, NIS or OpenDirectory
+- -l location :: Directory node
+$ passwd
+@ Every macOS release. Changing your password here doesn't update the login keychain password; System Settings does both.
+## dscl | sec |
+Directory Service command line: read and edit users and groups.
+> dscl [options] [datasource [command]]
+- . :: The local directory
+- -list /Users [attr] :: List users, optionally with an attribute like UniqueID
+- -read /Users/name [attr] :: Read a user (RealName, UserShell, NFSHomeDirectory …)
+- -create /Users/name [attr value] :: Create a record or attribute
+- -append /Groups/admin GroupMembership name :: Add to a group
+- -delete /Users/name [attr] :: Delete
+- -passwd /Users/name [new] :: Set a password
+- -search /Users attr value :: Find records
+- -change /Users/name attr old new :: Change a value
+- -plist / -raw :: Output formats
+$ dscl . -list /Users UniqueID | awk '$2 >= 500'
+$ dscl . -read /Users/$(whoami) UserShell
+$ sudo dscl . -append /Groups/admin GroupMembership alice
+@ Mac OS X 10.5 Leopard onward, replacing NetInfo's nicl (see Legacy).
+## sysadminctl | sec | a
+Create and manage user accounts, Secure Tokens and the guest account.
+> sysadminctl -addUser name [-fullName full] [-UID n] [-GID n] [-shell path] [-password pw | -] [-hint hint] [-home path] [-admin] [-roleAccount] [-picture path] [-adminUser user -adminPassword pw | -]
+> sysadminctl -deleteUser name [-secure | -keepHome] [-adminUser user -adminPassword pw | -]
+> sysadminctl -resetPasswordFor name -newPassword pw | - [-passwordHint hint] [-adminUser user -adminPassword pw | -]
+> sysadminctl -secureTokenStatus name | -secureTokenOn name -password pw | - | -secureTokenOff name -password pw | -
+> sysadminctl -guestAccount status | on | off | -smbGuestAccess / -afpGuestAccess status | on | off
+> sysadminctl -screenLock status | immediate | off | seconds -password pw | -
+> sysadminctl -autologin set | off | status
+- -addUser / -deleteUser :: Create or remove an account
+- -admin :: Make the new user an administrator
+- - (for any password) :: Prompt instead of typing it on the command line
+- -resetPasswordFor :: Reset a password
+- -secureTokenStatus / On / Off :: FileVault-related Secure Token
+- -guestAccount :: Guest user
+- -screenLock :: Password-after-sleep delay
+- -autologin :: Automatic sign-in
+$ sudo sysadminctl -addUser alex -fullName "Alex Doe" -password - -admin
+$ sysadminctl -secureTokenStatus $(whoami)
+@ macOS 10.13 High Sierra onward.
+## dseditgroup | sec | a
+Add or remove group members and check membership.
+> dseditgroup [-pqv] [-o edit] [-a name | -d name] [-t user | group] [-n node] groupname
+> dseditgroup -o checkmember [-m user] groupname
+> dseditgroup -o create | delete | read [-r realname] groupname
+- -o edit -a user -t user group :: Add a member
+- -o edit -d user -t user group :: Remove a member
+- -o checkmember -m user group :: Is the user a member?
+- -o create / delete / read :: Manage groups
+$ dseditgroup -o checkmember -m $(whoami) admin
+$ sudo dseditgroup -o edit -a alice -t user admin
+@ Mac OS X 10.5 Leopard onward.
+## security | sec |
+Keychains, passwords and certificates from Terminal.
+> security [-hilqv] [-p prompt] [command] [command_options] [command_args]
+- find-generic-password -s service [-a account] [-w] :: Find a password (-w prints only the password; you'll be asked to allow it)
+- find-internet-password -s server [-a account] [-w] :: Website and server passwords
+- add-generic-password -a account -s service -w [password] [-U] :: Save a password (-U updates)
+- delete-generic-password / delete-internet-password :: Remove one
+- list-keychains / default-keychain / login-keychain :: Keychain search list
+- unlock-keychain / lock-keychain [keychain] :: Unlock or lock
+- create-keychain / delete-keychain :: Manage keychain files
+- dump-keychain [-d] :: Every item (asks for each)
+- find-certificate [-a] [-c name] [-p] [-Z] :: Certificates (-p as PEM)
+- find-identity -v -p codesigning :: Signing identities
+- import file [-k keychain] [-P pw] / export -k keychain -t certs -o file :: Import and export
+- add-trusted-cert [-d] [-r trustRoot] -k keychain cert :: Trust a certificate
+- verify-cert -c cert :: Check a certificate
+- authorizationdb read | write right :: Authorization rules
+- cms -D -i file :: Decode a signed profile
+$ security find-generic-password -s "MyService" -w
+$ security add-generic-password -a "$USER" -s "api-token" -w ;; Prompts for the value
+$ security find-identity -v -p codesigning
+$ security cms -D -i embedded.mobileprovision
+@ Mac OS X 10.3 onward.
+## codesign | sec |
+Sign code, or check an app's signature.
+> codesign -s identity [-i identifier] [-r requirements] [-fv] [--options runtime] [--timestamp] [--entitlements file] [--deep] path ...
+> codesign -v [-R requirement] [-v] [--deep] [--strict] path ...
+> codesign -d [-v] [--entitlements :-] [-r-] path ...
+> codesign --remove-signature path
+- -s identity :: Sign; - means ad hoc (no identity)
+- -f / --force :: Replace an existing signature
+- --options runtime :: Hardened Runtime (needed for notarisation)
+- --timestamp :: Secure timestamp
+- --entitlements file :: Entitlements to embed
+- --deep :: Also sign or check nested code (not recommended for signing)
+- -v / --verify [--strict] :: Check the signature
+- -d / --display -vvv :: Show signing details
+- -d --entitlements :- :: Show entitlements
+- --remove-signature :: Strip the signature
+$ codesign -dv --verbose=4 /Applications/Safari.app
+$ codesign --verify --deep --strict -v MyApp.app
+$ codesign -s - --force mytool ;; Ad hoc sign (Apple silicon needs a signature to run)
+@ Mac OS X 10.5 Leopard onward.
+## spctl | sec |
+Gatekeeper: check whether an app would be allowed to open.
+> spctl --assess [--type execute | install | open] [-v] path ...
+> spctl --status
+> spctl --add [--label label] [--requirement req] path | --remove ... | --enable | --disable ...
+> spctl --global-enable | --global-disable
+- --assess -v path :: Would Gatekeeper allow it, and why (source: Notarized Developer ID, App Store …)
+- --type execute | install | open :: What kind of check
+- --status :: Is Gatekeeper on?
+- --global-disable :: Allow apps from anywhere (macOS 15 requires confirming it in System Settings afterwards)
+- --add / --remove / --enable / --disable :: Custom rules (deprecated)
+$ spctl --assess -vv /Applications/Tool.app
+$ spctl --status
+@ OS X 10.7.5 / 10.8 Mountain Lion onward. --master-disable was renamed --global-disable; macOS 15 Sequoia removed the Control-click bypass.
+## csrutil | sec | r
+System Integrity Protection: check its status; changes only in Recovery.
+> csrutil status
+> csrutil enable [--without kext | fs | debug | dtrace | nvram | basesystem]
+> csrutil disable
+> csrutil clear
+> csrutil authenticated-root status | enable | disable
+- status :: Is SIP on? (works anywhere)
+- enable / disable :: Turn SIP on or off (Recovery only, then restart)
+- --without part :: Turn off one protection (unsupported configuration)
+- clear :: Reset to default
+- authenticated-root :: Sealed system volume checking (macOS 11+)
+$ csrutil status
+@ OS X 10.11 El Capitan onward. Turning SIP off isn't recommended and breaks some features on Apple silicon.
+## fdesetup | sec | a
+FileVault disk encryption.
+> fdesetup enable [-user name] [-usertoadd name] [-inputplist] [-outputplist] [-defer file] [-forceatlogin n] [-keychain] [-certificate file] [-authrestart]
+> fdesetup disable | status | isactive | list [-extended] | add -usertoadd name | remove -user name | sync
+> fdesetup changerecovery -personal | -institutional | haspersonalrecoverykey | hasinstitutionalrecoverykey | validaterecovery
+> fdesetup authrestart [-delayminutes n] | supportsauthrestart | showdeferralinfo | version
+- status :: Is FileVault on, and encryption progress
+- enable / disable :: Turn FileVault on or off
+- list :: Users who can unlock the disk
+- add -usertoadd / remove -user :: Manage those users
+- changerecovery -personal :: Make a new personal recovery key
+- validaterecovery :: Check a recovery key
+- authrestart :: Restart without asking for the password at boot (once)
+- -defer file :: Turn on at next sign-out, storing the key in a plist
+$ fdesetup status
+$ sudo fdesetup changerecovery -personal
+@ OS X 10.8 Mountain Lion onward.
+## profiles | sec |
+Configuration profiles and MDM enrollment status.
+> profiles list [-user name] [-all] | show [-type configuration | enrollment | startup] [-output path] | status -type enrollment | renew -type enrollment | remove -identifier id [-path file]
+- list :: Installed profiles
+- show -type enrollment :: Device Enrollment info
+- status -type enrollment :: Is the Mac MDM-enrolled, and is it user-approved?
+- renew -type enrollment :: Re-run enrollment (sudo)
+- remove -identifier id :: Remove a profile (where allowed)
+$ profiles status -type enrollment
+$ sudo profiles list -all
+@ OS X 10.7 Lion onward. Installing profiles from Terminal was removed in macOS 11 Big Sur; use System Settings.
+## socketfilterfw | sec | a
+The Application Firewall shown in System Settings > Network > Firewall.
+> /usr/libexec/ApplicationFirewall/socketfilterfw [--getglobalstate] [--setglobalstate on | off] [--getblockall] [--setblockall on | off] [--getstealthmode] [--setstealthmode on | off] [--listapps] [--add path] [--remove path] [--blockapp path] [--unblockapp path] [--getallowsigned] [--setallowsigned on | off] [--setloggingmode on | off]
+- --getglobalstate / --setglobalstate on | off :: Firewall on or off
+- --setblockall on :: Block all incoming connections
+- --setstealthmode on :: Don't answer pings or probes
+- --listapps :: App rules
+- --add / --remove / --blockapp / --unblockapp path :: Edit app rules
+- --setallowsigned on :: Automatically allow signed software
+- --setloggingmode on :: Logging
+$ /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
+$ sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on
+@ Mac OS X 10.5 Leopard onward. It isn't on the PATH; use the full path.
+## osascript | app |
+Run AppleScript or JavaScript for Automation: control apps, show dialogs and notifications.
+> osascript [-l language] [-i] [-s flags] [-e statement | programfile] [argument ...]
+- -e statement :: A line of script (repeat for several lines)
+- programfile :: A .scpt or text file; - reads stdin
+- -l JavaScript :: Use JavaScript instead of AppleScript
+- -i :: Interactive
+- -s h | s | e | o :: Output: human-readable or recompilable, errors to stderr or stdout
+- argument ... :: Passed to the script's run handler
+$ osascript -e 'display notification "Build finished" with title "Terminal"'
+$ osascript -e 'tell application "Music" to pause'
+$ osascript -e 'set volume output volume 30'
+$ osascript -e 'tell app "System Events" to keystroke "q" using command down'
+@ Mac OS X 10.0 onward. Controlling other apps triggers an Automation permission prompt.
+## shortcuts | app |
+Run and list Shortcuts from the command line.
+> shortcuts run name [-i input ...] [-o output] [--output-type type]
+> shortcuts list [--folder-name name | --show-folders] [--show-identifiers]
+> shortcuts view name
+> shortcuts sign [-m anyone | people-who-know-me] -i input -o output
+- run name :: Run a shortcut
+- -i path / -o path :: Input and output files (- for stdin or stdout)
+- --output-type uti :: Output format, e.g. public.plain-text
+- list :: Your shortcuts
+- view :: Open in the Shortcuts app
+- sign :: Sign a shortcut file for sharing
+$ shortcuts list
+$ shortcuts run "Resize Image" -i photo.jpg -o small.jpg
+$ echo "hello" | shortcuts run "Speak Text"
+@ macOS 12 Monterey onward.
+## automator | app |
+Run an Automator workflow.
+> automator [-v] [-i input] [-D name=value ...] workflow
+- -i input :: Input (- for stdin)
+- -D name=value :: Set a workflow variable
+- -v :: Verbose
+$ automator -i ~/Desktop/photo.png ~/Library/Services/Shrink.workflow
+@ Mac OS X 10.5 Leopard onward.
+## say | app |
+Speak text aloud, or save it as audio.
+> say [-v voice] [-r rate] [-o outfile [audio format options] | -n name:port | -a device] [-f file | string ...]
+- string / -f file :: What to say (- reads stdin)
+- -v voice :: Voice; -v '?' lists voices
+- -r n :: Words per minute
+- -o file :: Save as audio (.aiff, .m4a, .caf …)
+- --data-format / --file-format :: Audio format options
+- -a device :: Audio output device ('?' lists them)
+- -i / --progress :: Highlight words / show progress
+$ say "Build complete"
+$ make && say done || say failed
+$ say -v '?' | grep en_
+$ say -o hello.m4a "Hello there"
+@ Mac OS X 10.3 onward.
+## afplay,afinfo,afconvert | app |
+Play, inspect and convert audio files.
+> afplay [-v volume] [-t time] [-r rate] [-q quality] [-d] audio_file
+> afinfo [-b] [-r] [--leaks] audio_file
+> afconvert [-f file_format] [-d data_format[@sample_rate][/format_flags][#frames_per_packet]] [-c channels] [-b bitrate] [-q quality] [-s strategy] [--soundcheck-generate] input_file [output_file]
+- afplay -v n :: Volume 0–255 (1 is normal)
+- afplay -t s / -r rate :: Play for s seconds / at a speed
+- afinfo :: Format, duration, bit rate
+- afconvert -f fmt -d data :: e.g. -f m4af -d aac, -f WAVE -d LEI16
+- afconvert -b bps / -q n :: Bit rate / quality
+$ afplay /System/Library/Sounds/Glass.aiff
+$ afconvert -f m4af -d aac -b 256000 song.wav song.m4a
+@ Mac OS X 10.5 Leopard onward.
+## screencapture | app |
+Take screenshots and screen recordings.
+> screencapture [-SWCTMPIBcimswxbopulDGvVr] [-t format] [-T seconds] [-R x,y,w,h] [-l windowid] [-d display] [-a] [-A] [-J style] [-U] [-k] [-g] [file ...]
+- -c :: To the clipboard
+- -i :: Interactive selection (Space switches to window mode)
+- -s / -w :: Selection only / window only
+- -W :: Start in window mode
+- -o :: No window shadow
+- -x :: No sound
+- -T n :: Delay n seconds
+- -t fmt :: png (default), jpg, pdf, tiff, heic, gif, psd, bmp
+- -R x,y,w,h :: A screen rectangle
+- -l id :: A window by ID
+- -D n :: Display number
+- -C :: Include the cursor
+- -P / -M :: Open in Preview / send in Mail
+- -v / -V s :: Screen recording / limited to s seconds
+- -g / -k :: Record audio / show clicks (video)
+- -U :: Show the interactive toolbar (like Cmd+Shift+5)
+$ screencapture -i ~/Desktop/shot.png
+$ screencapture -c -s ;; Selection to clipboard
+$ screencapture -T 5 -x later.png
+$ screencapture -v -V 30 demo.mov
+@ Mac OS X 10.2 onward. Video options since macOS 10.14 Mojave. Terminal needs Screen Recording permission.
+## sips | app |
+Scriptable image processing: resize, convert, rotate, read properties.
+> sips [image-functions] imagefile ... [--out result-file-or-dir]
+- -g property / -g all :: Read properties: pixelWidth, pixelHeight, format, dpiWidth …
+- -s property value :: Set, e.g. -s format jpeg, -s formatOptions 80
+- -z h w :: Resize to height and width
+- -Z n :: Fit within n pixels, keeping aspect ratio
+- --resampleWidth n / --resampleHeight n :: Resize one side
+- -r degrees :: Rotate
+- -f horizontal | vertical :: Flip
+- -c h w / --cropOffset y x :: Crop
+- -p h w :: Pad
+- -m profile / -E profile :: Colour profile
+- --out path :: Output file or folder
+$ sips -Z 1200 *.jpg --out small/
+$ sips -s format jpeg photo.heic --out photo.jpg
+$ sips -g pixelWidth -g pixelHeight image.png
+@ Mac OS X 10.3 onward.
+## plutil | app |
+Check, convert and edit property list (plist) and JSON files.
+> plutil [-lint | -help | -p | -type keypath | -convert fmt | -insert keypath -type value | -replace keypath -type value | -remove keypath | -extract keypath fmt | -create fmt] [-s] [-r] [-o path | -e extension] file ...
+- -lint :: Check syntax
+- -p :: Pretty-print
+- -convert xml1 | binary1 | json | swift | objc :: Change format
+- -extract keypath fmt [-raw] :: Read one value
+- -insert / -replace keypath -type value :: Add or set a value (types -bool, -integer, -float, -string, -date, -data, -json, -array, -dictionary)
+- -remove keypath :: Delete a value
+- -type keypath :: A value's type
+- -create fmt :: Create an empty plist
+- -o path / -e ext :: Output file or extension
+- -r :: Human-readable JSON
+$ plutil -p ~/Library/Preferences/com.apple.dock.plist
+$ plutil -convert xml1 Info.plist
+$ plutil -extract CFBundleShortVersionString raw /Applications/Safari.app/Contents/Info.plist ;; App version
+@ Mac OS X 10.2 onward. -extract, -insert and -replace since 10.9 Mavericks; -type and -create since macOS 12 Monterey.
+## pkgutil,installer | app |
+Install .pkg files and inspect what packages installed.
+> installer -pkg path -target [device | / | CurrentUserHomeDirectory] [-verbose] [-dumplog] [-allowUntrusted] [-applyChoiceChangesXML file] [-showChoicesXML]
+> installer -pkginfo | -volinfo -pkg path
+> pkgutil --pkgs [=regex] | --pkg-info id | --files id | --file-info path | --forget id | --expand pkg dir | --flatten dir pkg | --check-signature pkg | --pkg-groups id [--volume path] [--regexp]
+- installer -pkg file -target / :: Install a package (sudo)
+- -allowUntrusted :: Allow an untrusted certificate
+- -verbose / -dumplog :: More output
+- pkgutil --pkgs :: Installed package IDs
+- pkgutil --files id :: Files a package installed
+- pkgutil --file-info path :: Which package owns a file
+- pkgutil --forget id :: Forget a receipt (doesn't delete files)
+- pkgutil --expand pkg dir :: Unpack a .pkg to look inside
+- pkgutil --check-signature pkg :: Signature and notarisation
+$ sudo installer -pkg ~/Downloads/Tool.pkg -target /
+$ pkgutil --pkgs | grep -v com.apple
+$ pkgutil --check-signature ~/Downloads/Tool.pkg
+@ installer since Mac OS X 10.0; pkgutil since 10.5 Leopard.
+## xcode-select,xcrun | app |
+Command Line Tools and Xcode: install, choose the active developer folder, run developer tools.
+> xcode-select [-h | --help] [-s path | --switch path] [-p | --print-path] [-r | --reset] [-v | --version] [--install]
+> xcrun [-sdk sdk] [-toolchain name] [--log] [--verbose] [--no-cache] [--kill-cache] [--find] [--show-sdk-path | --show-sdk-version | --show-sdk-platform-path] tool [arguments ...]
+- --install :: Install the Command Line Tools (git, clang, make …)
+- -p :: Active developer folder
+- -s path :: Switch, e.g. to /Applications/Xcode.app
+- -r :: Reset to the default
+- xcrun tool :: Run a developer tool, e.g. xcrun simctl, xcrun notarytool, xcrun altool
+- --find tool :: Where a tool lives
+- --show-sdk-path :: The macOS SDK path
+$ xcode-select --install
+$ sudo xcode-select -s /Applications/Xcode.app
+$ xcrun notarytool submit MyApp.zip --keychain-profile notary --wait
+$ xcrun simctl list devices
+@ xcode-select since Mac OS X 10.5 Leopard; --install since 10.9 Mavericks. Running git or clang without the tools prompts you to install them.
+## lipo | app |
+Inspect and edit universal (multi-architecture) binaries. Part of the Command Line Tools.
+> lipo [-info] [-archs] [-detailed_info] [-create] [-thin arch] [-extract arch] [-remove arch] [-replace arch file] [-verify_arch arch ...] input_file ... [-output output_file]
+- -info / -archs :: Architectures inside
+- -detailed_info :: Full details
+- -create inputs -output out :: Combine into a universal binary
+- -thin arch :: Keep one architecture
+- -extract / -remove / -replace arch :: Edit slices
+- -verify_arch arch :: Exit 0 if present
+$ lipo -archs /Applications/Safari.app/Contents/MacOS/Safari
+$ lipo -create app-x86 app-arm -output app
+@ NeXTSTEP heritage; in the developer tools since Mac OS X 10.0.
+## echo,printf | shell | b
+Print text. printf gives exact control over formatting.
+> echo [-neE] [arg ...]
+> printf format [arg ...]
+- echo -n :: No trailing newline
+- echo -e / -E :: Interpret / don't interpret escapes like \n and \t (zsh interprets them by default)
+- printf %s / %d / %f / %x / %q :: String / integer / decimal / hex / shell-quoted
+- printf %-10s / %05d / %.2f :: Width, padding, precision
+- printf -v var :: Store in a variable instead of printing
+$ echo "Hello, $USER"
+$ printf "%-10s %5.1f%%\n" CPU 42.5
+@ Shell built-ins (also /bin/echo).
+## export,unset,env | shell | b
+Set, remove and show environment variables. Put lasting ones in ~/.zprofile or ~/.zshrc.
+> export [-p] [name[=value] ...]
+> unset [-fmv] name ...
+> env [-0iv] [-P altpath] [-S string] [-u name] [name=value ...] [utility [argument ...]]
+- export NAME=value :: Set for this shell and its children
+- export -p :: List exported variables
+- unset NAME :: Remove a variable
+- env :: Print the environment
+- env NAME=value cmd :: Run one command with a variable
+- env -i cmd :: Run with an empty environment
+- env -u NAME cmd :: Run without a variable
+- ~/.zshrc / ~/.zprofile :: Interactive shells / login shells read these at start-up
+$ export PATH="$HOME/bin:$PATH"
+$ env | grep -i proxy
+$ echo 'export EDITOR=nano' >> ~/.zshrc && source ~/.zshrc
+@ export and unset are shell built-ins; env is /usr/bin/env.
+## alias,unalias | shell | b
+Shortcuts for longer commands.
+> alias [-gmrsL] [name[=value] ...]
+> unalias [-ams] name ...
+- alias name='command' :: Define an alias
+- alias :: List aliases
+- alias -g name='text' :: Global alias, expanded anywhere on the line (zsh)
+- alias -s ext=app :: Suffix alias: typing file.ext opens it with app (zsh)
+- unalias name / -a :: Remove one / all
+$ alias ll='ls -lah'
+$ alias -s md=open ;; Typing README.md opens it
+$ unalias ll
+@ Shell built-ins. Save aliases in ~/.zshrc.
+## source | shell | b
+Run a script in the current shell, so its variables and functions stay.
+> source file [arg ...]
+> . file [arg ...]
+$ source ~/.zshrc ;; Reload your settings
+$ . ./venv/bin/activate
+@ Shell built-ins.
+## history,fc | shell | b
+Command history: list, search, re-run and edit earlier commands.
+> history [-dDfEiLmnrt] [first [last]]
+> fc [-e editor] [-LI] [-nlr] [-dDfEiR] [first [last]]
+- history / history 1 :: Recent / all history
+- history -i / -d :: With ISO / short timestamps
+- history -m pattern :: Matching commands
+- !! / !n / !-n / !text :: Last command / number n / n back / last starting with text
+- !$ / !* / !^ :: Last / all / first argument of the previous command
+- ^old^new :: Re-run the last command with a replacement
+- fc :: Edit the last command in $EDITOR, then run it
+- fc -l / -e - :: List / re-run without editing
+- Ctrl+R :: Search history as you type
+$ history | grep ssh
+$ sudo !!
+$ ^staging^production ;; Same command, one word changed
+@ Shell built-ins. zsh keeps history in ~/.zsh_history (HISTSIZE and SAVEHIST set its size).
+## which,where,type,command | shell | b
+Find out what a command name runs: an alias, function, built-in or file.
+> which [-ampsw] name ...
+> where [-wpms] name ...
+> type [-wfpamsS] name ...
+> whence [-vcwfpamsS] [-x num] name ...
+> command [-pvV] command [arg ...]
+- which name :: First match (zsh built-in)
+- where name / which -a :: Every match, including aliases and functions
+- type name :: Describe what it is
+- command name :: Run the real command, skipping aliases and functions
+- command -v / -V :: Like which / type
+$ which python3
+$ where ls
+$ type ll
+$ command ls ;; Ignore an ls alias
+@ Shell built-ins in zsh. /usr/bin/which also exists.
+## test,[[ ]] | shell | b
+Conditions for if and while: compare strings and numbers, check files.
+> test expression
+> [ expression ]
+> [[ expression ]]
+> (( arithmetic ))
+- -e / -f / -d / -L :: Exists / regular file / folder / symlink
+- -r / -w / -x / -s :: Readable / writable / executable / not empty
+- -z str / -n str :: Empty / not empty string
+- a == b / a != b :: String equal / not equal (== allows wildcards in [[ ]])
+- a =~ regex :: Regex match ([[ ]] only)
+- -eq -ne -lt -le -gt -ge :: Numeric comparisons
+- (( a > b )) :: Arithmetic comparisons
+- ! / && / || :: Not / and / or
+- f1 -nt f2 / -ot :: Newer / older than
+$ [[ -f ~/.zshrc ]] && echo "exists"
+$ [[ "$branch" == release/* ]] && echo release
+$ (( $# < 2 )) && { echo "usage: $0 a b"; exit 1 }
+@ Shell built-ins ([[ ]] and (( )) are zsh and bash keywords). /bin/test and /bin/[ also exist.
+## if,for,while,case,function | shell | b
+Scripting keywords: conditions, loops, cases and functions.
+> if list; then list; [elif list; then list;] ... [else list;] fi
+> for name in word ...; do list; done
+> for (( init; cond; step )); do list; done
+> while list; do list; done / until list; do list; done
+> case word in pattern) list ;; ... esac
+> function name { list } / name () { list }
+> repeat n do list done
+- if / elif / else / fi :: Conditional
+- for x in a b c / for f in *.txt / for i in {1..10} :: Loop over words, files or ranges
+- for (( i=0; i<5; i++ )) :: C-style loop
+- while / until :: Loop while / until a condition holds
+- break / continue [n] :: Leave / skip the loop
+- case …) … ;; esac :: Match patterns
+- function / name() :: Define a function; $1 … $9, $@ and $# inside
+- return n / exit n :: Leave a function / the script with a status
+- local var :: Variable scoped to a function
+- repeat n :: Run n times (zsh)
+$ for f in *.png; do sips -Z 800 "$f"; done
+$ while true; do date; sleep 5; done
+$ mkcd() { mkdir -p "$1" && cd "$1" }
+@ Shell reserved words. Scripts should start with #!/bin/zsh or #!/bin/bash and be made executable with chmod +x.
+## read | shell | b
+Read a line of input into variables.
+> read [-rszpqAclneE] [-t [num]] [-k [num]] [-d delim] [-u n] [name[?prompt]] [name ...]
+- name?prompt :: Prompt text (zsh), e.g. read "answer?Continue? "
+- -r :: Don't treat backslashes as escapes
+- -s :: Silent, for passwords
+- -t n :: Time out after n seconds
+- -k n :: Read n characters only
+- -q :: Read one y or n
+- -A arr :: Into an array
+- -d c :: Stop at character c instead of newline
+$ read "name?Your name: "
+$ read -s "pw?Password: "; echo
+$ while read -r line; do echo ">$line"; done < file.txt
+@ Shell built-in. bash uses read -p "prompt" instead of name?prompt.
+## jobs,fg,bg,disown | shell | b
+Job control: background tasks, bring them back, detach them.
+> jobs [-dlprs] [job ...]
+> fg [job ...]
+> bg [job ...]
+> disown [job ...]
+> wait [job | pid ...]
+- command & :: Start in the background
+- Ctrl+Z :: Suspend the foreground job
+- jobs [-l] :: List jobs (-l with PIDs)
+- fg [%n] :: Bring job n to the foreground
+- bg [%n] :: Resume a suspended job in the background
+- disown [%n] :: Detach a job so closing Terminal doesn't stop it
+- wait :: Wait for background jobs to finish
+- %n / %% / %name :: Refer to job n / current job / by command name
+$ npm run dev &
+$ jobs -l
+$ fg %1
+@ Shell built-ins.
+## pushd,popd,dirs | shell | b
+A stack of folders to jump between.
+> pushd [-qsLP] [arg]
+> popd [-qsLP] [{+|-}n]
+> dirs [-c] [-l] [-p] [-v] [arg ...]
+- pushd dir :: Go to dir, remembering where you were
+- popd :: Go back
+- dirs -v :: Numbered stack
+- cd -n / ~n :: Jump to stack entry n
+- setopt autopushd :: Make every cd push automatically
+$ pushd /etc && pushd ~/Projects && dirs -v
+$ popd
+@ Shell built-ins.
+## set,setopt,unsetopt | shell | b
+Shell options and positional parameters.
+> set [{+|-}options | {+|-}o [option_name]] ... [{+|-}A [name]] [arg ...]
+> setopt [{+|-}options | {+|-}o option_name] [-m] [name ...]
+> unsetopt [{+|-}options | {+|-}o option_name] [name ...]
+- set -e :: Exit on the first error (scripts)
+- set -u :: Error on undefined variables
+- set -x :: Print each command before running it
+- set -o pipefail :: A pipe fails if any part fails
+- setopt autocd :: Type a folder name to cd into it
+- setopt correct :: Suggest corrections for typos
+- setopt extendedglob / nullglob :: More glob patterns / empty globs expand to nothing
+- setopt share_history / hist_ignore_dups :: History behaviour
+- setopt :: List options that are on
+$ set -euo pipefail ;; Safer scripts
+$ setopt autocd correct
+@ Shell built-ins (setopt and unsetopt are zsh).
+## exec,eval,exit | shell | b
+Replace the shell, evaluate a string as a command, or leave.
+> exec [-cl] [-a argv0] [command [arg ...]]
+> eval [arg ...]
+> exit [n]
+> logout [n]
+- exec cmd :: Replace the shell with cmd
+- exec zsh -l :: Restart the shell cleanly (reloads config)
+- exec > file :: Redirect the rest of the script's output
+- eval "string" :: Build and run a command
+- exit n :: Leave with status n (0 success)
+$ exec zsh -l
+$ eval "$(/opt/homebrew/bin/brew shellenv)" ;; Typical Homebrew setup line
+@ Shell built-ins.
+## clear,reset | shell |
+Clear the Terminal window, or reset a garbled terminal.
+> clear [-Ttype] [-V] [-x]
+> reset [-IQVcqrsw] [-] [-e ch] [-i ch] [-k ch] [-m mapping] [terminal-type]
+- clear -x :: Keep the scrollback
+- Cmd+K :: Clear the screen and scrollback in Terminal
+- reset :: Fix a terminal after binary output scrambles it
+$ clear
+$ reset
+@ Every macOS release (ncurses).
+## chsh,bash,zsh | shell |
+Change your login shell, or start another shell.
+> chsh [-s newshell] [user]
+> zsh [options] [script [args]]
+> bash [options] [script [args]]
+- chsh -s /bin/zsh :: Make zsh your login shell
+- chsh -s /bin/bash :: Go back to bash (macOS prints a reminder that zsh is the default)
+- zsh -l / -i :: Login / interactive shell
+- zsh -c 'cmd' :: Run one command
+- zsh -n script :: Syntax check only
+- /etc/shells :: Allowed shells
+- BASH_SILENCE_DEPRECATION_WARNING=1 :: Hide the bash reminder
+$ echo $SHELL
+$ chsh -s /bin/zsh
+$ zsh -n deploy.sh
+@ zsh is the default shell for new accounts since macOS 10.15 Catalina; bash (version 3.2) was the default from 10.3 Panther to 10.14 Mojave and still ships.
+## sleep,time,watch | shell |
+Pause, time a command, or repeat it.
+> sleep number[unit]
+> time command
+> /usr/bin/time [-al] [-h] [-p] command
+- sleep 5 / 1.5 / 2m :: Seconds (decimals and s, m, h, d units allowed)
+- time cmd :: Elapsed, user and system time (zsh keyword)
+- /usr/bin/time -l :: Also memory and other resource use
+- watch :: Not built in; use while true; do cmd; sleep 2; done
+$ sleep 10 && say "Tea is ready"
+$ time npm run build
+$ /usr/bin/time -l ./tool
+@ Every macOS release.
+## airport | legacy | l
+Wi-Fi scanning and diagnostics tool hidden inside a private framework.
+> /System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport [-s] [-I] [-z] [-c[channel]] [-x] [-A[ssid]] [-P] [--getinfo]
+- -s :: Scan for networks (SSID, BSSID, RSSI, channel, security)
+- -I :: Current connection info
+- -z :: Disconnect from the current network
+- -c channel :: Set the channel
+- -x :: XML output
+$ airport -I
+@ Mac OS X 10.4 Tiger through macOS 14.3. Removed in macOS 14.4 Sonoma; use wdutil info, system_profiler SPAirPortDataType or Wireless Diagnostics.
+## srm | legacy | l
+Secure remove: overwrite files before deleting them.
+> srm [-fivrsmz] [-n n] [--] file ...
+- -s / -m / -z :: Simple (1 pass), medium (7-pass DoD), zero-overwrite
+- -r :: Recurse
+- -f / -i / -v :: Force / interactive / verbose
+- -n n :: Number of passes
+$ srm -m secret.pdf
+@ Mac OS X 10.3 through 10.11 El Capitan. Removed in macOS 10.12 Sierra because overwriting can't be guaranteed on SSDs; use FileVault and erase the disk instead.
+## telnet,ftp | legacy | l
+Unencrypted remote login and file transfer clients.
+> telnet [-468ELadKrx] [-S tos] [-X authtype] [-e escapechar] [-k realm] [-l user] [-n tracefile] [host [port]]
+> ftp [-46AadefginpRtvV] [-N netrc] [-o output] [-P port] [-q quittime] [-r retry] [-s srcaddr] [-T dir,max[,inc]] [[user@]host [port]] | [url ...]
+- telnet host port :: Was the usual quick port test
+- ftp host :: Interactive FTP session
+$ nc -vz example.com 25 ;; Modern replacement for telnet host 25
+@ Mac OS X 10.0 through 10.12 Sierra. Removed in macOS 10.13 High Sierra; use nc, ssh, sftp or curl (or install them with Homebrew).
+## kextstat,kextload,kextunload | legacy | d
+Older kernel extension tools. Deprecated; use kmutil.
+> kextstat [-b bundle_id] [-k] [-l] [-a]
+> kextload [-v [0-6 | 0x####]] [-q] [-t] [-r directory] [-e] kext
+> kextunload [-v [0-6 | 0x####]] [-q] [-b bundle_id] [-c class_name] [kext]
+- kextstat :: Loaded kexts
+- kextstat -b id / -l :: Filter by bundle ID / no header
+- kextload kext / -b id :: Load
+- kextunload -b id :: Unload
+$ kmutil showloaded ;; The modern equivalent of kextstat
+@ Mac OS X 10.0 onward; deprecated since macOS 11 Big Sur, where they call kmutil behind the scenes.
+## diskutil repairPermissions | legacy | l
+Repair Disk Permissions: reset system file permissions from package receipts.
+> diskutil verifyPermissions volume
+> diskutil repairPermissions volume
+> /usr/libexec/repair_packages --repair --standard-pkgs --volume /
+- verifyPermissions / repairPermissions :: Check or reset permissions on the boot volume
+- repair_packages :: The underlying tool, usable on El Capitan only
+$ diskutil repairPermissions /
+@ Mac OS X 10.2 through 10.10 Yosemite. Removed in 10.11 El Capitan: System Integrity Protection now protects system files, and updates repair them.
+## diskutil coreStorage,diskutil cs | legacy | d
+Core Storage logical volumes (Fusion Drive and FileVault 2 on HFS+).
+> diskutil coreStorage list | info | convert | revert | createLVG | deleteLVG | createVolume | deleteVolume | encryptVolume | decryptVolume | unlockVolume | changeVolumePassphrase | resizeVolume
+> diskutil cs ...
+- list / info :: Logical volume groups and volumes
+- convert / revert :: Turn an HFS+ volume into a Core Storage volume, or back
+- createLVG name disks :: Make a Fusion Drive from two disks
+- encryptVolume / decryptVolume / unlockVolume :: FileVault 2 on HFS+
+$ diskutil cs list
+@ OS X 10.7 Lion onward; deprecated since APFS arrived in 10.13 High Sierra. Use diskutil apfs.
+## ipfw,natd | legacy | l
+The old BSD firewall and NAT daemon.
+> ipfw [-q] add [number] action [log] proto from src to dst [options]
+> ipfw [-adefnNStT] list | show | flush | delete number
+> natd [-unregistered_only] [-log] [-dynamic] -interface if
+- add / delete / flush / list :: Edit and show rules
+- action :: allow, deny, reject, divert, fwd
+$ sudo pfctl -s rules ;; The modern equivalent
+@ Mac OS X 10.0 through 10.9 Mavericks (deprecated from 10.7 Lion). Removed in 10.10 Yosemite; use pfctl.
+## lookupd | legacy | l
+The directory lookup daemon of early Mac OS X, with a command-line query mode.
+> lookupd -flushcache
+> lookupd -d
+- -flushcache :: Flush DNS and directory caches
+- -d :: Interactive debugging queries
+$ sudo dscacheutil -flushcache ;; The modern equivalent
+@ Mac OS X 10.0 through 10.4 Tiger. Replaced by DirectoryService and dscacheutil in 10.5 Leopard.
+## nicl,niutil,nidump | legacy | l
+NetInfo: the user and group database of early Mac OS X.
+> nicl [options] datasource [command]
+> niutil -list | -read | -create | -destroy | -createprop | -appendprop domain path [key [value]]
+> nidump [-t] {format | -r directory} domain
+- nicl . -list /users :: List users
+- niutil -readprop . /users/name prop :: Read a property
+- nidump passwd . :: Export users as /etc/passwd lines
+$ dscl . -list /Users ;; The modern equivalent
+@ NeXTSTEP heritage; Mac OS X 10.0 through 10.4 Tiger. Replaced by Open Directory and dscl in 10.5 Leopard.
+## python,php | legacy | l
+Bundled scripting runtimes Apple has removed.
+> python [-c cmd | -m module | script] [args]
+> php [-r code | -S host:port | file] [args]
+- python :: Python 2.7, once at /usr/bin/python
+- php :: PHP, once at /usr/bin/php (built-in web server with php -S localhost:8000)
+- python3 :: A stub that offers to install the Command Line Tools, which include Python 3
+- ruby / perl :: Still shipped, but deprecated
+$ python3 --version
+$ xcode-select --install ;; Gets you python3 and git
+@ Python 2.7 was removed in macOS 12.3 Monterey; PHP in macOS 12 Monterey. Apple recommends installing current runtimes yourself (python.org or Homebrew).
+## CGSession | legacy | l
+Lock the screen or switch to the login window from Terminal.
+> "/System/Library/CoreServices/Menu Extras/User.menu/Contents/Resources/CGSession" -suspend
+- -suspend :: Go to the login window (fast user switching)
+$ pmset displaysleepnow ;; Locks if "require password" is immediate
+$ osascript -e 'tell app "System Events" to keystroke "q" using {control down, command down}' ;; Lock Screen shortcut
+@ Mac OS X 10.3 through 10.15 Catalina. Removed in macOS 11 Big Sur.
+## GetFileInfo,SetFile | legacy | d
+Read and set HFS file attributes, creator codes and creation dates. Part of the developer tools; deprecated.
+> GetFileInfo [-a[attribute-letter] | -t | -c | -d | -m | -P] path
+> SetFile [-P] [-a attributes] [-c creator] [-d date] [-m date] [-t type] path ...
+- -a letters :: Attributes, e.g. V invisible, L locked, E hidden extension (uppercase sets, lowercase clears)
+- -c / -t :: Creator and type codes
+- -d / -m :: Creation / modification date (mm/dd/yyyy hh:mm:ss)
+$ SetFile -d "01/01/2026 09:00:00" file.txt
+$ chflags hidden file.txt ;; Modern way to hide
+@ Developer tools since Mac OS X 10.0; deprecated since Xcode 6. Use chflags, touch, xattr and mdls instead.
+## ssh-add -K | legacy | d
+Old macOS syntax to store SSH key passphrases in the Keychain.
+> ssh-add -K [key]
+> ssh-add -A
+- -K :: Add the key and save the passphrase to the Keychain
+- -A :: Load every key whose passphrase is in the Keychain
+$ ssh-add --apple-use-keychain ~/.ssh/id_ed25519 ;; The current form
+@ macOS 10.12 Sierra through 11 Big Sur. Renamed in macOS 12 Monterey to --apple-use-keychain and --apple-load-keychain; -K now means FIDO keys.
+## launchctl load,launchctl unload | legacy | d
+The old launchctl syntax. It still works, but Apple steers you to bootstrap and bootout.
+> launchctl load [-wF] [-S sessiontype] [-D searchpath] path ...
+> launchctl unload [-w] [-S sessiontype] [-D searchpath] path ...
+> launchctl start | stop label
+> launchctl submit -l label -- command
+- load -w :: Load and mark enabled
+- unload -w :: Unload and mark disabled
+- start / stop :: Run or stop a loaded job
+- submit :: Run a command as an ad hoc job
+$ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.me.agent.plist ;; Modern form
+@ Mac OS X 10.4 Tiger onward; legacy since 10.10 Yosemite.
+</script>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT={files:['Files & folders','#3a96dd'],disk:['Disks & storage','#c19c00'],sys:['System & software','#3b78ff'],proc:['Processes & services','#b4009e'],net:['Networking','#13a10e'],sec:['Users & security','#e74856'],script:['Batch scripting','#2fb8b8'],con:['Console & environment','#8a8a8a'],boot:['Repair & boot','#e8912d'],legacy:['Legacy: MS-DOS, 9x and XP','#a77ee0']};
-const FL={b:['Built-in','Part of cmd.exe itself'],a:['Admin','Run the window as administrator'],d:['Deprecated','Being removed from Windows'],r:['Recovery only','Only in Windows Recovery Environment'],l:['Legacy','Removed from current Windows']};
+const kb=s=>s.split(' + ').map(k=>`<kbd>${esc(k)}</kbd>`).join(' + ');
+const PL={
+win:{
+  h1:'Windows Command Prompt, command by command',doc:'CMD Command Reference',data:'#data',
+  bar:`<div class="tab"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2" fill="#2b2b2b" stroke="#6a6a6a"/><path d="M4 6l2.5 2L4 10" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M8 10.5h4" stroke="#fff" stroke-width="1.4"/></svg>Command Prompt</div><div class="ctl" aria-hidden="true"><span>&#8212;</span><span>&#9633;</span><span>&#10005;</span></div>`,
+  prompt:'C:\\Users\\you>',clear:'cls',start:'ipconfig',legacyWhat:'MS-DOS, Windows 9x and XP',
+  welcome:'Microsoft Windows command reference. Type a command, or ',
+  notFound:w=>`'${w}' is not recognized as an internal or external command,\noperable program or batch file.`,
+  sugg:['help','dir','ipconfig','robocopy','netstat','for','findstr','sfc'],
+  ph:'try robocopy, netstat, for, help',fph:'Filter by name, switch or purpose, e.g. port, /mir, hash, floppy',
+  lb:'Built into cmd.exe',la:'Needs admin',
+  hint:'<kbd>Enter</kbd> runs, <kbd>Tab</kbd> completes, <kbd>&uarr;</kbd><kbd>&darr;</kbd> history. <code>help</code> lists everything, <code>cls</code> clears. Options after a name are fine: <code>dir /s</code> still finds <code>dir</code>, and so do <code>help dir</code> and <code>dir /?</code>.',
+  opsl:'These glue commands together. They work at the prompt and in batch files.',keysl:'In a real Command Prompt window.',
+  cat:{files:['Files & folders','#3a96dd'],disk:['Disks & storage','#c19c00'],sys:['System & software','#3b78ff'],proc:['Processes & services','#b4009e'],net:['Networking','#13a10e'],sec:['Users & security','#e74856'],script:['Batch scripting','#2fb8b8'],con:['Console & environment','#8a8a8a'],boot:['Repair & boot','#e8912d'],legacy:['Legacy: MS-DOS, 9x and XP','#a77ee0']},
+  fl:{b:['Built-in','Part of cmd.exe itself'],a:['Admin','Run the window as administrator'],d:['Deprecated','Being removed from Windows'],r:['Recovery only','Only in Windows Recovery Environment'],l:['Legacy','Removed from current Windows']},
+  ops:[['&','Run both commands, one after the other','dir & echo done'],['&&','Run the second only if the first succeeds','mkdir out && cd out'],['||','Run the second only if the first fails','ping -n 1 host || echo down'],['|','Pipe output into the next command','tasklist | find "node"'],['>','Send output to a file, overwriting it','dir > files.txt'],['>>','Append output to a file','echo hi >> log.txt'],['<','Feed a file in as input','sort < names.txt'],['2>','Send errors to a file','build 2> errors.txt'],['2>&1','Send errors to the same place as output','build > all.log 2>&1'],['> nul','Throw output away','del *.tmp > nul 2>&1'],['^','Escape a special character, or continue on the next line','echo a ^& b'],['( )','Group commands into one block','(echo a & echo b) > two.txt'],['%var%','Insert a variable\'s value','echo %USERPROFILE%'],['!var!','Delayed expansion inside loops (after setlocal enabledelayedexpansion)','echo !count!'],['* ?','Wildcards: any characters, or exactly one','del report?.txt'],['%1 … %9, %*','Batch arguments, or all of them','echo %*'],['%~dp0','Folder of the running batch file','cd /d "%~dp0"'],['%errorlevel%','Exit code of the last command','echo %errorlevel%']],
+  keys:[['Tab','Complete a file or folder name; press again to cycle'],['↑ / ↓','Previous or next command'],['F7','Pick from command history'],['F3','Repeat the last command'],['Ctrl + C','Stop the running command'],['Esc','Clear the current line'],['Ctrl + Shift + Enter','From Start menu search: open as administrator'],['Alt + F7','Clear history'],['Ctrl + A','Select all text in the window']]
+},
+mac:{
+  h1:'macOS Terminal, command by command',doc:'macOS Terminal Reference',data:'#data-mac',
+  bar:`<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="mtitle">you — -zsh — 80×24</div>`,
+  prompt:'you@Mac ~ % ',clear:'clear',start:'defaults',legacyWhat:'removed or deprecated in recent macOS',
+  welcome:`Last login: ${new Date().toDateString()} on ttys000\nmacOS Terminal command reference. Type a command, or `,
+  notFound:w=>`zsh: command not found: ${w}`,
+  sugg:['help','ls','find','grep','defaults','lsof','diskutil','pmset'],
+  ph:'try lsof, defaults, diskutil, help',fph:'Filter by name, switch or purpose, e.g. port, -R, wi-fi, sleep',
+  lb:'Shell built-in',la:'Needs sudo',
+  hint:'<kbd>Enter</kbd> runs, <kbd>Tab</kbd> completes, <kbd>&uarr;</kbd><kbd>&darr;</kbd> history. <code>help</code> lists everything, <code>clear</code> clears. Options after a name are fine: <code>ls -la</code> still finds <code>ls</code>, and so do <code>man ls</code> and <code>ls --help</code>.',
+  opsl:'zsh syntax for chaining, redirecting and expanding. Most of it works in bash too.',keysl:'In Terminal with the default zsh shell.',
+  cat:{files:['Files & folders','#3a96dd'],text:['Text & search','#2fb8b8'],disk:['Disks & storage','#c19c00'],sys:['System & settings','#3b78ff'],proc:['Processes & services','#b4009e'],net:['Networking','#13a10e'],sec:['Users & security','#e74856'],app:['Apps, media & automation','#e8912d'],shell:['Shell (zsh) & scripting','#8a8a8a'],legacy:['Legacy: removed or deprecated','#a77ee0']},
+  fl:{b:['Built-in','Part of the zsh shell itself'],a:['sudo','Needs administrator rights: put sudo in front'],d:['Deprecated','Still present but being phased out'],r:['Recovery only','Changes only work in macOS Recovery'],l:['Legacy','Removed from current macOS']},
+  ops:[['&','Run in the background','npm run dev &'],['&&','Run the next command only if this one succeeds','mkdir out && cd out'],['||','Run the next only if this one fails','ping -c1 host || echo down'],[';','Run one after the other, whatever happens','cd ~; ls'],['|','Pipe output into the next command','ps aux | grep node'],['|&','Pipe output and errors together (zsh)','make |& tee build.log'],['>','Send output to a file, overwriting it','ls > files.txt'],['>>','Append output to a file','echo hi >> log.txt'],['<','Feed a file in as input','sort < names.txt'],['2>','Send errors to a file','cmd 2> errors.txt'],['2>&1','Send errors to the same place as output','cmd > all.log 2>&1'],['&>','Output and errors to one file','cmd &> all.log'],['> /dev/null','Throw output away','cmd > /dev/null 2>&1'],['<<EOF','Here-document: several lines of input','cat <<EOF > notes.txt'],['<<<','Here-string: one string as input','wc -w <<< "a b c"'],['$( )','Insert a command\'s output','echo "Today is $(date +%A)"'],['$VAR, ${VAR:-x}','A variable, or a default if it\'s unset','echo ${EDITOR:-nano}'],['~','Your home folder','cd ~/Downloads'],['* ? [abc]','Wildcards: any characters, one character, one of a set','ls *.png'],['**/','Any depth of folders (zsh)','ls **/*.md'],['{a,b} {1..5}','Brace expansion','mkdir -p src/{lib,test}'],['!! !$','Last command, its last argument','sudo !!'],['\\ \' "','Escape one character, literal quotes, quotes that still expand $vars','cd My\\ Folder'],['$? $# $@ $1','Last exit code, argument count, all arguments, first argument','echo $?']],
+  keys:[['Tab','Complete names; press twice for a list'],['↑ / ↓','Previous or next command'],['Ctrl + R','Search history as you type'],['Ctrl + C','Stop the running command'],['Ctrl + D','End input; on an empty line, closes the shell'],['Ctrl + Z','Suspend the running command (fg resumes it)'],['Ctrl + A / Ctrl + E','Start or end of the line'],['Ctrl + U','Delete the whole line'],['Ctrl + W','Delete the previous word'],['Ctrl + L','Clear the screen'],['Option + ← / →','Move by word'],['Option + click','Move the cursor to the click'],['Cmd + K','Clear the screen and scrollback'],['Cmd + T / Cmd + N','New tab or new window'],['Drag a file in','Types its full path']]
+}};
 
-const C=$('#data').textContent.trim().split(/\n(?=## )/).map(b=>{
-  const [h,...rest]=b.split('\n');const [names,cat,fl='']=h.slice(3).split('|').map(s=>s.trim());
-  const o={names:names.split(',').map(s=>s.trim()),cat,fl,desc:'',syn:[],opt:[],ex:[],hist:''};
-  for(const l of rest){if(l.startsWith('> '))o.syn.push(l.slice(2));else if(l.startsWith('- ')){const i=l.indexOf(' :: ');o.opt.push(i<0?[l.slice(2),'']:[l.slice(2,i),l.slice(i+4)])}else if(l.startsWith('@ '))o.hist=l.slice(2);else if(l.startsWith('$ ')){const [c,n='']=l.slice(2).split(' ;; ');o.ex.push([c.trim(),n.trim()])}else if(l.trim())o.desc+=(o.desc?' ':'')+l.trim()}
-  if(!o.syn.length)o.syn=[o.names[0].toUpperCase()];
-  o.id=o.names[0].replace(/\W+/g,'-');return o});
-for(const c of C)c.hay=[c.names.join(' '),c.desc,c.syn.join(' '),c.opt.map(x=>x.join(' ')).join(' '),c.ex.map(x=>x.join(' ')).join(' '),c.hist].join(' ').toLowerCase();
-const NAMES=[];for(const c of C)for(const n of c.names)NAMES.push([n.toLowerCase(),c]);
-NAMES.sort((a,b)=>b[0].length-a[0].length);
-const NOPT=C.reduce((a,c)=>a+c.opt.length,0),NLEG=C.filter(c=>c.cat==='legacy').length;
-$('#lede').textContent=`${C.length} commands, including ${NLEG} legacy ones from MS-DOS, Windows 9x and XP, with every syntax form, ${NOPT.toLocaleString()} documented switches and when each command appeared or was removed. Type one into the console, or browse by group below.`;
+const cache={};
+function load(k){
+  if(cache[k])return cache[k];
+  const C=$(PL[k].data).textContent.trim().split(/\n(?=## )/).map(b=>{
+    const [h,...rest]=b.split('\n');const [names,cat,fl='']=h.slice(3).split('|').map(s=>s.trim());
+    const o={names:names.split(',').map(s=>s.trim()),cat,fl,desc:'',syn:[],opt:[],ex:[],hist:''};
+    for(const l of rest){if(l.startsWith('> '))o.syn.push(l.slice(2));else if(l.startsWith('- ')){const i=l.indexOf(' :: ');o.opt.push(i<0?[l.slice(2),'']:[l.slice(2,i),l.slice(i+4)])}else if(l.startsWith('@ '))o.hist=l.slice(2);else if(l.startsWith('$ ')){const [c,n='']=l.slice(2).split(' ;; ');o.ex.push([c.trim(),n.trim()])}else if(l.trim())o.desc+=(o.desc?' ':'')+l.trim()}
+    if(!o.syn.length)o.syn=[o.names[0]];
+    o.id=k+'-'+o.names[0].replace(/\W+/g,'-');
+    o.hay=[o.names.join(' '),o.desc,o.syn.join(' '),o.opt.map(x=>x.join(' ')).join(' '),o.ex.map(x=>x.join(' ')).join(' '),o.hist].join(' ').toLowerCase();
+    return o});
+  const NAMES=[];for(const c of C)for(const n of c.names)NAMES.push([n.toLowerCase(),c]);
+  NAMES.sort((a,b)=>b[0].length-a[0].length);
+  return cache[k]={C,NAMES,NOPT:C.reduce((a,c)=>a+c.opt.length,0),NLEG:C.filter(c=>c.cat==='legacy').length};
+}
+let os='win',P=PL.win,D=load('win');
 
-const resolve=s=>{for(const [n,c] of NAMES)if(s===n||s.startsWith(n+' '))return c;return null};
 const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
 const uniq=a=>[...new Set(a)];
+const resolve=s=>{for(const [n,c] of D.NAMES)if(s===n||s.startsWith(n+' '))return c;return null};
 
 /* console */
-const out=$('#out'),inp=$('#in'),sug=$('#sug'),P='C:\\Users\\you>';
-const hist=[];let hi=0;
+const out=$('#out'),inp=$('#in'),sug=$('#sug');
+let hist=[],hi=0;
 const print=h=>{out.insertAdjacentHTML('beforeend',h);out.scrollTop=out.scrollHeight};
 const lk=n=>`<button class="lk" data-run="${esc(n)}">${esc(n)}</button>`;
 function card(c){
-  const col=CAT[c.cat][1];const f=[...c.fl].map(k=>FL[k][0]).join(' · ');
-  return `<div class="card"><div class="ttl"><b>${esc(c.names.join(' / ').toUpperCase())}</b>  <span style="color:${col}">■</span> ${esc(CAT[c.cat][0])}${f?`  <span class="dim">[${esc(f)}]</span>`:''}</div><div>${esc(c.desc)}</div><div class="h">Syntax</div>${c.syn.map(s=>`<div class="i">${esc(s)}</div>`).join('')}${c.opt.length?`<div class="h">Options</div>${c.opt.map(([k,v])=>`<div class="i"><span class="x">${esc(k)}</span>${v?`<span class="n">${esc(v)}</span>`:''}</div>`).join('')}`:''}${c.ex.length?`<div class="h">Examples</div>${c.ex.map(([x,n])=>`<div class="i"><span class="x">${esc(x)}</span>${n?`<span class="n">↳ ${esc(n)}</span>`:''}</div>`).join('')}`:''}${c.hist?`<div class="h">History</div><div class="i dim">${esc(c.hist)}</div>`:''}</div>`}
+  const col=P.cat[c.cat][1];const f=[...c.fl].map(k=>P.fl[k][0]).join(' · ');
+  return `<div class="card"><div class="ttl"><b>${esc(c.names.join(' / ').toUpperCase())}</b>  <span style="color:${col}">■</span> ${esc(P.cat[c.cat][0])}${f?`  <span class="dim">[${esc(f)}]</span>`:''}</div><div>${esc(c.desc)}</div><div class="h">Syntax</div>${c.syn.map(s=>`<div class="i">${esc(s)}</div>`).join('')}${c.opt.length?`<div class="h">Options</div>${c.opt.map(([k,v])=>`<div class="i"><span class="x">${esc(k)}</span>${v?`<span class="n">${esc(v)}</span>`:''}</div>`).join('')}`:''}${c.ex.length?`<div class="h">Examples</div>${c.ex.map(([x,n])=>`<div class="i"><span class="x">${esc(x)}</span>${n?`<span class="n">↳ ${esc(n)}</span>`:''}</div>`).join('')}`:''}${c.hist?`<div class="h">History</div><div class="i dim">${esc(c.hist)}</div>`:''}</div>`}
 function helpList(){
-  return `<div class="card"><div class="dim">For more information on a specific command, type its name or click it.</div>${Object.entries(CAT).map(([k,[l,col]])=>`<div class="h"><span style="color:${col}">■</span> ${esc(l)}</div><div class="i">${C.filter(c=>c.cat===k).map(c=>lk(c.names[0])).join('  ')}</div>`).join('')}</div>`}
+  return `<div class="card"><div class="dim">Type a name or click one for its syntax, options and examples.</div>${Object.entries(P.cat).map(([k,[l,col]])=>`<div class="h"><span style="color:${col}">■</span> ${esc(l)}</div><div class="i">${D.C.filter(c=>c.cat===k).map(c=>lk(c.names[0])).join('  ')}</div>`).join('')}</div>`}
 function run(v){
-  const raw=v.trim();print(`<div><span class="pr">${esc(P)}</span>${esc(raw)}</div>`);if(!raw){return}
+  const raw=v.trim();print(`<div><span class="pr">${esc(P.prompt)}</span>${esc(raw)}</div>`);if(!raw)return;
   hist.push(raw);hi=hist.length;
   let s=raw.toLowerCase().replace(/\s+/g,' ');
-  if(s==='cls'){out.innerHTML='';return}
-  if(s==='help'||s==='/?'){print(helpList());return}
-  s=s.replace(/^help /,'').replace(/ ?\/\?$/,'');
+  if(s===P.clear){out.innerHTML='';return}
+  if(s==='help'||s==='/?'||s==='man'){print(helpList());return}
+  s=s.replace(/^(help|man) /,'').replace(/ ?(\/\?|--help)$/,'');
   const c=resolve(s);
   if(c){const top=out.lastElementChild;print(card(c));out.scrollTop=Math.max(0,top.offsetTop-10);return}
   const w=s.split(' ')[0];
-  let near=uniq(NAMES.filter(([n])=>n.includes(w)||w.includes(n.split(' ')[0])&&n.length>2).map(([n])=>n));
-  if(!near.length)near=uniq(NAMES.map(([n])=>[n,lev(w,n)]).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]).map(x=>x[0]));
-  print(`<div class="card"><div class="err">'${esc(w)}' is not recognized as an internal or external command,\noperable program or batch file.</div>${near.length?`<div class="dim">Did you mean: ${near.slice(0,6).map(lk).join('  ')}</div>`:`<div class="dim">Type ${lk('help')} to list every command.</div>`}</div>`)}
+  let near=uniq(D.NAMES.filter(([n])=>n.includes(w)||w.includes(n.split(' ')[0])&&n.length>2).map(([n])=>n));
+  if(!near.length)near=uniq(D.NAMES.map(([n])=>[n,lev(w,n)]).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]).map(x=>x[0]));
+  print(`<div class="card"><div class="err">${esc(P.notFound(w))}</div>${near.length?`<div class="dim">Did you mean: ${near.slice(0,6).map(lk).join('  ')}</div>`:`<div class="dim">Type ${lk('help')} to list every command.</div>`}</div>`)}
 function suggest(){
   const w=inp.value.trim().toLowerCase();
-  if(!w){sug.innerHTML=['help','dir','ipconfig','robocopy','netstat','for','findstr','sfc'].map(n=>`<button type="button" data-fill="${n}">${n}</button>`).join('');return}
-  const m=uniq(NAMES.filter(([n])=>n.startsWith(w)).map(([n])=>n)).sort().slice(0,8);
-  const m2=m.length<4?uniq(C.filter(c=>c.desc.toLowerCase().includes(w)).map(c=>c.names[0])).filter(n=>!m.includes(n)).slice(0,8-m.length):[];
+  if(!w){sug.innerHTML=P.sugg.map(n=>`<button type="button" data-fill="${esc(n)}">${esc(n)}</button>`).join('');return}
+  const m=uniq(D.NAMES.filter(([n])=>n.startsWith(w)).map(([n])=>n)).sort().slice(0,8);
+  const m2=m.length<4?uniq(D.C.filter(c=>c.desc.toLowerCase().includes(w)).map(c=>c.names[0])).filter(n=>!m.includes(n)).slice(0,8-m.length):[];
   sug.innerHTML=[...m,...m2].map(n=>`<button type="button" data-fill="${esc(n)}">${esc(n)}</button>`).join('')}
 $('#form').addEventListener('submit',e=>{e.preventDefault();run(inp.value);inp.value='';suggest()});
 inp.addEventListener('input',suggest);
 inp.addEventListener('keydown',e=>{
   if(e.key==='ArrowUp'&&hist.length){e.preventDefault();hi=Math.max(0,hi-1);inp.value=hist[hi]}
   else if(e.key==='ArrowDown'&&hist.length){e.preventDefault();hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||''}
-  else if(e.key==='Tab'&&inp.value.trim()){const w=inp.value.trim().toLowerCase();const m=NAMES.map(x=>x[0]).filter(n=>n.startsWith(w)).sort()[0];if(m){e.preventDefault();inp.value=m+' ';suggest()}}});
+  else if(e.key==='Tab'&&inp.value.trim()){const w=inp.value.trim().toLowerCase();const m=D.NAMES.map(x=>x[0]).filter(n=>n.startsWith(w)).sort()[0];if(m){e.preventDefault();inp.value=m+' ';suggest()}}});
 sug.addEventListener('click',e=>{const b=e.target.closest('[data-fill]');if(!b)return;run(b.dataset.fill);inp.value='';suggest()});
-out.addEventListener('click',e=>{const b=e.target.closest('[data-run]');if(b){run(b.dataset.run)}});
+out.addEventListener('click',e=>{const b=e.target.closest('[data-run]');if(b)run(b.dataset.run)});
 $('#win').addEventListener('click',e=>{if(!e.target.closest('button,input')&&!String(getSelection()))inp.focus({preventScroll:true})});
-
-print(`<div class="dim">Microsoft Windows command reference. Type a command, or ${lk('help')} for the full list.\n</div>`);
-run('ipconfig');suggest();
 
 /* list */
 const active=new Set();const fq=$('#fq'),onlyB=$('#onlyB'),onlyA=$('#onlyA'),incL=$('#incL'),list=$('#list');
-const badges=c=>`<span class="bdg">${[...c.fl].map(k=>`<span class="b ${k}" title="${esc(FL[k][1])}">${esc(FL[k][0])}</span>`).join('')}</span>`;
-const row=c=>`<details class="cmd" id="c-${c.id}"><summary><code class="nm">${c.names.map(esc).join(' <span class="sep">/</span> ')}</code>${badges(c)}<span class="ds">${esc(c.desc)}</span></summary><div class="body"><div class="lbl">Syntax${c.syn.length>1?` (${c.syn.length} forms)`:''}</div><div class="syn">${c.syn.map(s=>`<code>${esc(s)}</code>`).join('')}</div>${c.opt.length?`<div class="lbl">Options (${c.opt.length})</div><dl class="opts">${c.opt.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${c.ex.length?`<div class="lbl">Examples</div><ul class="ex">${c.ex.map(([x,n])=>`<li><code>${esc(x)}</code><button class="cp" data-cp="${esc(x)}">Copy</button>${n?`<span class="nt">${esc(n)}</span>`:''}</li>`).join('')}</ul>`:''}${c.hist?`<p class="hist"><b>History.</b> ${esc(c.hist)}</p>`:''}<button class="run" data-show="${esc(c.names[0])}">Show in console</button></div></details>`;
+const badges=c=>`<span class="bdg">${[...c.fl].map(k=>`<span class="b ${k}" title="${esc(P.fl[k][1])}">${esc(P.fl[k][0])}</span>`).join('')}</span>`;
+const row=c=>`<details class="cmd" id="c-${c.id}"><summary><code class="nm">${c.names.map(esc).join(' <span class="sep">/</span> ')}</code>${badges(c)}<span class="ds">${esc(c.desc)}</span></summary><div class="body"><div class="lbl">Syntax${c.syn.length>1?` (${c.syn.length} forms)`:''}</div><div class="syn">${c.syn.map(s=>`<code>${esc(s)}</code>`).join('')}</div>${c.opt.length?`<div class="lbl">Options (${c.opt.length})</div><dl class="opts">${c.opt.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${c.ex.length?`<div class="lbl">Examples</div><ul class="ex">${c.ex.map(([x,n])=>`<li><code>${esc(x)}</code><button class="cp" data-cp="${esc(x)}">Copy</button>${n?`<span class="nt">${esc(n)}</span>`:''}</li>`).join('')}</ul>`:''}${c.hist?`<p class="hist"><b>History.</b> ${esc(c.hist)}</p>`:''}<button class="run" data-show="${esc(c.names[0])}">Show in ${os==='mac'?'Terminal':'console'}</button></div></details>`;
 function chips(){
-  $('#chips').innerHTML=`<button class="chip" data-cat="" aria-pressed="${!active.size}">All</button>`+Object.entries(CAT).map(([k,[l,col]])=>`<button class="chip" style="--c:${col}" data-cat="${k}" aria-pressed="${active.has(k)}"><span class="dot"></span>${esc(l)} <span>${C.filter(c=>c.cat===k).length}</span></button>`).join('')}
+  $('#chips').innerHTML=`<button class="chip" data-cat="" aria-pressed="${!active.size}">All</button>`+Object.entries(P.cat).map(([k,[l,col]])=>`<button class="chip" style="--c:${col}" data-cat="${k}" aria-pressed="${active.has(k)}"><span class="dot"></span>${esc(l)} <span>${D.C.filter(c=>c.cat===k).length}</span></button>`).join('')}
 function render(){
   const q=fq.value.trim().toLowerCase();let n=0;const parts=[];
-  for(const k in CAT){
+  for(const k in P.cat){
     if(active.size&&!active.has(k))continue;
     if(k==='legacy'&&!incL.checked&&!active.has(k))continue;
-    const items=C.filter(c=>c.cat===k&&(!onlyB.checked||c.fl.includes('b'))&&(!onlyA.checked||c.fl.includes('a'))&&(!q||c.hay.includes(q)));
+    const items=D.C.filter(c=>c.cat===k&&(!onlyB.checked||c.fl.includes('b'))&&(!onlyA.checked||c.fl.includes('a'))&&(!q||c.hay.includes(q)));
     if(!items.length)continue;n+=items.length;
-    parts.push(`<section class="grp" style="--c:${CAT[k][1]}"><h3><span class="dot"></span>${esc(CAT[k][0])} <span class="ct">${items.length}</span></h3>${items.map(row).join('')}</section>`)}
+    parts.push(`<section class="grp" style="--c:${P.cat[k][1]}"><h3><span class="dot"></span>${esc(P.cat[k][0])} <span class="ct">${items.length}</span></h3>${items.map(row).join('')}</section>`)}
   list.innerHTML=parts.join('')||'<p class="empty">No commands match. Try a shorter word, or clear the filters.</p>';
-  $('#count').textContent=`Showing ${n} of ${C.length}`}
+  $('#count').textContent=`Showing ${n} of ${D.C.length}`}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.cat;if(!k)active.clear();else active.has(k)?active.delete(k):active.add(k);chips();render()});
 fq.addEventListener('input',render);for(const x of [onlyB,onlyA,incL])x.addEventListener('change',render);
 list.addEventListener('click',async e=>{
@@ -3055,14 +5558,30 @@ list.addEventListener('click',async e=>{
   if(cp){let ok=false;try{await navigator.clipboard.writeText(cp.dataset.cp);ok=true}catch(_){try{const t=document.createElement('textarea');t.value=cp.dataset.cp;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
     cp.textContent=ok?'Copied':'Select it';setTimeout(()=>cp.textContent='Copy',1400);return}
   const sh=e.target.closest('[data-show]');
-  if(sh){run(sh.dataset.show+' /?');$('#win').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})}});
-chips();render();
+  if(sh){run(sh.dataset.show+(os==='mac'?' --help':' /?'));$('#win').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})}});
 
-/* operators & keys */
-const OPS=[['&','Run both commands, one after the other','dir & echo done'],['&&','Run the second only if the first succeeds','mkdir out && cd out'],['||','Run the second only if the first fails','ping -n 1 host || echo down'],['|','Pipe output into the next command','tasklist | find "node"'],['>','Send output to a file, overwriting it','dir > files.txt'],['>>','Append output to a file','echo hi >> log.txt'],['<','Feed a file in as input','sort < names.txt'],['2>','Send errors to a file','build 2> errors.txt'],['2>&1','Send errors to the same place as output','build > all.log 2>&1'],['> nul','Throw output away','del *.tmp > nul 2>&1'],['^','Escape a special character, or continue on the next line','echo a ^& b'],['( )','Group commands into one block','(echo a & echo b) > two.txt'],['%var%','Insert a variable\'s value','echo %USERPROFILE%'],['!var!','Delayed expansion inside loops (after setlocal enabledelayedexpansion)','echo !count!'],['* ?','Wildcards: any characters, or exactly one','del report?.txt'],['%1 … %9, %*','Batch arguments, or all of them','echo %*'],['%~dp0','Folder of the running batch file','cd /d "%~dp0"'],['%errorlevel%','Exit code of the last command','echo %errorlevel%']];
-$('#ops').innerHTML=OPS.map(([a,b,c])=>`<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td><td><code>${esc(c)}</code></td></tr>`).join('');
-const KEYS=[['Tab','Complete a file or folder name; press again to cycle'],['↑ / ↓','Previous or next command'],['F7','Pick from command history'],['F3','Repeat the last command'],['Ctrl + C','Stop the running command'],['Esc','Clear the current line'],['Ctrl + Shift + Enter','From Start menu search: open as administrator'],['Alt + F7','Clear history'],['Ctrl + A','Select all text in the window']];
-$('#keys').innerHTML=KEYS.map(([a,b])=>`<tr><td><kbd>${esc(a)}</kbd></td><td>${esc(b)}</td></tr>`).join('');
+/* platform switch */
+function setOS(k){
+  if(!PL[k])k='win';
+  os=k;P=PL[k];D=load(k);
+  document.documentElement.dataset.os=k;document.title=P.doc;
+  for(const b of document.querySelectorAll('.plat [role=tab]'))b.setAttribute('aria-selected',String(b.dataset.os===k));
+  $('#h1').textContent=P.h1;
+  $('#lede').textContent=`${D.C.length} commands, including ${D.NLEG} legacy ones (${P.legacyWhat}), with every syntax form, ${D.NOPT.toLocaleString()} documented switches and when each command appeared or was removed. Type one into the ${k==='mac'?'Terminal':'console'}, or browse by group below.`;
+  $('#win').classList.toggle('mac',k==='mac');$('#bar').innerHTML=P.bar;$('#pr').textContent=P.prompt;
+  inp.placeholder=P.ph;fq.placeholder=P.fph;$('#lb').textContent=P.lb;$('#la').textContent=P.la;$('#hint').innerHTML=P.hint;
+  $('#opsl').textContent=P.opsl;$('#keysl').textContent=P.keysl;
+  $('#ops').innerHTML=P.ops.map(([a,b,c])=>`<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td><td><code>${esc(c)}</code></td></tr>`).join('');
+  $('#keys').innerHTML=P.keys.map(([a,b])=>`<tr><td>${a.split(' / ').map(kb).join(' / ')}</td><td>${esc(b)}</td></tr>`).join('');
+  active.clear();fq.value='';onlyB.checked=onlyA.checked=false;incL.checked=true;chips();render();
+  out.innerHTML='';hist=[];hi=0;inp.value='';
+  print(`<div class="dim">${esc(P.welcome)}${lk('help')} for the full list.\n</div>`);run(P.start);suggest();
+}
+document.querySelector('.plat').addEventListener('click',e=>{const b=e.target.closest('[data-os]');if(!b||b.dataset.os===os)return;const h=b.dataset.os==='mac'?'#macos':'#windows';if(location.hash!==h){try{history.replaceState(null,'',h)}catch(_){location.hash=h}}setOS(b.dataset.os)});
+document.querySelector('.plat').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const t=document.querySelector(`.plat [data-os="${os==='win'?'mac':'win'}"]`);t.focus();t.click()});
+const fromHash=()=>location.hash==='#macos'?'mac':'win';
+addEventListener('hashchange',()=>{const k=fromHash();if(k!==os)setOS(k)});
+setOS(fromHash());
 }
 </script>
 </body>
