@@ -6,10 +6,10 @@
 <title>CMD Command Reference</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700&family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
 <style>
 /* VOICE: practical, exact, like a well-kept reference card.
-   IDEA: the page is a command window you can type into: Windows Command Prompt or macOS Terminal.
+   IDEA: the page is a command window you can type into: Windows Command Prompt, macOS Terminal or a Linux terminal.
    PICTURE: a live console that answers any command with its syntax and examples.
    COLOUR and TYPE: Windows light grey or night, console black #0c0c0c, Windows blue accent, Campbell palette per group; Segoe/Noto Sans + Cascadia/JetBrains Mono.
    LAYOUT: modest title, console as the first screen, then a filterable list, operators, shortcuts. */
@@ -113,8 +113,17 @@ td:first-child code{font-weight:600;white-space:nowrap}
 .lights{position:absolute;left:12px;top:11px;display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
 .mtitle{font:600 13px var(--sans);color:#bdbdbd}
 .win.mac .out .h{color:#ffd479}.win.mac .out .x,.win.mac .lk{color:#7ad7ff}
-[data-os=mac] .w-only,:root:not([data-os=mac]) .m-only{display:none}
+.w-only,.m-only,.l-only{display:none}[data-os=win] .w-only,[data-os=mac] .m-only,[data-os=lin] .l-only{display:block}
 @media(max-width:480px){.plat{display:flex}.plat button{flex:1;justify-content:center;padding:8px 10px;font-size:14px}.mtitle{display:none}}
+:root[data-os=lin]{--bg:light-dark(#f6f5f4,#141414);--acc:light-dark(#c34113,#ff7a45);--accInk:light-dark(#fff,#2a0e00);--sans:"Ubuntu","Cantarell","Noto Sans",system-ui,sans-serif;--mono:"Ubuntu Mono","DejaVu Sans Mono","JetBrains Mono",monospace}
+.win.lin{--con:#300a24;border-radius:12px}
+.win.lin .out,.win.lin .inl{font-size:16px}
+.win.lin .bar{position:relative;justify-content:center;background:#2c2c2c;height:38px;padding:0}
+.gtitle{font:700 13px var(--sans);color:#e6e6e6}
+.gbtns{position:absolute;right:8px;top:7px;display:flex;gap:6px}.gbtns span{width:24px;height:24px;border-radius:50%;background:#3c3c3c;color:#ddd;display:grid;place-items:center;font-size:11px}
+.win.lin .out .h{color:#fce94f}.win.lin .out .x,.win.lin .lk{color:#8ae234}.win.lin .inl .pr,.win.lin .out .pr{color:#8ae234}
+@media(max-width:560px){.plat button{padding:8px 8px;font-size:13px;gap:6px}}
+@media(max-width:420px){.plat button svg,.plat button>span[aria-hidden]{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band hero"><div class="wrap">
@@ -122,6 +131,7 @@ td:first-child code{font-weight:600;white-space:nowrap}
 <div class="plat" role="tablist" aria-label="Operating system">
   <button role="tab" id="t-win" data-os="win" aria-selected="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2.5l6-.8v5.8H1zM8 1.6l7-1v6.9H8zM1 8.5h6v5.8l-6-.8zM8 8.5h7v6.9l-7-1z"/></svg>Windows CMD</button>
   <button role="tab" id="t-mac" data-os="mac" aria-selected="false"><span aria-hidden="true" style="font-size:17px;line-height:1">&#8984;</span>macOS Terminal</button>
+  <button role="tab" id="t-lin" data-os="lin" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 6l2.5 2L4 10M8 10.5h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Linux</button>
 </div>
 <h1 id="h1">Windows Command Prompt, command by command</h1>
 <p class="lede" id="lede">Type a command below to see every syntax form, every switch, real examples and its version history, or browse by group further down.</p>
@@ -164,6 +174,7 @@ td:first-child code{font-weight:600;white-space:nowrap}
 <footer class="band foot"><div class="wrap">
 <p class="w-only">Flags: <b>Built-in</b> means the command lives inside cmd.exe (no separate .exe). <b>Admin</b> means run the window as administrator. <b>Legacy</b> commands are gone from current Windows; their History line says when they existed. "NT-family" means Windows NT, 2000, XP and everything since; "command extensions" are cmd.exe's enhanced features, on by default since Windows 2000. Every command accepts <code>/?</code> for its full help. Official reference: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands">Microsoft Windows Commands</a>.</p>
 <p class="m-only">Flags: <b>Built-in</b> means it's part of the zsh shell itself. <b>sudo</b> means it needs administrator rights: put <code>sudo</code> in front and enter your password. <b>Recovery only</b> changes work only in macOS Recovery. <b>Legacy</b> commands have been removed or deprecated; their History line says when. Some tools need Terminal to have Full Disk Access (System Settings &gt; Privacy &amp; Security). macOS uses BSD versions of the Unix tools, so options can differ from Linux. Homebrew (brew) isn't built in. <code>man command</code> shows the full manual. Official guide: <a href="https://support.apple.com/guide/terminal/welcome/mac">Apple Terminal User Guide</a>.</p>
+<p class="l-only">Flags: <b>Built-in</b> means it's part of the bash shell itself. <b>sudo</b> means it needs root: put <code>sudo</code> in front. <b>Deprecated</b> and <b>Legacy</b> tools have modern replacements, named in each entry. Package names and defaults differ between distributions (Debian and Ubuntu, Fedora and RHEL, Arch, openSUSE, Alpine); some tools here need installing first. Options shown are for the GNU versions; BusyBox systems such as Alpine have fewer. <code>man command</code> or <code>command --help</code> shows the full manual. Reference: <a href="https://www.gnu.org/software/coreutils/manual/">GNU Coreutils manual</a> and <a href="https://man7.org/linux/man-pages/">Linux man pages</a>.</p>
 </div></footer>
 
 <script type="text/plain" id="data">
@@ -5435,6 +5446,1964 @@ The old launchctl syntax. It still works, but Apple steers you to bootstrap and 
 $ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.me.agent.plist ;; Modern form
 @ Mac OS X 10.4 Tiger onward; legacy since 10.10 Yosemite.
 </script>
+<script type="text/plain" id="data-lin">
+## ls | files |
+List directory contents.
+> ls [OPTION]... [FILE]...
+- -l :: Long format: permissions, links, owner, group, size, date, name
+- -a, --all :: Include entries starting with .
+- -A, --almost-all :: Like -a, without . and ..
+- -h, --human-readable :: Sizes like 1K, 234M, 2G (with -l or -s)
+- --si :: Like -h, powers of 1000
+- -R, --recursive :: List subfolders recursively
+- -t :: Sort by modification time, newest first
+- -S :: Sort by size, largest first
+- -X / -v :: Sort by extension / natural version order
+- -U :: Don't sort (directory order)
+- --sort=WORD :: none, size, time, version, extension, width
+- -r, --reverse :: Reverse the sort
+- -1 :: One entry per line
+- -d, --directory :: List folders themselves, not their contents
+- -F, --classify :: Type markers: / folder, * executable, @ symlink, | FIFO, = socket
+- -p :: / after folders only
+- -i, --inode :: Inode numbers
+- -s, --size :: Allocated size in blocks
+- -n, --numeric-uid-gid :: Numeric user and group IDs
+- -o / -g :: Long format without group / without owner
+- -Z, --context :: SELinux security context
+- --color[=WHEN] :: always, auto or never
+- --time=WORD :: Show or sort by atime, ctime, birth (creation) instead of mtime
+- --time-style=STYLE :: full-iso, long-iso, iso, locale or +FORMAT
+- --full-time :: Like -l --time-style=full-iso
+- --group-directories-first :: Folders before files
+- -I PATTERN / --hide=PATTERN :: Don't list matching names
+- -L, --dereference :: Show the target of symlinks
+- -Q / --quoting-style=WORD :: How to quote names
+- -m / -x / -C :: Comma-separated / across / down columns
+- -w COLS :: Output width
+- -k / --block-size=SIZE :: Block size for sizes
+$ ls -lah
+$ ls -lt | head ;; Ten most recently changed
+$ ls -l --time-style=long-iso --group-directories-first
+@ GNU coreutils; in every distribution. BusyBox (Alpine, embedded) has a smaller ls.
+## cd | files | b
+Change the current directory (a bash built-in).
+> cd [-L | [-P [-e]] [-@]] [dir]
+- dir :: Folder to go to; ~ is home, .. the parent, / the root
+- - :: Back to the previous folder ($OLDPWD)
+- (no argument) :: Your home folder
+- -L / -P :: Keep or resolve symbolic links
+- -e :: With -P, fail if the current folder can't be determined
+- CDPATH :: Variable of folders cd searches
+$ cd /var/log
+$ cd - ;; Back to where you were
+@ Shell built-in.
+## pwd | files | b
+Print the current folder.
+> pwd [-LP]
+- -L / -P :: Keep / resolve symlinks
+$ pwd
+@ Shell built-in; also /usr/bin/pwd (coreutils).
+## mkdir | files |
+Create folders.
+> mkdir [OPTION]... DIRECTORY...
+- -p, --parents :: Create missing parents; no error if it exists
+- -m, --mode=MODE :: Permissions, e.g. 700
+- -v, --verbose :: Print each folder created
+- -Z / --context=CTX :: SELinux context
+$ mkdir -p ~/projects/app/{src,tests,docs}
+@ GNU coreutils.
+## rmdir | files |
+Remove empty folders.
+> rmdir [OPTION]... DIRECTORY...
+- -p, --parents :: Also remove parents that become empty
+- --ignore-fail-on-non-empty :: No error for non-empty folders
+- -v :: Verbose
+$ rmdir -p a/b/c
+@ GNU coreutils.
+## cp | files |
+Copy files and folders.
+> cp [OPTION]... [-T] SOURCE DEST
+> cp [OPTION]... SOURCE... DIRECTORY
+> cp [OPTION]... -t DIRECTORY SOURCE...
+- -r, -R, --recursive :: Copy folders recursively
+- -a, --archive :: Recursive, keep links, permissions, times, owner (-dR --preserve=all)
+- -p :: Keep mode, owner and timestamps
+- --preserve[=LIST] :: mode, ownership, timestamps, context, links, xattr, all
+- -i, --interactive :: Ask before overwriting
+- -n, --no-clobber :: Never overwrite
+- -f, --force :: Remove a destination that can't be opened, then retry
+- -u, --update[=older|none|all] :: Copy only when the source is newer
+- -v, --verbose :: Print each file
+- -l / -s :: Make hard links / symlinks instead of copying
+- --reflink[=auto|always] :: Copy-on-write clone (Btrfs, XFS)
+- --sparse=WHEN :: auto, always or never
+- -L / -P / -H :: Follow symlinks always / never / on the command line
+- -b, --backup[=CONTROL] :: Back up existing destination files
+- -x, --one-file-system :: Stay on one file system
+- -t DIR / -T :: Target folder first / treat DEST as a normal file
+- --parents :: Recreate the source path under the destination
+- --attributes-only :: Copy only attributes
+- --remove-destination :: Delete each destination file first
+$ cp -a /etc/nginx ~/nginx-backup
+$ cp -r src/ dest/
+$ cp --reflink=auto big.img copy.img
+@ GNU coreutils. -n's behaviour changed slightly in coreutils 9.2; --update=none is the explicit form.
+## mv | files |
+Move or rename files and folders.
+> mv [OPTION]... [-T] SOURCE DEST
+> mv [OPTION]... SOURCE... DIRECTORY
+> mv [OPTION]... -t DIRECTORY SOURCE...
+- -i / -n / -f :: Ask / never / always overwrite
+- -u, --update :: Only when the source is newer
+- -v :: Verbose
+- -b, --backup[=CONTROL] :: Keep a backup of replaced files
+- -t DIR / -T :: Target folder first / treat DEST as a file
+- --strip-trailing-slashes :: Remove trailing / from sources
+- --exchange :: Swap two files atomically (coreutils 9.5+)
+$ mv old.txt new.txt
+$ mv -iv *.jpg ~/Pictures/
+@ GNU coreutils. rename (util-linux or Perl version) renames many files by pattern.
+## rm | files |
+Delete files and folders. There's no Recycle Bin.
+> rm [OPTION]... [FILE]...
+- -r, -R, --recursive :: Delete folders and their contents
+- -f, --force :: Don't ask; ignore missing files
+- -i :: Ask before each file
+- -I :: Ask once before more than three files or recursing
+- --interactive[=WHEN] :: never, once or always
+- -d, --dir :: Remove empty folders
+- -v :: Verbose
+- --one-file-system :: Don't cross file systems
+- --preserve-root[=all] / --no-preserve-root :: Refuse (or allow) rm -r /; default refuses
+$ rm notes.txt
+$ rm -rf build/ ;; Check the path first
+$ rm -I *.log
+@ GNU coreutils. --preserve-root has been the default since coreutils 6.4 (2006). gio trash moves files to the desktop Trash.
+## ln | files |
+Create hard or symbolic links.
+> ln [OPTION]... [-T] TARGET LINK_NAME
+> ln [OPTION]... TARGET... DIRECTORY
+- -s, --symbolic :: Symbolic link
+- -f, --force :: Replace existing files
+- -n, --no-dereference :: Treat a symlinked folder as a file
+- -r, --relative :: Make a relative symlink
+- -i / -v / -b :: Ask / verbose / back up
+- -T / -t DIR :: Treat LINK_NAME as a file / target folder first
+$ ln -s /opt/app/bin/app /usr/local/bin/app
+$ ln -sfn releases/v2 current ;; Repoint a symlink
+@ GNU coreutils.
+## touch | files |
+Create empty files or change timestamps.
+> touch [OPTION]... FILE...
+- -a / -m :: Only access / modification time
+- -c, --no-create :: Don't create missing files
+- -d, --date=STRING :: e.g. "2026-01-01 09:00" or "yesterday"
+- -t STAMP :: [[CC]YY]MMDDhhmm[.ss]
+- -r, --reference=FILE :: Copy another file's times
+- -h, --no-dereference :: Change a symlink itself
+$ touch .gitkeep
+$ touch -d "2 days ago" old.log
+@ GNU coreutils.
+## find | files |
+Search folder trees by name, type, size, time, owner and more, then act on matches.
+> find [-H] [-L] [-P] [-D debugopts] [-Olevel] [starting-point...] [expression]
+- -name PATTERN / -iname :: File name matches (case-insensitive with -iname)
+- -path / -ipath / -regex / -iregex :: Whole path matches; -regextype posix-extended etc.
+- -type c :: f file, d folder, l symlink, p pipe, s socket, b c devices; several with commas
+- -size [+-]n[cwbkMG] :: Bigger (+) or smaller (-), e.g. +100M
+- -mtime / -atime / -ctime [+-]n :: Changed n days ago
+- -mmin / -amin / -cmin [+-]n :: Same in minutes
+- -newer FILE / -newermt DATE :: Newer than a file / a date string
+- -user / -group / -nouser / -nogroup / -uid / -gid :: Ownership
+- -perm mode / -mode / /mode :: Exact / all of / any of these bits
+- -empty / -executable / -readable / -writable :: Tests
+- -maxdepth n / -mindepth n :: Limit depth (put first)
+- -xdev / -mount :: Stay on one file system
+- -prune :: Don't descend into a match
+- -samefile / -inum / -links :: Hard links and inodes
+- -print / -print0 / -printf FMT / -ls / -fprint FILE :: Output; -printf "%p %s\n"
+- -delete :: Delete matches
+- -exec CMD {} \; / -exec CMD {} + :: Run per match / with many at once
+- -execdir / -ok / -okdir :: In the match's folder / ask first
+- -quit :: Stop after the first match
+- ! / -not, -a / -and, -o / -or, \( \) :: Combine tests
+- -H / -L / -P :: Symlinks: command line / always / never
+$ find . -name "*.log" -mtime +30 -delete
+$ find / -xdev -type f -size +1G 2>/dev/null
+$ find . -type f -printf "%s %p\n" | sort -n | tail ;; Largest files
+$ find /var/www -type d -exec chmod 755 {} +
+@ GNU findutils.
+## locate,updatedb | files |
+Find files by name instantly from a prebuilt database.
+> locate [OPTION]... PATTERN...
+> updatedb [OPTION]...
+- -i, --ignore-case :: Ignore case
+- -c, --count :: Count matches
+- -l, --limit N :: At most N results
+- -r, --regexp REGEX / --regex :: Regular expression
+- -b, --basename :: Match the file name only
+- -e, --existing :: Only files that still exist
+- -0 :: NUL-separated output
+- -S, --statistics :: Database stats
+- updatedb :: Rebuild the database (sudo; normally runs daily)
+$ locate -i nginx.conf
+$ sudo updatedb
+@ mlocate, now plocate on Debian 12, Ubuntu 22.04 and Fedora; may need installing.
+## tree | files |
+Show a folder tree. Often needs installing (apt install tree).
+> tree [-acdfghilnpqrstuvxACDFJQNSUX] [-L level] [-P pattern] [-I pattern] [--gitignore] [--du] [--prune] [-o filename] [directory ...]
+- -L n :: Max depth
+- -a :: Include hidden files
+- -d :: Folders only
+- -I pattern :: Exclude, e.g. -I "node_modules|.git"
+- -P pattern :: Only matching files
+- --gitignore :: Respect .gitignore
+- -h / --du :: Sizes / folder totals
+- -f :: Full paths
+- -J / -X / -H base :: JSON / XML / HTML output
+$ tree -L 2 -I node_modules
+@ Separate package on most distributions.
+## stat | files |
+Detailed file or file system status.
+> stat [OPTION]... FILE...
+- -c, --format=FORMAT :: e.g. "%n %s %y" (name, size, modified)
+- --printf=FORMAT :: Like -c, with escapes and no newline
+- -f, --file-system :: File system status instead
+- -L, --dereference :: Follow symlinks
+- -t, --terse :: Terse output
+- Formats :: %a octal perms, %A rwx, %U owner, %G group, %s size, %w birth, %x %y %z access/modify/change
+$ stat file.txt
+$ stat -c "%a %U %n" *
+@ GNU coreutils.
+## file | files |
+Identify a file's type from its contents.
+> file [-bcdEhiklLNnprsSvzZ0] [--extension] [--mime-encoding] [--mime-type] [-e testname] [-F separator] [-f namefile] [-m magicfiles] [-P name=value] file ...
+- -b :: Omit the file name
+- -i / --mime-type / --mime-encoding :: MIME info
+- -L / -h :: Follow / don't follow symlinks
+- -z / -Z :: Look inside compressed files
+- -s :: Read devices (e.g. file -s /dev/sda1)
+- -k :: Keep going after the first match
+$ file mystery.bin
+$ sudo file -s /dev/nvme0n1p2 ;; File system on a partition
+@ Every distribution (file/libmagic).
+## du | files |
+Disk usage of files and folders.
+> du [OPTION]... [FILE]...
+- -h, --human-readable :: Readable sizes
+- -s, --summarize :: One total per argument
+- -d, --max-depth=N :: Only N levels deep
+- -a, --all :: Every file
+- -c, --total :: Grand total
+- -x, --one-file-system :: Stay on one file system
+- --exclude=PATTERN :: Skip matches
+- --apparent-size / -b :: Apparent size / in bytes
+- -t, --threshold=SIZE :: Only entries at least SIZE
+- --time :: Show last modification
+- -L / -P :: Follow / don't follow symlinks
+$ du -sh /var/log
+$ du -h -d 1 / 2>/dev/null | sort -h ;; Biggest top-level folders
+@ GNU coreutils. ncdu is a popular interactive alternative.
+## tar | files |
+Create and extract tar archives (GNU tar).
+> tar {-c|-x|-t|-r|-u|-d|-A} [OPTION...] [FILE]...
+- -c, --create / -x, --extract / -t, --list :: Create / extract / list
+- -r, --append / -u, --update / -A, --concatenate / -d, --diff :: Modify or compare
+- -f FILE :: Archive file (- for stdin or stdout)
+- -v :: Verbose
+- -z / -j / -J / --zstd :: gzip / bzip2 / xz / zstd
+- -a, --auto-compress :: Pick compression from the extension
+- -C DIR :: Change folder first
+- -p, --preserve-permissions :: Keep permissions on extract
+- --exclude=PATTERN / -X FILE :: Skip files
+- --strip-components=N :: Drop leading path parts on extract
+- -k, --keep-old-files / --skip-old-files :: Don't overwrite
+- --wildcards :: Use globs when extracting
+- -T FILE :: Read names from a file
+- --acls / --xattrs / --selinux :: Keep extended metadata
+- -O :: Extract to stdout
+- --listed-incremental=FILE :: Incremental backups
+$ tar -czvf site.tar.gz site/
+$ tar -xf archive.tar.xz -C /opt
+$ tar -tf backup.tar | head
+$ tar --zstd -cf data.tar.zst data/
+@ GNU tar. --zstd since tar 1.31 (2019).
+## gzip,xz,zstd,bzip2 | files |
+Compress or decompress single files.
+> gzip [OPTION]... [FILE]...
+> xz [OPTION]... [FILE]...
+> zstd [OPTION]... [FILE]...
+- -d :: Decompress (or gunzip, unxz, unzstd)
+- -k :: Keep the original
+- -c :: Write to stdout
+- -1 … -9 :: Faster … smaller (zstd goes to -19, --ultra -22)
+- -l :: Show compression ratio
+- -r :: Recurse (gzip)
+- -t :: Test integrity
+- -T n :: Threads (xz, zstd; 0 = all cores)
+- -v :: Verbose
+- zcat / xzcat / zstdcat :: Read without decompressing to disk
+$ gzip -k access.log
+$ xz -T0 -9 image.raw
+$ zstd -19 --rm data.tar
+@ gzip and bzip2 everywhere; xz and zstd on modern distributions.
+## zip,unzip | files |
+Create and extract .zip archives. May need installing.
+> zip [-options] [-b path] [-t mmddyyyy] [-n suffixes] [zipfile list] [-xi list]
+> unzip [-Z] [-opts[modifiers]] file[.zip] [list] [-x xlist] [-d exdir]
+- zip -r :: Include folders
+- zip -e :: Encrypt with a password
+- zip -9 / -0 :: Best compression / store only
+- zip -x pattern :: Exclude
+- zip -u / -f / -m :: Update / freshen / move into the zip
+- unzip -l / -t :: List / test
+- unzip -d dir :: Extract into a folder
+- unzip -o / -n :: Overwrite / never overwrite
+- unzip -q :: Quiet
+$ zip -r site.zip site -x "*.git*"
+$ unzip -l archive.zip
+@ Info-ZIP packages.
+## rsync | files |
+Fast, incremental file copying, locally or over SSH.
+> rsync [OPTION...] SRC... [DEST]
+> rsync [OPTION...] SRC... [USER@]HOST:DEST
+> rsync [OPTION...] [USER@]HOST:SRC... [DEST]
+- -a, --archive :: Recursive, keep links, perms, times, group, owner, devices
+- -v / -q :: Verbose / quiet
+- -z :: Compress in transit
+- -n, --dry-run :: Show what would change
+- --delete :: Delete files missing from the source
+- -e "ssh -p 2222" :: Remote shell options
+- -P :: --partial --progress
+- --info=progress2 :: One overall progress line
+- -h :: Human-readable numbers
+- -u, --update :: Skip files newer at the destination
+- --exclude=PATTERN / --exclude-from=FILE / --include :: Filters
+- -H / -A / -X :: Keep hard links / ACLs / xattrs
+- --bwlimit=RATE :: Bandwidth cap
+- --checksum, -c :: Compare by checksum, not size and time
+- --backup --backup-dir=DIR :: Keep replaced files
+- --remove-source-files :: Move instead of copy
+- src/ vs src :: A trailing slash copies the contents, not the folder
+$ rsync -avh --progress ~/Photos/ /mnt/backup/Photos/
+$ rsync -avz --delete site/ deploy@server:/var/www/site/
+$ rsync -an --delete src/ dest/ ;; Dry run
+@ rsync package; on most distributions by default.
+## xdg-open | files |
+Open a file or URL with the desktop's default app.
+> xdg-open { file | URL }
+$ xdg-open .
+$ xdg-open report.pdf
+@ xdg-utils, on desktop installs. gio open does the same on GNOME.
+## cat,tac | text |
+Print and join files (tac prints them last line first).
+> cat [OPTION]... [FILE]...
+> tac [OPTION]... [FILE]...
+- -n, --number :: Number every line
+- -b, --number-nonblank :: Number non-blank lines
+- -s, --squeeze-blank :: Squeeze repeated blank lines
+- -A, --show-all :: Show tabs, line ends and non-printing characters
+- -E / -T / -v :: $ at line ends / ^I for tabs / non-printing
+$ cat a.txt b.txt > both.txt
+$ cat -A script.sh ;; Spot stray tabs and \r characters
+@ GNU coreutils.
+## less,more | text |
+Page through text.
+> less [options] [file ...]
+> more [options] [file ...]
+- -N :: Line numbers
+- -S :: Chop long lines
+- -i / -I :: Smart / always case-insensitive search
+- -R :: Show colours
+- -F / -X :: Quit if one screen / don't clear on exit
+- +F :: Follow like tail -f
+- -p PATTERN :: Start at the first match
+- Keys :: Space / b page, /text search, n N next / previous, g G top / bottom, F follow, q quit
+$ less -N /var/log/syslog
+$ journalctl -u nginx | less -S
+@ less package; more from util-linux.
+## head,tail | text |
+Show the start or end of files; tail -f follows a growing log.
+> head [OPTION]... [FILE]...
+> tail [OPTION]... [FILE]...
+- -n N :: Lines (head -n -N all but the last N; tail -n +N from line N)
+- -c N :: Bytes
+- -q / -v :: Never / always print file names
+- tail -f :: Follow as the file grows
+- tail -F :: Follow by name, reopening after rotation
+- tail --pid=PID :: Stop following when a process ends
+- tail -s N :: Sleep interval with -f
+$ tail -f /var/log/nginx/error.log
+$ head -n -1 file.txt ;; Everything but the last line
+@ GNU coreutils.
+## grep | text |
+Search text with regular expressions.
+> grep [OPTION...] PATTERNS [FILE...]
+> grep [OPTION...] -e PATTERNS ... [FILE...]
+> grep [OPTION...] -f PATTERN_FILE ... [FILE...]
+- -i / --no-ignore-case :: Ignore case / don't
+- -v, --invert-match :: Lines that don't match
+- -n / -b / -H / -h :: Line numbers / byte offsets / show / hide file names
+- -r / -R :: Recurse (-R follows symlinks)
+- -l / -L :: Files that match / don't match
+- -c :: Count matching lines
+- -w / -x :: Whole words / whole lines
+- -E / -F / -G / -P :: Extended / fixed strings / basic / Perl regex
+- -o :: Only the matching part
+- -A N / -B N / -C N :: Context lines after / before / around
+- -e PATTERN / -f FILE :: Patterns
+- -m N :: Stop after N matches
+- -q / -s :: Quiet (exit code only) / no error messages
+- -a / -I / --binary-files=TYPE :: Binary handling
+- -z / -Z :: NUL-separated lines / NUL after file names
+- --include / --exclude / --exclude-dir=GLOB :: Filter files in -r
+- --color[=WHEN] :: Highlight matches
+- --line-buffered :: Flush each line (pipes)
+$ grep -rn "TODO" src/
+$ grep -Ei "error|fail" app.log
+$ grep -oP '(?<=user=)\w+' auth.log ;; Perl regex lookbehind
+$ ps aux | grep -v grep | grep nginx
+@ GNU grep. egrep and fgrep print obsolescence warnings since grep 3.8 (2022); use grep -E and grep -F.
+## sed | text |
+Stream editor: find and replace, delete or insert lines.
+> sed [OPTION]... {script} [input-file]...
+- -i[SUFFIX], --in-place[=SUFFIX] :: Edit files in place (optional backup suffix)
+- -E, -r :: Extended regular expressions
+- -n, --quiet :: Print only what you p
+- -e script / -f file :: Script from argument / file
+- -s, --separate :: Treat files separately
+- -z, --null-data :: NUL-separated lines
+- -u / --debug :: Unbuffered / annotate execution
+- s/re/repl/flags :: Substitute: g all, N nth, p print, i case-insensitive, w file, e execute
+- d / p / q / Q :: Delete / print / quit (with or without printing)
+- a text / i text / c text :: Append / insert / change lines
+- y/abc/xyz/ :: Transliterate
+- = / l :: Line number / show unambiguously
+- N D P h H g G x :: Multi-line and hold-space commands
+- Addresses :: 5, $, /re/, 5,10, /a/,/b/, 0~3 (every 3rd), addr! to invert
+$ sed -i 's/http:/https:/g' *.html
+$ sed -n '10,20p' file.txt
+$ sed -i.bak '/^#/d' config ;; Drop comments, keep a .bak
+@ GNU sed. Its -i takes no separate argument, unlike macOS sed.
+## awk | text |
+Pattern scanning and processing: columns, sums and reports. gawk on most distributions, mawk on Debian and Ubuntu.
+> awk [POSIX or GNU style options] -f program-file [--] file ...
+> awk [POSIX or GNU style options] [--] 'program-text' file ...
+- -F fs :: Field separator, e.g. -F: or -F,
+- -v var=val :: Set a variable
+- -f file :: Program from a file
+- -i inplace (gawk) :: Edit files in place
+- $0 / $1 … $NF :: Whole line / fields / last field
+- NR / NF / FS / OFS / RS / FILENAME :: Built-in variables
+- BEGIN { } / END { } :: Before / after input
+- printf / length / substr / split / gsub / tolower / strftime (gawk) :: Functions
+$ awk -F: '$3 >= 1000 { print $1 }' /etc/passwd ;; Regular user accounts
+$ df -h | awk 'NR>1 { print $5, $6 }'
+$ awk '{ s += $1 } END { print s }' numbers.txt
+@ Every distribution.
+## cut | text |
+Cut columns or characters from each line.
+> cut OPTION... [FILE]...
+- -f, --fields=LIST :: Fields, e.g. 1,3 or 2-
+- -d, --delimiter=DELIM :: Field delimiter (default tab)
+- -c / -b LIST :: Characters / bytes
+- -s, --only-delimited :: Skip lines without the delimiter
+- --complement :: Everything except the selection
+- --output-delimiter=STR :: Delimiter in the output
+$ cut -d: -f1,7 /etc/passwd
+@ GNU coreutils.
+## sort,uniq | text |
+Sort lines; remove or count duplicates.
+> sort [OPTION]... [FILE]...
+> uniq [OPTION]... [INPUT [OUTPUT]]
+- sort -n / -g / -h / -V / -M :: Numeric / general / human sizes / versions / months
+- sort -r / -R :: Reverse / random
+- sort -k POS1[,POS2] / -t SEP :: Sort key and separator
+- sort -u :: Unique
+- sort -f / -b / -d :: Ignore case / leading blanks / dictionary order
+- sort -o FILE / -c / -s :: Output file / check sorted / stable
+- sort --parallel=N / -S SIZE :: Threads / buffer size
+- uniq -c / -d / -D / -u :: Count / only duplicates / all duplicates / only unique
+- uniq -i / -f N / -s N / -w N :: Ignore case / skip fields / skip characters / compare N characters
+$ sort -t, -k3 -n data.csv
+$ cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head ;; Top client IPs
+$ du -sh * | sort -h
+@ GNU coreutils.
+## wc | text |
+Count lines, words, characters and bytes.
+> wc [OPTION]... [FILE]...
+- -l / -w / -c / -m :: Lines / words / bytes / characters
+- -L :: Longest line
+- --files0-from=F :: Read NUL-separated names
+$ wc -l *.py
+@ GNU coreutils.
+## tr | text |
+Translate, squeeze or delete characters.
+> tr [OPTION]... STRING1 [STRING2]
+- -d / -s / -c :: Delete / squeeze repeats / use the complement
+- -t :: Truncate STRING1 to STRING2's length
+- Classes :: [:upper:] [:lower:] [:digit:] [:space:] [:alnum:] [:punct:]
+$ tr 'a-z' 'A-Z' < in.txt
+$ tr -d '\r' < dos.txt > unix.txt
+@ GNU coreutils.
+## diff,cmp,comm | text |
+Compare files: line by line (diff), byte by byte (cmp), or sorted sets (comm).
+> diff [OPTION]... FILES
+> cmp [OPTION]... FILE1 [FILE2 [SKIP1 [SKIP2]]]
+> comm [OPTION]... FILE1 FILE2
+- diff -u / -c / -y :: Unified / context / side by side
+- diff -r / -N :: Recurse folders / treat missing as empty
+- diff -q :: Only say whether they differ
+- diff -i / -w / -b / -B :: Ignore case / all whitespace / whitespace changes / blank lines
+- diff --color[=WHEN] :: Colour
+- diff -x PAT / --exclude-from=FILE :: Skip names
+- cmp -l / -s :: List differing bytes / silent
+- comm -1 -2 -3 :: Hide lines only in file 1 / only in file 2 / in both
+$ diff -u old.conf new.conf
+$ diff -rq dir1 dir2
+$ comm -12 <(sort a.txt) <(sort b.txt) ;; Lines in both
+@ GNU diffutils and coreutils.
+## xargs | text |
+Build command lines from input.
+> xargs [options] [command [initial-arguments]]
+- -0, --null :: NUL-separated input
+- -I REPLACE :: Replace REPLACE with each line
+- -n N / -L N :: N arguments / N lines per command
+- -P N :: N in parallel (0 = as many as possible)
+- -d DELIM :: Input delimiter
+- -r, --no-run-if-empty :: Skip when input is empty
+- -p / -t :: Ask / print each command
+- -a FILE :: Read arguments from a file
+- -s N / -x :: Max command length / exit if exceeded
+$ find . -name "*.tmp" -print0 | xargs -0 rm -f
+$ cat hosts.txt | xargs -I{} -P8 ping -c1 -W1 {}
+@ GNU findutils.
+## tee | text |
+Copy input to files and the screen.
+> tee [OPTION]... [FILE]...
+- -a :: Append
+- -i :: Ignore interrupts
+- -p :: Diagnose pipe errors
+$ make 2>&1 | tee build.log
+$ echo "vm.swappiness=10" | sudo tee /etc/sysctl.d/99-swap.conf
+@ GNU coreutils.
+## base64 | text |
+Encode or decode Base64.
+> base64 [OPTION]... [FILE]
+- -d, --decode :: Decode
+- -w, --wrap=COLS :: Wrap lines (0 disables)
+- -i, --ignore-garbage :: Skip invalid characters when decoding
+$ base64 -w0 key.bin
+$ echo aGVsbG8= | base64 -d
+@ GNU coreutils. basenc handles base32, base16 and others.
+## sha256sum,md5sum | text |
+Compute or check checksums (also sha1sum, sha512sum, b2sum).
+> sha256sum [OPTION]... [FILE]...
+- -c, --check :: Verify sums listed in a file
+- -b / -t :: Binary / text mode
+- --tag :: BSD-style output
+- --ignore-missing / --quiet / --status / --strict :: Options for -c
+$ sha256sum ubuntu.iso
+$ sha256sum -c SHA256SUMS --ignore-missing
+@ GNU coreutils.
+## iconv | text |
+Convert text between encodings.
+> iconv [OPTION...] [FILE...]
+- -f / -t ENCODING :: From / to, e.g. WINDOWS-1252, UTF-8
+- -c :: Drop characters that can't be converted
+- -l :: List encodings
+- -o FILE :: Output file
+$ iconv -f WINDOWS-1252 -t UTF-8 old.txt -o new.txt
+@ glibc.
+## vim,vi,nano | text |
+Terminal text editors.
+> vim [options] [file ...]
+> nano [OPTIONS] [[+LINE[,COLUMN]] FILE]...
+- vim -R / +N / -d a b / -u NONE :: Read-only / open at line N / diff / no config
+- vim keys :: i insert, Esc normal mode, :w save, :q quit, :wq save and quit, :q! discard, /text search, u undo
+- nano -l / -m / -B :: Line numbers / mouse / backups
+- nano keys :: Ctrl+O save, Ctrl+X exit, Ctrl+W search, Ctrl+K cut line, Ctrl+U paste
+$ sudo nano /etc/hosts
+$ sudoedit /etc/ssh/sshd_config ;; Edit as root with your own editor
+@ vi/vim on almost every system; nano is the default editor on Debian and Ubuntu.
+## man,info,apropos | text |
+Read manual pages and info documents.
+> man [man options] [[section] page ...] ...
+> man -k [apropos options] regexp ...
+> info [OPTION]... [MENU-ITEM...]
+- section :: 1 commands, 5 file formats, 8 admin commands, e.g. man 5 fstab
+- -k / apropos :: Search page descriptions
+- -f / whatis :: One-line summary
+- -a :: Every matching page
+- -w :: Path of the page file
+- command --help :: Quick usage on most GNU tools
+- tldr :: Community example pages (install separately)
+$ man rsync
+$ man -k partition
+$ info coreutils
+@ man-db on most distributions.
+## df | disk |
+Free and used space on mounted file systems.
+> df [OPTION]... [FILE]...
+- -h / -H :: Human-readable, powers of 1024 / 1000
+- -T, --print-type :: Show file system type
+- -t TYPE / -x TYPE :: Only / exclude a type, e.g. -x tmpfs
+- -i, --inodes :: Inode usage
+- -l, --local :: Local file systems only
+- -a, --all :: Include pseudo file systems
+- --output[=FIELDS] :: Pick columns: source, fstype, size, used, avail, pcent, target
+- --total :: Grand total
+- -P :: POSIX format
+$ df -hT
+$ df -h --output=target,pcent -x tmpfs -x devtmpfs
+@ GNU coreutils.
+## lsblk,blkid,findmnt | disk |
+List block devices, their UUIDs and labels, and what's mounted where.
+> lsblk [options] [device...]
+> blkid [options] [device...]
+> findmnt [options] [device | mountpoint]
+- lsblk -f :: File systems, labels, UUIDs, mount points
+- lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS,MODEL :: Choose columns
+- lsblk -d / -p / -J :: Disks only / full paths / JSON
+- lsblk -S / -t :: SCSI info / topology
+- blkid :: Every device's UUID, type and label (sudo for all)
+- blkid -o value -s UUID /dev/sdX1 :: Just the UUID
+- findmnt / findmnt -T path :: Mount tree / which mount holds a path
+- findmnt --verify :: Check /etc/fstab
+$ lsblk -f
+$ sudo blkid /dev/nvme0n1p2
+$ findmnt --verify ;; Catch fstab mistakes before rebooting
+@ util-linux.
+## fdisk,gdisk,parted | disk | a
+Partition disks (MBR and GPT). Changes can destroy data.
+> fdisk [options] device
+> fdisk -l [device...]
+> parted [options] [device [command [options...]...]]
+> gdisk device
+- fdisk -l :: List partition tables
+- fdisk device :: Interactive: p print, n new, d delete, t type, g new GPT, o new MBR, w write, q quit
+- parted -l :: List
+- parted device mklabel gpt | msdos :: New partition table
+- parted device mkpart NAME FS START END :: New partition, e.g. mkpart data ext4 1MiB 100%
+- parted device resizepart N END / rm N / print :: Resize, remove, show
+- parted -s / -a optimal :: Script mode / alignment
+- gdisk :: fdisk-style GPT editor (gptfdisk); sgdisk for scripts
+$ sudo fdisk -l
+$ sudo parted /dev/sdb --script mklabel gpt mkpart data ext4 1MiB 100%
+@ fdisk from util-linux (GPT support since 2.23, 2013); parted from GNU.
+## mkfs | disk | a
+Create a file system on a partition. Erases it.
+> mkfs [options] [-t type] [fs-options] device [size]
+> mkfs.ext4 [-L label] [-m reserved%] [-b block-size] device
+> mkfs.xfs [-L label] [-f] device
+> mkfs.vfat | mkfs.fat [-F 32] [-n LABEL] device
+> mkfs.exfat | mkfs.btrfs [-L label] device
+- -t type :: ext4, xfs, btrfs, vfat, exfat, ntfs (mkfs.ntfs) …
+- -L / -n LABEL :: Volume label
+- mkfs.ext4 -m 1 :: Reserve 1% for root instead of 5%
+- mkfs.xfs -f :: Overwrite an existing file system
+- mkfs.fat -F 32 :: FAT32
+$ sudo mkfs.ext4 -L data /dev/sdb1
+$ sudo mkfs.fat -F 32 -n USB /dev/sdc1
+@ util-linux wrapper, with e2fsprogs, xfsprogs, dosfstools, exfatprogs, btrfs-progs.
+## mount,umount | disk | a
+Attach and detach file systems.
+> mount [-fnrsvw] [-t fstype] [-o options] device mountpoint
+> mount -a [-t fstype] [-O optlist]
+> mount --bind | --rbind | --move olddir newdir
+> umount [-dflnrv] {directory | device}
+- (no arguments) :: List mounts (findmnt is clearer)
+- -t TYPE :: ext4, xfs, vfat, ntfs3, nfs, cifs, iso9660, tmpfs …
+- -o OPTIONS :: ro, rw, noatime, uid=, gid=, loop, remount, defaults, nofail
+- -a :: Mount everything in /etc/fstab
+- --bind :: Make a folder appear at another path
+- -o remount,rw / :: Make root writable again
+- umount -l :: Lazy: detach now, clean up when no longer busy
+- umount -f :: Force (unreachable NFS)
+- /etc/fstab :: UUID=… /mnt/data ext4 defaults,nofail 0 2
+$ sudo mount /dev/sdb1 /mnt/usb
+$ sudo mount -o loop disk.iso /mnt/iso
+$ sudo mount -t cifs //server/share /mnt/share -o username=alice
+$ sudo umount /mnt/usb
+@ util-linux. udisksctl mount -b /dev/sdb1 mounts without sudo on desktops.
+## fsck,e2fsck | disk | a
+Check and repair file systems. Run on unmounted file systems only.
+> fsck [-lsAVRTMNP] [-r [fd]] [-C [fd]] [-t fstype] [filesystem...] [--] [fs-specific-options]
+> e2fsck [-pacnyrdfkvtDFV] [-b superblock] [-B blocksize] [-l|-L bad_blocks_file] device
+- -A :: Every file system in fstab
+- -t TYPE :: Type
+- -n / -y / -p :: Check only / yes to everything / automatic safe repairs
+- -f :: Force a check even if clean
+- -C :: Progress bar
+- -b SB :: Use a backup superblock (e2fsck)
+- xfs_repair / btrfs check :: Other file systems' tools
+$ sudo umount /dev/sdb1 && sudo fsck -f /dev/sdb1
+$ sudo touch /forcefsck ;; Older way to check root at boot; systemd uses fsck.mode=force
+@ util-linux and e2fsprogs.
+## tune2fs,resize2fs | disk | a
+Adjust ext2/3/4 file system settings and size.
+> tune2fs [-c max-mount-counts] [-i interval] [-L label] [-m reserved%] [-O features] [-U UUID] [-l] device
+> resize2fs [-fFpPM] device [size]
+- tune2fs -l :: Show settings
+- tune2fs -L label / -U UUID :: Set label / UUID
+- tune2fs -m 1 :: Reserved blocks percentage
+- tune2fs -c N / -i Nd :: Check every N mounts / interval
+- tune2fs -O feature :: Turn on a feature
+- resize2fs device [size] :: Grow (online) or shrink (offline) to size or to fill the partition
+- resize2fs -P :: Minimum size
+$ sudo tune2fs -l /dev/sda2 | grep -i "mount count"
+$ sudo resize2fs /dev/vg0/data ;; After growing the volume
+@ e2fsprogs. xfs_growfs grows XFS.
+## lvm | disk | a
+Logical Volume Manager: pool disks and resize volumes.
+> pvcreate | pvs | pvdisplay | pvmove | pvremove device...
+> vgcreate | vgs | vgdisplay | vgextend | vgreduce | vgremove vg [device...]
+> lvcreate -L size | -l extents -n name vg
+> lvs | lvdisplay | lvextend | lvreduce | lvresize | lvremove | lvrename
+- pvcreate /dev/sdX :: Make a disk an LVM physical volume
+- vgcreate vg0 /dev/sdX :: Group physical volumes
+- vgextend vg0 /dev/sdY :: Add a disk to the group
+- lvcreate -L 20G -n data vg0 :: New logical volume
+- lvcreate -l 100%FREE :: Use all free space
+- lvextend -r -L +10G vg0/data :: Grow and resize the file system (-r)
+- lvcreate -s -L 5G -n snap vg0/data :: Snapshot
+- pvs / vgs / lvs :: Summaries
+$ sudo lvs
+$ sudo lvextend -r -l +100%FREE /dev/vg0/root
+@ LVM2.
+## mkswap,swapon,swapoff | disk | a
+Set up and switch swap space.
+> mkswap [-L label] [-U UUID] device | file
+> swapon [-p priority] [-s] [--show] {-a | specialfile...}
+> swapoff {-a | specialfile...}
+- mkswap :: Prepare a partition or file
+- swapon --show :: Active swap
+- swapon -a / swapoff -a :: All swap in fstab
+- -p N :: Priority
+$ sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+$ swapon --show
+@ util-linux.
+## dd | disk | a
+Low-level copy: write disk images, clone drives, create test files. A wrong of= destroys data.
+> dd [OPERAND]...
+- if=FILE / of=FILE :: Input / output
+- bs=BYTES :: Block size, e.g. 4M
+- count=N / skip=N / seek=N :: Blocks to copy / skip in input / skip in output
+- status=progress :: Show progress
+- conv=fsync / notrunc / sync,noerror :: Flush / don't truncate / pad bad blocks and continue
+- oflag=direct / iflag=fullblock :: Bypass cache / read full blocks
+$ sudo dd if=ubuntu.iso of=/dev/sdX bs=4M status=progress conv=fsync ;; Check the device with lsblk first
+$ dd if=/dev/zero of=test.bin bs=1M count=1024
+@ GNU coreutils. status=progress since coreutils 8.24 (2015).
+## mdadm | disk | a
+Manage Linux software RAID.
+> mdadm [mode] raiddevice [options] component-devices
+- --create /dev/md0 --level=1 --raid-devices=2 /dev/sda1 /dev/sdb1 :: New array
+- --detail /dev/md0 :: Status
+- --assemble --scan :: Start existing arrays
+- --add / --fail / --remove device :: Replace disks
+- --examine device :: Read a member's superblock
+- cat /proc/mdstat :: Quick status
+$ cat /proc/mdstat
+$ sudo mdadm --detail /dev/md0
+@ mdadm package.
+## smartctl | disk | a
+Disk health from SMART data. Package smartmontools.
+> smartctl [options] device
+- -a / -x :: All SMART info / extended
+- -H :: Overall health verdict
+- -t short | long :: Run a self-test
+- -l selftest :: Test results
+- -i :: Device identity
+$ sudo smartctl -H /dev/sda
+$ sudo smartctl -a /dev/nvme0
+@ smartmontools; may need installing.
+## uname,hostnamectl | sys |
+Kernel, architecture and host details.
+> uname [OPTION]...
+> hostnamectl [OPTIONS...] {COMMAND}
+- uname -a :: Everything
+- uname -r / -m / -n / -s / -o :: Kernel release / machine (x86_64, aarch64) / host name / kernel name / OS
+- hostnamectl :: Host name, OS, kernel, architecture, hardware, virtualization
+- hostnamectl set-hostname NAME :: Change the host name (sudo)
+- hostnamectl --static / --pretty / --transient :: Which name to show or set
+$ uname -r
+$ hostnamectl
+$ sudo hostnamectl set-hostname web01
+@ uname from coreutils; hostnamectl from systemd.
+## os-release,lsb_release | sys |
+Which distribution and version you're running.
+> cat /etc/os-release
+> lsb_release [-a | -d | -c | -r | -i | -s]
+- /etc/os-release :: NAME, VERSION, ID, VERSION_CODENAME (every systemd distro)
+- lsb_release -a :: Distributor, description, release, codename
+- -s :: Short output
+$ cat /etc/os-release
+$ lsb_release -cs ;; e.g. noble
+@ /etc/os-release is standard since systemd; lsb_release may need installing on non-Debian systems.
+## lscpu,lspci,lsusb,lshw | sys |
+Hardware: CPU, PCI devices, USB devices and a full inventory.
+> lscpu [options]
+> lspci [options]
+> lsusb [options]
+> lshw [-short] [-class CLASS] [-html | -json | -xml]
+- lscpu :: CPU model, cores, threads, caches, flags
+- lspci -k :: PCI devices with their kernel drivers
+- lspci -nn / -v :: IDs / verbose
+- lsusb -t / -v :: USB tree / verbose
+- lshw -short :: Hardware summary (sudo)
+- lshw -class network | disk | memory :: One kind of device
+- dmidecode -t memory | bios | system :: Firmware tables (sudo)
+$ lscpu | grep "Model name"
+$ lspci -k | grep -A3 -i vga ;; Graphics card and driver
+$ sudo lshw -short
+@ util-linux (lscpu), pciutils, usbutils, lshw.
+## free | sys |
+Memory and swap usage.
+> free [options]
+- -h :: Human-readable
+- -m / -g :: Megabytes / gigabytes
+- -s N / -c N :: Repeat every N seconds / N times
+- -w :: Separate buffers and cache
+- -t :: Totals
+- available :: The column that matters: memory free for new programs
+$ free -h
+@ procps-ng.
+## uptime,w,who,last | sys |
+How long the system has been up, load averages, who is signed in and recent logins.
+> uptime [-p] [-s]
+> w [options] [user]
+> who [OPTION]... [FILE]
+> last [options] [username...] [tty...]
+- uptime -p / -s :: Pretty / since when
+- w :: Users and what they're running
+- who -b / -r :: Last boot / runlevel
+- last -n N :: Last N logins
+- last reboot :: Reboot history
+- lastb :: Failed logins (sudo)
+- lastlog :: Each user's last login
+$ uptime -p
+$ last -n 10
+@ procps-ng, coreutils, util-linux. Some distributions are moving from wtmp to wtmpdb (last via wtmpdb last).
+## dmesg | sys |
+Kernel ring buffer: hardware and driver messages.
+> dmesg [options]
+- -T, --ctime :: Human-readable times
+- -H, --human :: Pager and colour
+- -w, --follow :: Wait for new messages
+- -l LEVEL :: err, warn, info …
+- -f FACILITY :: kern, user, daemon …
+- -c :: Read and clear (sudo)
+- -k / journalctl -k :: Kernel messages from the journal instead
+$ sudo dmesg -T | tail -30
+$ sudo dmesg -w ;; Plug in a USB device and watch
+@ util-linux. Many distributions restrict dmesg to root (kernel.dmesg_restrict).
+## sysctl | sys | a
+Read and set kernel parameters.
+> sysctl [options] [variable[=value]] [...]
+> sysctl -p [file or regexp] [...]
+- -a :: Every parameter
+- -w name=value :: Set until reboot
+- -p [file] :: Load from /etc/sysctl.conf or a file
+- --system :: Load every /etc/sysctl.d/*.conf
+- -n :: Values only
+- Persistent :: Put settings in /etc/sysctl.d/99-local.conf
+$ sysctl vm.swappiness
+$ sudo sysctl -w net.ipv4.ip_forward=1
+@ procps-ng.
+## lsmod,modprobe,modinfo | sys | a
+Kernel modules: list, load, unload and inspect.
+> lsmod
+> modprobe [-r] [-v] [-n] [-a] module [parameters]
+> modinfo [-F field] module
+- lsmod :: Loaded modules
+- modprobe module :: Load with dependencies
+- modprobe -r module :: Unload
+- modinfo module :: Description, parameters, author, file
+- Blacklist :: /etc/modprobe.d/blacklist.conf with blacklist module
+- Load at boot :: /etc/modules-load.d/*.conf
+$ lsmod | grep kvm
+$ sudo modprobe -r uvcvideo && sudo modprobe uvcvideo ;; Reload the webcam driver
+@ kmod.
+## date,timedatectl | sys |
+Show or set the date, time, time zone and network time sync.
+> date [OPTION]... [+FORMAT]
+> timedatectl [OPTIONS...] {COMMAND}
+- date +FORMAT :: e.g. +%F (2026-12-03), +%s (Unix time), +%A
+- date -d STRING :: Parse: "tomorrow", "2 weeks ago", "@1767225600"
+- date -u / -I / -R :: UTC / ISO 8601 / RFC 5322
+- date -s STRING :: Set the clock (sudo)
+- timedatectl :: Time, zone, NTP status
+- timedatectl set-timezone ZONE / list-timezones :: Time zone, e.g. America/Phoenix
+- timedatectl set-ntp true :: Turn on network time sync
+- timedatectl timesync-status :: systemd-timesyncd details
+$ date -d "next friday" +%F
+$ sudo timedatectl set-timezone America/Phoenix
+@ date from coreutils; timedatectl from systemd. chronyc tracking on Fedora and RHEL (chrony).
+## localectl | sys |
+System locale and keyboard layout.
+> localectl [OPTIONS...] {COMMAND}
+- status :: Current locale and keymap
+- set-locale LANG=en_US.UTF-8 :: Set the locale
+- list-locales / list-keymaps :: Available values
+- set-keymap / set-x11-keymap LAYOUT :: Console / graphical keyboard
+$ localectl status
+@ systemd.
+## shutdown,reboot,poweroff | sys | a
+Shut down, restart or halt.
+> shutdown [OPTIONS...] [TIME] [WALL...]
+> reboot [OPTIONS...]
+> poweroff [OPTIONS...]
+> systemctl poweroff | reboot | suspend | hibernate | halt | soft-reboot
+- -h / -P :: Power off
+- -r :: Reboot
+- -H :: Halt
+- TIME :: now, +minutes, hh:mm
+- -c :: Cancel a scheduled shutdown
+- -k :: Only send the warning
+- systemctl soft-reboot :: Restart user space without the kernel (systemd 254+)
+$ sudo shutdown -r now
+$ sudo shutdown -h +15 "Maintenance in 15 minutes"
+$ sudo shutdown -c
+@ systemd versions on modern distributions; SysV init versions before.
+## systemctl | sys |
+Control systemd: services, timers, boot targets and power. Changes need sudo.
+> systemctl [OPTIONS...] COMMAND [UNIT...]
+- status UNIT :: State, recent logs, PID
+- start / stop / restart / reload UNIT :: Control a service now
+- enable / disable UNIT [--now] :: Start at boot (--now also starts or stops it)
+- is-active / is-enabled / is-failed UNIT :: Scriptable checks
+- list-units [--type=service] [--state=running | failed] :: Loaded units
+- list-unit-files [--state=enabled] :: Installed units
+- list-timers :: Scheduled timers (systemd's cron)
+- --failed / reset-failed :: Failed units / clear them
+- mask / unmask UNIT :: Block completely from starting
+- cat / edit UNIT [--full] :: Show unit file / add an override (drop-in)
+- daemon-reload :: Reload unit files after editing
+- show UNIT -p PROPERTY :: Raw properties
+- list-dependencies UNIT :: Dependency tree
+- get-default / set-default TARGET :: Boot to graphical.target or multi-user.target
+- isolate TARGET / rescue / emergency :: Switch targets
+- --user :: Your user services instead of the system's
+- -H host / -M container :: Remote host / container
+$ systemctl status nginx
+$ sudo systemctl enable --now docker
+$ systemctl --failed
+$ sudo systemctl edit nginx ;; Safe override in a drop-in file
+@ systemd: default in Fedora 15 (2011), RHEL 7 (2014), Debian 8 and Ubuntu 15.04 (2015). Older systems used service and chkconfig (see Legacy).
+## journalctl | sys |
+Read the systemd journal: logs from services, the kernel and boots.
+> journalctl [OPTIONS...] [MATCHES...]
+- -u UNIT :: One service
+- -f :: Follow live
+- -n N / -e :: Last N lines / jump to the end
+- -b [-N] :: This boot / earlier boots
+- --list-boots :: Boot history
+- -k :: Kernel messages
+- -p LEVEL :: Priority: emerg, alert, crit, err, warning, notice, info, debug
+- --since / --until "2026-12-01 10:00" | "1 hour ago" | today :: Time range
+- -g PATTERN :: Grep messages
+- -o short-iso | json | json-pretty | cat | verbose :: Output format
+- -r :: Newest first
+- --disk-usage / --vacuum-size=500M / --vacuum-time=2weeks :: Journal size and cleanup
+- _PID= / _UID= / _COMM= :: Field matches
+- --user :: Your user journal
+$ journalctl -u ssh -f
+$ journalctl -b -1 -p err ;; Errors from the previous boot
+$ journalctl --since "1 hour ago" -g "out of memory"
+$ sudo journalctl --vacuum-size=500M
+@ systemd. Add yourself to the systemd-journal or adm group to read every log without sudo.
+## systemd-analyze | sys |
+Boot performance and unit file checks.
+> systemd-analyze [OPTIONS...] COMMAND
+- (no command) / time :: Boot time
+- blame :: Slowest units at boot
+- critical-chain [UNIT] :: The chain that delayed boot
+- plot > boot.svg :: Boot chart
+- verify FILE :: Check a unit file
+- calendar EXPR :: Test an OnCalendar= expression
+- security [UNIT] :: Sandboxing exposure score
+$ systemd-analyze blame | head
+$ systemd-analyze calendar "Mon..Fri 08:00"
+@ systemd.
+## crontab | sys |
+Schedule recurring jobs with cron.
+> crontab [-u user] file
+> crontab [-u user] [-l | -r | -e] [-i]
+- -e :: Edit your crontab
+- -l / -r :: List / remove
+- -u user :: Another user's (sudo)
+- Line :: minute hour day-of-month month day-of-week command
+- @reboot / @daily / @hourly :: Shortcuts
+- /etc/cron.d, /etc/cron.daily … :: System-wide jobs
+$ crontab -e
+$ (crontab -l; echo "0 2 * * * /home/you/backup.sh") | crontab -
+@ cron (cronie or Debian cron). systemd timers are the modern alternative; some minimal images ship without cron.
+## at,atq,atrm | sys |
+Run a command once at a later time. Package at.
+> at [-f file] [-m] [-q queue] TIME
+> atq / atrm job...
+- TIME :: now + 30 minutes, 16:00, tomorrow, noon
+- -f file :: Commands from a file
+- -m :: Mail when done
+- atq / atrm :: List / remove jobs
+$ echo "systemctl restart app" | sudo at now + 10 minutes
+@ at package; systemd-run --on-active=10m is the systemd way.
+## lsof | proc |
+List open files and sockets.
+> lsof [options] [names]
+- -i [46][proto][@host][:port] :: Network files, e.g. -i :80, -i TCP
+- -sTCP:LISTEN :: Listening sockets
+- -n / -P :: No DNS / no port names
+- -p PID / -u USER / -c NAME :: Filter by process, user or command
+- +D DIR :: Everything open below a folder
+- -t :: PIDs only
+- -a :: AND conditions
+- +L1 :: Deleted files still held open (space not freed)
+$ sudo lsof -nP -i :8080
+$ sudo lsof +L1 ;; Deleted files eating disk space
+@ lsof package; ss and fuser cover many of the same tasks.
+## ps | proc |
+List processes.
+> ps [options]
+- aux :: Every process, user-oriented (BSD style)
+- -ef :: Every process, full format (Unix style)
+- -e / -A :: Every process
+- -u USER / -U USER :: By effective / real user
+- -p PID / -C NAME / --ppid PID :: By PID, command name or parent
+- -o FORMAT :: Columns, e.g. pid,ppid,user,%cpu,%mem,etime,cmd
+- --sort=-%cpu | -%mem | -etime :: Sort (- for descending)
+- -f / -F / -l / -j :: Full / extra full / long / jobs format
+- -H / --forest :: Process tree
+- -L / -T :: Threads
+- -Z :: SELinux context
+- -w / -ww :: Wider / unlimited width
+$ ps aux --sort=-%mem | head
+$ ps -ef --forest
+$ ps -o pid,etime,cmd -p 1234
+@ procps-ng.
+## top,htop | proc |
+Live view of processes and resource use (htop is friendlier; may need installing).
+> top [-bcEeHiOSs1] [-d secs] [-n max] [-u|U user] [-p pids] [-o field] [-w [cols]]
+> htop [-d delay] [-u user] [-p pids] [-s column] [-t]
+- -d N :: Refresh every N seconds
+- -n N / -b :: N iterations / batch mode for scripts
+- -u USER / -p PID :: Only these
+- -o FIELD :: Sort by %CPU, %MEM, TIME+ …
+- -H :: Threads
+- -c :: Full command lines
+- top keys :: P CPU sort, M memory sort, k kill, r renice, 1 per-CPU, c commands, q quit
+- htop keys :: F3 search, F4 filter, F5 tree, F6 sort, F9 kill, F10 quit
+$ top -o %MEM
+$ top -b -n 1 | head -20 ;; Snapshot
+$ htop -t
+@ top from procps-ng; htop is a separate package (btop is another popular choice).
+## kill,killall,pkill,pgrep | proc |
+Send signals to processes by PID or name, or find PIDs.
+> kill [-s signal | -signal] pid...
+> kill -l [signal]
+> killall [-eIgiqrvw] [-s signal] [-u user] [-o time] [-y time] name...
+> pkill [options] pattern
+> pgrep [options] pattern
+- -15 / -TERM :: Ask to exit (default)
+- -9 / -KILL :: Force (can't be caught)
+- -1 / -HUP :: Hang up; many daemons reload settings
+- -STOP / -CONT :: Pause / resume
+- -l :: List signal names
+- killall -i / -r / -u USER / -o 1h :: Ask / regex / by user / older than
+- pgrep -l / -a / -f / -x / -u USER / -n / -o :: Names / full lines / match full command / exact / user / newest / oldest
+- pkill -f / -u :: Match full command / by user
+$ kill 4120
+$ pkill -f "python app.py"
+$ pgrep -a nginx
+@ util-linux (kill), psmisc (killall), procps-ng (pkill, pgrep).
+## nice,renice,ionice | proc |
+Run with or change CPU and disk I/O priority.
+> nice [-n ADJUST] COMMAND [ARG]...
+> renice [-n] priority [-g|-p|-u] identifier...
+> ionice [-c class] [-n level] [-t] -p PID... | COMMAND [ARG]...
+- nice -n N :: Niceness from -20 (highest) to 19 (lowest); default 10
+- renice -n N -p PID :: Change a running process (negative needs sudo)
+- ionice -c 1 | 2 | 3 :: Realtime / best-effort / idle disk priority
+- ionice -n 0-7 :: Level within the class
+$ nice -n 19 tar -czf backup.tgz /srv
+$ ionice -c 3 rsync -a /data /backup
+@ coreutils (nice), util-linux (renice, ionice).
+## nohup,timeout,watch | proc |
+Keep running after logout, stop after a time limit, or re-run on an interval.
+> nohup COMMAND [ARG]...
+> timeout [OPTION] DURATION COMMAND [ARG]...
+> watch [-bcdegtx] [-n seconds] command
+- nohup :: Ignore hang-up; output to nohup.out
+- timeout 30s / 5m / 1h :: Kill after the limit
+- timeout -s SIG / -k DURATION / --preserve-status :: Signal / hard kill after / keep exit status
+- watch -n N :: Every N seconds (default 2)
+- watch -d :: Highlight changes
+- watch -t / -e / -g :: No header / stop on error / exit when output changes
+$ nohup ./server.sh > server.log 2>&1 &
+$ timeout 10s curl -s https://example.com
+$ watch -n 1 -d free -h
+@ coreutils (nohup, timeout), procps-ng (watch). tmux or screen keep whole sessions alive.
+## vmstat,iostat,mpstat | proc |
+CPU, memory, I/O and per-CPU statistics over time.
+> vmstat [options] [delay [count]]
+> iostat [-c] [-d] [-x] [-h] [-m] [-p device] [interval [count]]
+> mpstat [-P ALL] [interval [count]]
+- vmstat 1 :: Every second: run queue, memory, swap, I/O, CPU
+- vmstat -s / -d :: Memory stats / disk stats
+- iostat -xz 1 :: Extended device stats, skip idle devices
+- mpstat -P ALL 1 :: Every CPU core
+- sar :: Historical stats (sysstat collects them)
+$ vmstat 1 5
+$ iostat -xz 2
+@ vmstat from procps-ng; iostat, mpstat and sar from sysstat.
+## strace,ltrace | proc |
+Trace system calls (or library calls) of a program, to see why it fails or hangs.
+> strace [-fktTvy] [-e expr] [-o file] [-p pid] [-s strsize] command [args]
+- -p PID :: Attach to a running process
+- -f :: Follow child processes
+- -e trace=open,read | file | network | process :: Which calls
+- -o FILE :: Write to a file
+- -c :: Summary counts and times
+- -t / -T :: Timestamps / time spent in each call
+- -s N :: Longer strings
+- -y :: Show file paths for descriptors
+$ strace -f -e trace=file -o trace.txt ./app
+$ sudo strace -p 1234 -c
+@ strace package; may need installing.
+## systemd-run | proc |
+Run a command as a temporary systemd unit: in the background, on a timer, or with resource limits.
+> systemd-run [OPTIONS...] COMMAND [ARGS...]
+- --user :: In your user session
+- --unit=NAME :: Name the unit
+- --on-active=10m / --on-calendar=EXPR :: Run later / on a schedule
+- -p MemoryMax=1G / -p CPUQuota=50% :: Resource limits
+- --scope :: Run in the foreground within a scope
+- -t / --wait :: Attach a terminal / wait for it to finish
+$ systemd-run --user --on-active=30m notify-send "Stand up"
+$ sudo systemd-run --scope -p MemoryMax=2G ./memory-hungry-job
+@ systemd.
+## ip | net |
+Show and change addresses, links, routes and neighbours (iproute2).
+> ip [OPTIONS] OBJECT {COMMAND | help}
+- ip a / ip addr show [dev IF] :: Addresses
+- ip -br a / ip -br link :: Brief one-line summaries
+- ip addr add 192.168.1.50/24 dev eth0 / del :: Add or remove an address (sudo)
+- ip link show / set dev IF up | down / set dev IF mtu 9000 :: Interfaces
+- ip route / ip r :: Routing table
+- ip route add 10.0.0.0/8 via 192.168.1.1 / del / replace :: Change routes
+- ip route get 8.8.8.8 :: Which route and source a destination uses
+- ip neigh :: ARP and neighbour cache
+- ip -s link :: Packet and error counters
+- ip -4 / -6 / -c / -j :: IPv4 / IPv6 / colour / JSON
+- ip netns / ip rule / ip tunnel / ip monitor :: Namespaces, policy routing, tunnels, live events
+$ ip -br -c a
+$ ip route get 1.1.1.1
+$ sudo ip link set dev eth0 down && sudo ip link set dev eth0 up
+@ iproute2, replacing ifconfig, route and arp (see Legacy). Changes are temporary; NetworkManager, netplan or systemd-networkd make them permanent.
+## ss | net |
+Socket statistics: listening ports and connections, with the owning process.
+> ss [options] [FILTER]
+- -t / -u / -x / -w :: TCP / UDP / Unix / raw
+- -l / -a :: Listening only / all
+- -n :: Numeric
+- -p :: Owning process (sudo for others' processes)
+- -s :: Summary
+- -e / -i / -m :: Extended / TCP internals / memory
+- -4 / -6 :: IPv4 / IPv6
+- -o :: Timers
+- FILTER :: state established, sport = :443, dst 10.0.0.0/8
+$ sudo ss -tulpn ;; Every listening port and its program
+$ ss -tn state established '( dport = :443 )'
+@ iproute2, replacing netstat (see Legacy).
+## nmcli | net |
+NetworkManager from the command line: Wi-Fi, Ethernet, VPN, DNS.
+> nmcli [OPTIONS] OBJECT {COMMAND | help}
+- general status / general hostname :: Overall state
+- device status / device show [IF] :: Interfaces
+- device wifi list / rescan :: Nearby networks
+- device wifi connect SSID password PASS :: Join Wi-Fi
+- device wifi hotspot ssid NAME password PASS :: Make a hotspot
+- connection show [--active] :: Saved connections
+- connection up | down NAME :: Activate or deactivate
+- connection modify NAME ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 ipv4.dns "1.1.1.1" ipv4.method manual :: Static IP
+- connection add type ethernet ifname eth0 con-name NAME :: New connection
+- radio wifi on | off :: Wi-Fi radio
+- -t / -f FIELDS / -p :: Terse / pick fields / pretty
+$ nmcli device wifi list
+$ nmcli connection show --active
+$ nmcli dev wifi show-password ;; QR code and password for the current network
+@ NetworkManager, the default on Fedora, RHEL and desktop Ubuntu. nmtui is a menu version. Ubuntu Server uses netplan; Debian servers often ifupdown.
+## netplan | net | a
+Ubuntu's YAML network configuration (/etc/netplan/*.yaml).
+> netplan [--debug] COMMAND
+- get / set KEY=VALUE :: Read or change settings
+- try [--timeout N] :: Apply, rolling back automatically unless you confirm
+- apply :: Apply the configuration
+- generate :: Generate backend config
+- status [--all] :: Current state (newer versions)
+$ sudo netplan try
+$ sudo netplan apply
+@ Ubuntu 17.10 onward.
+## ping,tracepath,traceroute,mtr | net |
+Reachability, latency and the route to a host.
+> ping [-46aAbBdDfhLnOqrRUvV] [-c count] [-i interval] [-I interface] [-s packetsize] [-t ttl] [-W timeout] [-w deadline] destination
+> tracepath [-4] [-6] [-n] [-b] [-l pktlen] [-m max_hops] [-p port] destination
+> traceroute [-46dFITnUV] [-f first_ttl] [-m max_ttl] [-p port] [-q nqueries] [-w wait] host
+> mtr [-4|-6] [-n] [-r] [-c count] [-w] [-T | -u] host
+- ping -c N :: Stop after N (default is forever)
+- ping -i S / -W S / -w S :: Interval / reply timeout / overall deadline
+- ping -s BYTES / -M do :: Payload size / don't fragment (MTU tests)
+- ping -I IF / -4 / -6 :: Interface / IP version
+- ping -q / -D / -O :: Summary only / timestamps / report missed replies
+- tracepath :: No root needed; also finds path MTU
+- traceroute -n / -I / -T :: Numeric / ICMP / TCP probes
+- mtr -rwc 100 :: Combined ping and traceroute report
+$ ping -c 4 1.1.1.1
+$ ping -M do -s 1472 -c 1 192.168.1.1
+$ mtr -rwc 50 example.com
+@ ping and tracepath from iputils; traceroute and mtr may need installing.
+## dig,host,nslookup,resolvectl | net |
+DNS lookups and the system resolver.
+> dig [@server] [-b address] [-c class] [-f filename] [-p port] [-q name] [-t type] [-x addr] [name] [type] [class] [queryopt...]
+> host [-aCdlnrsTUwv] [-t type] [-W wait] name [server]
+> resolvectl [OPTIONS...] {COMMAND} [ARGUMENTS...]
+- dig +short / +trace / +noall +answer :: Answer only / follow delegation / answer section
+- dig @1.1.1.1 / -x IP / MX / TXT / AAAA :: Server / reverse / record types
+- host NAME :: Simple lookup
+- resolvectl status :: DNS servers per interface (systemd-resolved)
+- resolvectl query NAME :: Look up through the system resolver
+- resolvectl flush-caches / statistics :: Flush / cache stats
+- getent hosts NAME :: Resolve via /etc/hosts and NSS, like apps do
+$ dig +short example.com
+$ resolvectl status
+$ sudo resolvectl flush-caches
+@ dig and host from bind9-dnsutils / bind-utils (may need installing); resolvectl from systemd (systemd-resolve before v239).
+## curl,wget | net |
+Transfer data to and from URLs; wget is handy for downloads and mirroring.
+> curl [options] url...
+> wget [option]... [URL]...
+- curl -o FILE / -O / -L :: Save / remote name / follow redirects
+- curl -I / -i / -v / -s / -f :: Headers / include headers / verbose / silent / fail on errors
+- curl -X METHOD -H "H: v" -d DATA / --json DATA :: Requests
+- curl -u user:pass / -k / -x proxy / --retry N / -w "%{http_code}" :: Auth, insecure, proxy, retries, write-out
+- wget -c :: Resume a download
+- wget -O FILE / -P DIR / -q :: Output file / folder / quiet
+- wget -r -np -k -p :: Mirror a site for offline use
+- wget --limit-rate=1m / -i FILE / --user / --password :: Rate / URL list / auth
+$ curl -fsSL https://example.com/install.sh | less ;; Read before running
+$ curl -s -o /dev/null -w "%{http_code}\n" https://example.com
+$ wget -c https://releases.ubuntu.com/24.04/ubuntu-24.04-desktop-amd64.iso
+@ curl and wget packages; one or both is installed almost everywhere.
+## ssh,scp,sftp,ssh-keygen,ssh-copy-id | net |
+OpenSSH client: remote shells, file copy and keys.
+> ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-i identity_file] [-J destination] [-L address] [-l login_name] [-o option] [-p port] [-R address] [-D port] destination [command]
+> scp [-346ABCOpqRrsTv] [-i identity_file] [-J destination] [-P port] source ... target
+> ssh-keygen [-t ed25519 | rsa | ecdsa] [-b bits] [-C comment] [-f file] [-N passphrase]
+> ssh-copy-id [-i identity_file] [-p port] [user@]hostname
+- -p / -P port :: Port (ssh / scp and sftp)
+- -i FILE :: Private key
+- -L / -R / -D :: Local, remote and SOCKS forwarding
+- -J HOST :: Jump host
+- -N / -f :: No command / background
+- -o Option=value :: e.g. StrictHostKeyChecking=accept-new
+- -v :: Debug output
+- ssh-copy-id :: Install your public key on a server
+- ssh-keygen -R HOST / -lf FILE :: Remove a known host / fingerprint
+- ~/.ssh/config :: Host aliases, users, ports, keys
+- sshd :: The server: systemctl status ssh (Debian) or sshd (Fedora)
+$ ssh-keygen -t ed25519 -C "jon@laptop"
+$ ssh-copy-id user@server
+$ ssh -L 5432:localhost:5432 user@db
+@ OpenSSH. scp has used the SFTP protocol by default since OpenSSH 9.0 (2022).
+## nc,socat | net |
+Raw TCP and UDP: test ports, simple listeners, relays.
+> nc [-46DdhklnrStUuvz] [-p source_port] [-s source] [-w timeout] [-x proxy] [destination] [port]
+> socat [options] address1 address2
+- nc -zv HOST PORT :: Is the port open?
+- nc -l PORT :: Listen
+- nc -u :: UDP
+- nc -w N :: Timeout
+- socat TCP-LISTEN:8080,fork TCP:10.0.0.5:80 :: Port relay
+$ nc -zv db.internal 5432
+@ OpenBSD netcat on Debian and Ubuntu; Nmap's ncat on Fedora and RHEL (similar options).
+## tcpdump | net | a
+Capture packets.
+> tcpdump [-AbdDefhHIJKlLnNOpqStuUvxX#] [-c count] [-C file_size] [-G seconds] [-i interface] [-r file] [-s snaplen] [-w file] [expression]
+- -i IF / any :: Interface
+- -n / -nn :: No name / port resolution
+- -c N :: Stop after N packets
+- -w FILE / -r FILE :: Write / read .pcap (open in Wireshark)
+- -A / -X / -v :: ASCII / hex+ASCII / verbose
+- -s 0 :: Whole packets
+- -D :: List interfaces
+- expression :: host 1.2.3.4 and port 443, tcp[tcpflags] & tcp-syn != 0
+$ sudo tcpdump -i any -nn port 53
+$ sudo tcpdump -i eth0 -w capture.pcap host 10.0.0.5
+@ tcpdump package. tshark is the Wireshark command-line equivalent.
+## nft | net | a
+nftables: the modern Linux firewall.
+> nft [-nNscaeSupyjtT] [-I directory] [-f filename | -i | cmd ...]
+- list ruleset :: Everything
+- list tables / list table inet filter :: Tables
+- add table inet filter :: New table
+- add chain inet filter input { type filter hook input priority 0; policy drop; } :: Base chain
+- add rule inet filter input tcp dport 22 accept :: Rule
+- insert / replace / delete rule ... handle N :: Edit by handle (-a shows handles)
+- flush ruleset :: Remove everything
+- -f FILE :: Load /etc/nftables.conf
+- -a / -j / -c :: Show handles / JSON / check only
+$ sudo nft list ruleset
+$ sudo nft add rule inet filter input tcp dport 443 accept
+@ Linux 3.13 (2014) onward; the default firewall backend in Debian 10, RHEL 8 and their successors.
+## ufw | net | a
+Uncomplicated Firewall: simple front end (Ubuntu's default).
+> ufw [--dry-run] enable | disable | reload | status [verbose | numbered] | default allow | deny | reject [incoming | outgoing]
+> ufw [--dry-run] [delete] [insert NUM] allow | deny | reject | limit [in | out] [PORT[/PROTO]] [from ADDR [port PORT]] [to ADDR [port PORT]] [app NAME]
+- enable / disable / reload :: Turn on, off, reload
+- status verbose | numbered :: Rules
+- allow 22/tcp / allow OpenSSH :: Allow a port or app profile
+- limit ssh :: Rate-limit
+- deny from 203.0.113.0/24 :: Block a range
+- delete N / delete allow 80 :: Remove a rule
+- default deny incoming :: Default policy
+- app list :: Application profiles
+$ sudo ufw allow OpenSSH && sudo ufw enable
+$ sudo ufw status numbered
+@ Ubuntu 8.04 onward.
+## firewall-cmd | net | a
+firewalld: zone-based firewall (Fedora, RHEL, openSUSE).
+> firewall-cmd [OPTIONS...]
+- --state / --reload :: Running? / reload permanent rules
+- --get-active-zones / --list-all [--zone=Z] :: Zones and their rules
+- --add-service=http [--permanent] :: Allow a service
+- --add-port=8080/tcp [--permanent] :: Allow a port
+- --remove-service / --remove-port :: Remove
+- --add-rich-rule='rule family=ipv4 source address=10.0.0.0/8 accept' :: Complex rules
+- --runtime-to-permanent :: Save current rules
+- --get-services :: Known service names
+$ sudo firewall-cmd --add-service=https --permanent && sudo firewall-cmd --reload
+@ RHEL 7 and Fedora 18 onward.
+## sudo,su | sec |
+Run commands as root or another user.
+> sudo [-AbEHnPS] [-C num] [-D directory] [-g group] [-h host] [-p prompt] [-R directory] [-T timeout] [-u user] [VAR=value] [-i | -s] [command [arg ...]]
+> sudo -l [-U user] | -v | -k | -K | -e file ...
+> su [options] [-] [user [argument...]]
+- sudo command :: Run as root
+- sudo -u USER :: As another user
+- sudo -i / -s :: Root login shell / root shell with your environment
+- sudo -l :: What you're allowed to run
+- sudo -e FILE (sudoedit) :: Edit a root file with your editor
+- sudo -k / -v :: Forget / refresh the cached password
+- sudo -E :: Keep your environment
+- su - :: Become root (needs root's password; disabled on Ubuntu)
+- su - USER / su -c "cmd" USER :: Become a user / run one command
+- visudo :: Safely edit /etc/sudoers; add drop-ins in /etc/sudoers.d/
+- Group :: sudo group on Debian and Ubuntu, wheel on Fedora, RHEL and Arch
+$ sudo !!
+$ sudo -u postgres psql
+$ sudo visudo -f /etc/sudoers.d/deploy
+@ sudo package; su from util-linux. Ubuntu 25.10 switched to the Rust sudo-rs, which accepts the common options.
+## useradd,usermod,userdel | sec | a
+Create, change and remove user accounts.
+> useradd [options] LOGIN
+> usermod [options] LOGIN
+> userdel [-r] [-f] LOGIN
+- useradd -m :: Create the home folder
+- -s SHELL :: Login shell, e.g. /bin/bash
+- -G GROUPS / -g GROUP :: Extra groups / primary group
+- -c "Full Name" :: Comment
+- -u UID / -d HOME / -e YYYY-MM-DD :: UID / home path / expiry
+- -r :: System account
+- usermod -aG GROUP USER :: Add to a group (-a appends; without it, other groups are removed)
+- usermod -L / -U :: Lock / unlock
+- usermod -l NEW OLD / -d DIR -m :: Rename / move home
+- userdel -r :: Also remove the home folder and mail
+- adduser / deluser :: Friendlier interactive versions on Debian and Ubuntu
+$ sudo useradd -m -s /bin/bash -G sudo alex && sudo passwd alex
+$ sudo usermod -aG docker $USER ;; Then sign out and back in
+$ sudo userdel -r olduser
+@ shadow-utils.
+## groupadd,groupmod,groupdel,gpasswd | sec | a
+Create and manage groups.
+> groupadd [-g GID] [-r] GROUP
+> groupmod [-n NEW] [-g GID] GROUP
+> groupdel GROUP
+> gpasswd [-a USER | -d USER | -M USERS | -A ADMINS] GROUP
+- groupadd -r :: System group
+- gpasswd -a / -d USER GROUP :: Add / remove a member
+- gpasswd -M a,b,c GROUP :: Set the member list
+- getent group GROUP :: Who is in a group
+$ sudo groupadd developers
+$ sudo gpasswd -a alice developers
+@ shadow-utils.
+## passwd,chage | sec |
+Change passwords and password ageing.
+> passwd [options] [LOGIN]
+> chage [options] LOGIN
+- passwd :: Your password
+- passwd USER :: Another user's (sudo)
+- passwd -l / -u :: Lock / unlock
+- passwd -e :: Expire now (force a change at next login)
+- passwd -d :: Remove the password
+- passwd -S :: Status
+- chage -l USER :: Ageing info
+- chage -M DAYS / -m DAYS / -W DAYS / -E DATE :: Max age / min age / warning / account expiry
+$ passwd
+$ sudo chage -l alice
+@ shadow-utils.
+## id,whoami,groups,getent | sec |
+Your identity, groups, and lookups in system databases.
+> id [OPTION]... [USER]...
+> whoami
+> groups [USER]...
+> getent database [key ...]
+- id -u / -g / -G / -n :: UID / GID / all group IDs / names
+- getent passwd USER :: Account entry (local or LDAP)
+- getent group GROUP / hosts NAME / services 443 :: Other databases
+$ id
+$ getent passwd $USER
+@ coreutils and glibc.
+## chmod | sec |
+Change file permissions.
+> chmod [OPTION]... MODE[,MODE]... FILE...
+> chmod [OPTION]... OCTAL-MODE FILE...
+> chmod [OPTION]... --reference=RFILE FILE...
+- Octal :: 755 rwxr-xr-x, 644 rw-r--r--, 600 rw-------, 2775 setgid folder
+- Symbolic :: [ugoa][+-=][rwxXst], e.g. u+x, go-w, a=r, g+s
+- X :: Execute only for folders (and files already executable)
+- s / t :: setuid/setgid / sticky bit
+- -R :: Recurse
+- -v / -c :: Verbose / only report changes
+- --reference=FILE :: Copy another file's mode
+$ chmod +x deploy.sh
+$ chmod -R u=rwX,go=rX /srv/www
+$ chmod 600 ~/.ssh/id_ed25519
+@ GNU coreutils.
+## chown,chgrp | sec |
+Change file owner and group.
+> chown [OPTION]... [OWNER][:[GROUP]] FILE...
+> chgrp [OPTION]... GROUP FILE...
+- -R :: Recurse
+- -h :: Change symlinks themselves
+- --reference=FILE :: Copy another file's owner
+- -v / -c :: Verbose / only changes
+- --from=OWNER:GROUP :: Only change files currently owned by
+$ sudo chown -R www-data:www-data /var/www/site
+$ sudo chown $USER: file.txt
+@ GNU coreutils.
+## umask | sec | b
+Default permissions for new files.
+> umask [-p] [-S] [mode]
+- umask :: Current mask (e.g. 0022 gives 644 files, 755 folders)
+- umask 077 :: Private by default
+- -S :: Symbolic form
+$ umask -S
+@ Shell built-in. Set permanently in ~/.bashrc or system-wide in /etc/login.defs.
+## getfacl,setfacl | sec |
+Access control lists: permissions for extra users and groups.
+> getfacl [-aceEsRLPtpndvh] file ...
+> setfacl [-bkndRLPvh] [{-m|-x} acl_spec] [{-M|-X} acl_file] file ...
+- setfacl -m u:alice:rwx FILE :: Give a user rights
+- setfacl -m g:devs:rx FILE :: Give a group rights
+- setfacl -d -m ... :: Default ACL for new files in a folder
+- setfacl -x u:alice FILE :: Remove an entry
+- setfacl -b :: Remove all ACLs
+- -R :: Recurse
+- ls -l shows + :: The file has ACLs
+$ setfacl -R -m u:alice:rwX /srv/shared
+$ getfacl /srv/shared
+@ acl package.
+## chattr,lsattr | sec | a
+File attributes on ext4 and others: immutable, append-only.
+> chattr [-RVf] [-v version] [-p project] mode files...
+> lsattr [-RVadlpv] [files...]
+- +i / -i :: Immutable: no one, not even root, can change or delete it
+- +a :: Append only
+- +A :: Don't update access time
+- +C :: No copy-on-write (Btrfs)
+- -R :: Recurse
+$ sudo chattr +i /etc/resolv.conf
+$ lsattr /etc/resolv.conf
+@ e2fsprogs.
+## SELinux,AppArmor | sec | a
+Mandatory access control: SELinux (Fedora, RHEL) and AppArmor (Ubuntu, Debian, openSUSE).
+> getenforce | setenforce 0 | 1 | sestatus
+> ls -Z / ps -Z / chcon -t TYPE FILE / restorecon -Rv PATH / semanage port -a -t TYPE -p tcp PORT / ausearch -m avc
+> aa-status / aa-complain PROFILE / aa-enforce PROFILE / aa-disable PROFILE
+- getenforce / sestatus :: Enforcing, Permissive or Disabled
+- setenforce 0 :: Permissive until reboot (for testing only)
+- restorecon -Rv PATH :: Reset file labels (fixes many denials)
+- semanage port / fcontext / boolean :: Allow ports, set file label rules, toggle booleans
+- setsebool -P NAME on :: e.g. httpd_can_network_connect
+- ausearch -m avc -ts recent / audit2why :: Find and explain denials
+- aa-status :: AppArmor profiles and their modes
+- aa-complain / aa-enforce :: Log only / enforce
+$ sestatus
+$ sudo restorecon -Rv /var/www
+$ sudo aa-status
+@ SELinux mainline since Linux 2.6 (2003); AppArmor since 2.6.36 (2010).
+## apt,apt-get,apt-cache | pkg |
+Debian and Ubuntu package manager.
+> apt [options] command [package...]
+> apt-get [options] command [package...]
+> apt-cache [options] command
+- update :: Refresh package lists
+- upgrade / full-upgrade :: Upgrade installed packages (full-upgrade can remove packages)
+- install PKG [PKG...] / install ./file.deb :: Install
+- remove / purge PKG :: Remove (purge also deletes config)
+- autoremove :: Remove unneeded dependencies
+- search TERM / show PKG :: Find / details
+- list --installed / --upgradable :: Lists
+- policy PKG :: Versions and sources
+- -y :: Assume yes
+- --no-install-recommends :: Skip recommended packages
+- apt-mark hold / unhold PKG :: Pin a package
+- add-apt-repository ppa:x/y :: Add a PPA (Ubuntu)
+- apt-cache depends / rdepends PKG :: Dependencies
+- Sources :: /etc/apt/sources.list.d/ (deb822 .sources files on newer releases)
+$ sudo apt update && sudo apt upgrade -y
+$ sudo apt install nginx
+$ apt list --upgradable
+@ apt-get since 1998; the apt front end since APT 1.0 (2014). apt's output isn't stable for scripts, so scripts use apt-get.
+## dpkg | pkg |
+Low-level Debian package tool.
+> dpkg [option...] action
+- -i FILE.deb :: Install a .deb (fix dependencies with apt -f install)
+- -r / -P PKG :: Remove / purge
+- -l [PATTERN] :: List installed packages
+- -L PKG :: Files a package installed
+- -S PATH :: Which package owns a file
+- -s PKG :: Status
+- --configure -a :: Finish interrupted installs
+- dpkg-reconfigure PKG :: Re-run a package's setup questions
+$ dpkg -S /usr/bin/curl
+$ sudo dpkg --configure -a
+@ Debian since 1994.
+## dnf | pkg |
+Fedora, RHEL, Rocky and AlmaLinux package manager (yum is now an alias for it; see Legacy).
+> dnf [options] command [args...]
+- install / remove / reinstall PKG :: Install or remove
+- upgrade [PKG] :: Upgrade (check-update to see what's available)
+- search TERM / info PKG :: Find / details
+- list installed | available | updates :: Lists
+- provides PATH :: Which package provides a file
+- history / history undo N :: Transaction history and undo
+- autoremove :: Remove unneeded packages
+- group list / group install "NAME" :: Package groups
+- module list / enable :: Module streams (RHEL 8–9)
+- repolist / config-manager --add-repo URL :: Repositories
+- -y / --refresh / --exclude=PKG :: Assume yes / refresh metadata / exclude
+- makecache / clean all :: Metadata cache
+$ sudo dnf upgrade --refresh
+$ sudo dnf install httpd
+$ dnf provides */semanage
+@ dnf replaced yum in Fedora 22 (2015) and RHEL 8 (2019); Fedora 41 moved to dnf5.
+## rpm | pkg |
+Low-level RPM package tool.
+> rpm {-q|--query} [select-options] [query-options]
+> rpm {-i|--install} | {-U|--upgrade} | {-e|--erase} [options] PACKAGE...
+> rpm {-V|--verify} [select-options]
+- -qa :: Every installed package
+- -qi PKG / -ql PKG / -qc PKG :: Info / files / config files
+- -qf PATH :: Which package owns a file
+- -qp FILE.rpm :: Query a package file
+- -ivh / -Uvh FILE.rpm :: Install / upgrade with progress
+- -e PKG :: Erase
+- -V PKG :: Verify installed files
+- --import KEY :: Import a signing key
+$ rpm -qf /usr/bin/ssh
+$ rpm -qa | grep kernel
+@ Red Hat since 1997.
+## pacman | pkg |
+Arch Linux package manager.
+> pacman <operation> [options] [targets]
+- -Syu :: Sync and upgrade everything
+- -S PKG :: Install
+- -Ss TERM / -Si PKG :: Search / info (repositories)
+- -R PKG / -Rns PKG :: Remove / with dependencies and config
+- -Q / -Qe / -Qdt :: Installed / explicitly installed / orphans
+- -Qo PATH / -Ql PKG :: Owner of a file / files in a package
+- -U FILE :: Install a local package
+- -Sc / -Scc :: Clean the cache
+- --needed / --noconfirm :: Skip installed / don't ask
+- AUR :: Community packages via helpers like yay or paru
+$ sudo pacman -Syu
+$ pacman -Qo /usr/bin/ls
+@ Arch Linux since 2002.
+## zypper | pkg |
+openSUSE and SLES package manager.
+> zypper [--global-opts] command [--command-opts] [command-arguments]
+- refresh (ref) :: Refresh repositories
+- update (up) / dist-upgrade (dup) :: Update / distribution upgrade (Tumbleweed)
+- install (in) / remove (rm) PKG :: Install / remove
+- search (se) / info (if) :: Find / details
+- patches / patch :: Security patches
+- repos (lr) / addrepo (ar) URL NAME :: Repositories
+- what-provides (wp) PATH :: Which package provides a file
+$ sudo zypper refresh && sudo zypper update
+@ SUSE since 2006.
+## snap,flatpak | pkg |
+Universal app packages: Snap (Ubuntu) and Flatpak (Flathub).
+> snap COMMAND [OPTIONS]
+> flatpak [OPTION...] COMMAND
+- snap find / info / install / remove / list :: Manage snaps
+- snap refresh [--hold] :: Update (or pause updates)
+- snap install PKG --classic :: Without confinement (e.g. code editors)
+- snap revert PKG :: Back to the previous version
+- flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo :: Add Flathub
+- flatpak install flathub APP / run APP / list / update / uninstall [--unused] :: Manage Flatpaks
+- flatpak override --filesystem=PATH APP :: Change permissions
+$ snap list
+$ flatpak install flathub org.gimp.GIMP
+@ Snap since 2016 (Ubuntu); Flatpak since 2015.
+## apk | pkg |
+Alpine Linux package manager (common in Docker images).
+> apk [options] command [args]
+- update / upgrade :: Refresh / upgrade
+- add PKG / del PKG :: Install / remove
+- add --no-cache PKG :: Install without keeping the index (smaller images)
+- search / info PKG :: Find / details
+- info -L PKG / info --who-owns PATH :: Files / owner
+$ apk add --no-cache curl bash
+@ Alpine Linux.
+## echo,printf | shell | b
+Print text; printf gives exact formatting.
+> echo [-neE] [arg ...]
+> printf [-v var] format [arguments]
+- echo -n :: No newline
+- echo -e / -E :: Interpret / don't interpret \n, \t (bash doesn't by default)
+- printf %s %d %f %x %q :: String, integer, decimal, hex, shell-quoted
+- printf %-10s / %05d / %.2f :: Width, padding, precision
+- printf -v VAR :: Store instead of printing
+$ echo "Hello, $USER"
+$ printf "%-12s %6.1f%%\n" disk 87.5
+@ Shell built-ins (also /usr/bin/echo and printf).
+## export,unset,env | shell | b
+Set, remove and show environment variables.
+> export [-fn] [-p] [name[=value] ...]
+> unset [-f] [-v] [-n] [name ...]
+> env [OPTION]... [-] [NAME=VALUE]... [COMMAND [ARG]...]
+- export NAME=value :: Set for this shell and its children
+- export -p / env :: List exported variables
+- export -n NAME :: Stop exporting
+- unset NAME / -f NAME :: Remove a variable / function
+- env NAME=value cmd :: Run one command with a variable
+- env -i / -u NAME :: Empty environment / remove one variable
+- Lasting settings :: ~/.bashrc (interactive), ~/.profile or ~/.bash_profile (login), /etc/environment (system)
+$ export PATH="$HOME/.local/bin:$PATH"
+$ env | sort | less
+@ export and unset are built-ins; env is from coreutils.
+## alias,unalias | shell | b
+Shortcuts for longer commands.
+> alias [-p] [name[=value] ...]
+> unalias [-a] name [name ...]
+- alias NAME='command' :: Define
+- alias :: List
+- unalias NAME / -a :: Remove one / all
+- \command :: Run once without the alias
+$ alias ll='ls -alF'
+$ alias update='sudo apt update && sudo apt upgrade'
+@ Shell built-ins. Save aliases in ~/.bashrc or ~/.bash_aliases.
+## source | shell | b
+Run a script in the current shell so its variables stay.
+> source filename [arguments]
+> . filename [arguments]
+$ source ~/.bashrc
+$ . venv/bin/activate
+@ Shell built-ins.
+## history,fc | shell | b
+Command history: list, search and re-run.
+> history [n] | history -c | history -d offset | history -anrw [filename] | history -ps arg
+> fc [-e ename] [-lnr] [first] [last] | fc -s [pat=rep] [command]
+- history N :: Last N commands
+- history -c / -d N :: Clear / delete one entry
+- history -w / -a / -r :: Write / append / read the history file
+- !! / !N / !-N / !text :: Re-run last / number N / N back / last starting with text
+- !$ / !* / !^ :: Last / all / first argument of the previous command
+- ^old^new :: Re-run with a replacement
+- fc / fc -s :: Edit and re-run / re-run without editing
+- HISTSIZE / HISTFILESIZE / HISTCONTROL=ignoreboth / HISTTIMEFORMAT :: Settings
+- Ctrl+R :: Search as you type
+$ history | grep docker
+$ sudo !!
+@ Shell built-ins. History is saved to ~/.bash_history.
+## type,which,command,whereis | shell | b
+What a command name runs and where it lives.
+> type [-afptP] name [name ...]
+> command [-pVv] command [arg ...]
+> which [-a] filename ...
+> whereis [options] name...
+- type NAME / type -a :: Alias, function, built-in or file / every match
+- command -v NAME :: Path (portable for scripts)
+- command NAME :: Skip aliases and functions
+- which -a :: Every match on PATH
+- whereis NAME :: Binary, source and man pages
+- hash -r :: Forget remembered paths after installing something
+$ type ll
+$ command -v python3 || echo "not installed"
+@ type, command and hash are built-ins; which and whereis are separate programs.
+## test,[[ ]] | shell | b
+Conditions for if and while.
+> test expr | [ expr ] | [[ expr ]] | (( expression ))
+- -e / -f / -d / -L / -s :: Exists / file / folder / symlink / not empty
+- -r / -w / -x :: Readable / writable / executable
+- -z / -n STR :: Empty / not empty
+- == / != / =~ :: String compare / regex ([[ ]])
+- -eq -ne -lt -le -gt -ge :: Numbers
+- (( a > b )) :: Arithmetic
+- ! / && / || :: Not / and / or
+- -nt / -ot :: Newer / older than
+$ [[ -f /etc/os-release ]] && . /etc/os-release && echo "$NAME"
+$ (( $(id -u) == 0 )) || { echo "Run as root"; exit 1; }
+@ Built-ins and keywords; /usr/bin/test and [ also exist.
+## if,for,while,case,function | shell | b
+Scripting keywords.
+> if list; then list; [elif list; then list;] ... [else list;] fi
+> for name [in word ...]; do list; done
+> for (( expr1; expr2; expr3 )); do list; done
+> while list; do list; done / until list; do list; done
+> case word in pattern) list ;; ... esac
+> select name in word ...; do list; done
+> function name { list; } / name () { list; }
+- for f in *.log / for i in {1..10} / for (( i=0; i<5; i++ )) :: Loops
+- break / continue :: Leave / skip
+- case ... ;; / ;& / ;;& :: Match patterns
+- select :: Numbered menu
+- local VAR / return N :: Function scope and status
+- $1 … $9, $@, $#, $0 :: Arguments
+$ for h in web1 web2; do ssh "$h" uptime; done
+$ while read -r line; do echo "$line"; done < hosts.txt
+@ Shell reserved words. Start scripts with #!/usr/bin/env bash and chmod +x them.
+## read | shell | b
+Read a line of input into variables.
+> read [-ers] [-a array] [-d delim] [-i text] [-n nchars] [-N nchars] [-p prompt] [-t timeout] [-u fd] [name ...]
+- -p PROMPT :: Prompt
+- -r :: Don't treat backslashes as escapes
+- -s :: Silent (passwords)
+- -t N :: Timeout
+- -n N / -N N :: Read N characters
+- -a ARR :: Into an array
+- -d C :: Stop at C instead of newline
+- -e / -i TEXT :: Readline editing / default text
+$ read -rp "Continue? [y/N] " ans
+$ IFS=: read -r user _ uid _ < <(getent passwd "$USER")
+@ Shell built-in.
+## jobs,fg,bg,disown,wait | shell | b
+Job control.
+> jobs [-lnprs] [jobspec ...]
+> fg [jobspec] / bg [jobspec ...]
+> disown [-h] [-ar] [jobspec ... | pid ...]
+> wait [-fn] [-p var] [id ...]
+- cmd & :: Run in the background
+- Ctrl+Z :: Suspend
+- jobs -l :: With PIDs
+- fg %N / bg %N :: Foreground / resume in background
+- disown -h :: Keep running after the terminal closes
+- wait :: Wait for background jobs
+$ ./long-task.sh &
+$ jobs -l
+@ Shell built-ins.
+## pushd,popd,dirs | shell | b
+A stack of folders.
+> pushd [-n] [+N | -N | dir]
+> popd [-n] [+N | -N]
+> dirs [-clpv] [+N] [-N]
+$ pushd /etc && pushd /var/log && dirs -v
+$ popd
+@ Shell built-ins.
+## set,shopt | shell | b
+Shell options.
+> set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]
+> shopt [-pqsu] [-o] [optname ...]
+- set -e :: Exit on the first error
+- set -u :: Error on unset variables
+- set -x :: Print commands as they run
+- set -o pipefail :: A pipeline fails if any part fails
+- set -o vi / emacs :: Line editing mode
+- shopt -s globstar :: ** matches any depth
+- shopt -s nullglob / dotglob / extglob / autocd / cdspell / histappend :: Other options
+$ set -euo pipefail
+$ shopt -s globstar && ls **/*.md
+@ Shell built-ins.
+## exec,eval,exit | shell | b
+Replace the shell, evaluate a string, or leave.
+> exec [-cl] [-a name] [command [arguments]]
+> eval [arg ...]
+> exit [n]
+- exec cmd :: Replace the shell with cmd
+- exec bash -l :: Reload the shell
+- exec > log 2>&1 :: Redirect the rest of a script
+- eval "$(ssh-agent -s)" :: Run generated commands
+- exit N :: Leave with status N
+$ eval "$(ssh-agent -s)"
+@ Shell built-ins.
+## clear,reset,tput | shell |
+Clear or reset the terminal, or control it from scripts.
+> clear [-x]
+> reset
+> tput [-T type] capname [parameters]
+- clear -x :: Keep scrollback
+- reset :: Fix a garbled terminal
+- tput cols / lines :: Terminal size
+- tput setaf N / bold / sgr0 :: Colour / bold / reset formatting
+$ clear
+$ echo "$(tput setaf 2)OK$(tput sgr0)"
+@ ncurses.
+## chsh,bash,zsh,fish | shell |
+Change your login shell or start another one.
+> chsh [-s shell] [user]
+> bash [options] [command_string | file]
+- chsh -s /usr/bin/zsh :: Change your shell (sign out to apply)
+- cat /etc/shells :: Allowed shells
+- bash -n script / -x script :: Syntax check / trace
+- bash -c 'cmd' :: Run one command
+- bash -l / -i :: Login / interactive
+$ chsh -s $(which zsh)
+$ bash -n deploy.sh
+@ bash is the default shell on most distributions; Debian and Ubuntu use dash for /bin/sh.
+## sleep,time | shell |
+Pause, or time a command.
+> sleep NUMBER[SUFFIX]...
+> time [-p] pipeline
+> /usr/bin/time [-v] [-f format] command
+- sleep 5 / 0.5 / 2m / 1h :: Seconds, decimals, units
+- time cmd :: Real, user and system time (bash keyword)
+- /usr/bin/time -v :: Max memory and more (GNU time; may need installing)
+$ sleep 30 && notify-send "Done"
+$ time make -j$(nproc)
+@ coreutils (sleep); time is a bash keyword.
+## ifconfig | legacy | d
+net-tools: configure interfaces. Deprecated; use ip.
+> ifconfig [-a] [-v] [-s] <interface> [[<AF>] <address>] [up | down] [netmask <addr>] [broadcast <addr>] [mtu <NN>] [hw <HW> <address>] [add <address>/<prefixlen>] [del <address>/<prefixlen>]
+- -a :: Every interface
+- IF up / down :: Bring up or down
+- IF ADDR netmask MASK :: Set an address
+- hw ether MAC :: Change the MAC address
+$ ip -br a ;; Modern equivalent of ifconfig
+@ net-tools was superseded by iproute2 in the early 2000s. Not installed by default on RHEL 7+, Debian 9+ or recent Ubuntu; install net-tools if you need it.
+## netstat,route,arp | legacy | d
+net-tools: connections, routes and the ARP table. Deprecated; use ss and ip.
+> netstat [-tulpnrsiac] [--interfaces] [--statistics]
+> route [-n] [add | del] [-net | -host] target [netmask Nm] [gw Gw] [dev If]
+> arp [-n] [-a] [-d host] [-s host hw_addr]
+- netstat -tulpn :: Listening ports with programs → ss -tulpn
+- netstat -rn / route -n :: Routing table → ip route
+- netstat -i :: Interface counters → ip -s link
+- route add default gw IP :: Default route → ip route add default via IP
+- arp -n :: Neighbours → ip neigh
+$ ss -tulpn ;; Modern netstat -tulpn
+@ net-tools; deprecated in favour of iproute2 and not installed by default on most current distributions.
+## iwconfig,iwlist | legacy | d
+Wireless tools for old wireless extensions. Deprecated; use iw or nmcli.
+> iwconfig [interface] [essid X] [mode M] [key K] [channel N]
+> iwlist [interface] scanning | frequency | rate | power
+- iwlist IF scanning :: Now: iw dev IF scan or nmcli device wifi list
+- iwconfig :: Now: iw dev IF link
+$ iw dev wlan0 link ;; Modern equivalent
+@ wireless-tools, deprecated since the nl80211 interface (Linux 2.6.22, 2007).
+## service,chkconfig,update-rc.d | legacy | d
+SysV init service control. Still present as compatibility wrappers; use systemctl.
+> service SCRIPT COMMAND [OPTIONS]
+> service --status-all
+> chkconfig [--list] [--level levels] name <on | off | reset>
+> update-rc.d [-f] name remove | defaults | enable | disable
+- service NAME start | stop | restart | status :: Now: systemctl start | stop | restart | status NAME
+- service --status-all :: Now: systemctl list-units --type=service
+- chkconfig NAME on (RHEL 6) :: Now: systemctl enable NAME
+- update-rc.d NAME defaults (Debian) :: Now: systemctl enable NAME
+- /etc/init.d/NAME start :: Calling init scripts directly
+$ sudo systemctl restart nginx ;; Modern service nginx restart
+@ SysV init era (before systemd, about 2011–2015 depending on distribution). service still forwards to systemctl.
+## init,telinit,runlevel | legacy | d
+SysV runlevels. systemd maps them to targets.
+> init N | telinit N
+> runlevel
+- 0 :: Halt → poweroff.target
+- 1 / S :: Single user → rescue.target
+- 3 :: Multi-user, text → multi-user.target
+- 5 :: Graphical → graphical.target
+- 6 :: Reboot → reboot.target
+- runlevel :: Previous and current runlevel → systemctl get-default
+$ sudo systemctl isolate multi-user.target ;; Modern telinit 3
+@ SysV init; systemd keeps these commands for compatibility.
+## iptables | legacy | d
+The classic firewall tool. On modern distributions it's a compatibility layer over nftables (iptables-nft).
+> iptables [-t table] {-A | -C | -D | -I | -R} chain rule-specification [options]
+> iptables [-t table] {-L | -S | -F | -Z} [chain] [-n] [-v] [--line-numbers]
+> iptables [-t table] -P chain target
+> iptables-save / iptables-restore
+- -t filter | nat | mangle | raw :: Table
+- -A / -I / -D / -R CHAIN :: Append / insert / delete / replace a rule
+- -L -n -v --line-numbers / -S :: List rules
+- -P CHAIN ACCEPT | DROP :: Default policy
+- -p tcp --dport 22 -j ACCEPT :: Match and target
+- -s / -d / -i / -o :: Source, destination, interfaces
+- -m conntrack --ctstate ESTABLISHED,RELATED :: Stateful rule
+- -t nat -A POSTROUTING -o eth0 -j MASQUERADE :: NAT
+$ sudo iptables -L -n -v --line-numbers
+$ sudo nft list ruleset ;; Modern equivalent
+@ Linux 2.4 (2001). Replaced by nftables as the default backend in Debian 10 (2019) and RHEL 8 (2019); ip6tables, arptables and ebtables likewise.
+## yum | legacy | d
+The older RPM package manager; now an alias for dnf.
+> yum [options] [command] [package ...]
+- install / remove / update / search / info / list / provides / history :: Same verbs as dnf
+- yum-config-manager / yum-utils :: Helper tools → dnf config-manager, dnf-plugins-core
+$ sudo dnf install httpd ;; Modern yum install httpd
+@ Fedora and RHEL from 2003. Replaced by dnf in Fedora 22 (2015) and RHEL 8 (2019); yum is a link to dnf there.
+## ntpdate,ntpd | legacy | d
+Old network time tools. Use chrony or systemd-timesyncd.
+> ntpdate [-q] [-u] [-b] server ...
+> ntpq -p
+- ntpdate SERVER :: Set the clock once → chronyc makestep or timedatectl set-ntp true
+- ntpq -p :: Peers → chronyc sources
+$ chronyc tracking ;; Modern status check
+@ ntpd from the 1980s. RHEL 7 and Fedora moved to chrony; Ubuntu and Debian default to systemd-timesyncd. ntpdate is deprecated.
+## egrep,fgrep | legacy | d
+Old names for grep -E and grep -F. They print a warning since GNU grep 3.8.
+> egrep [OPTION...] PATTERNS [FILE...]
+> fgrep [OPTION...] PATTERNS [FILE...]
+$ grep -E "error|warn" app.log ;; Instead of egrep
+@ Deprecated by POSIX long ago; GNU grep 3.8 (2022) started warning about them.
+## telnet,rsh,rlogin,ftp | legacy | l
+Unencrypted remote access and file transfer from the early Unix era.
+> telnet [-l user] host [port]
+> rsh [-l user] host command
+> rlogin [-l user] host
+> ftp [-pinegvd] [host [port]]
+- telnet host port :: Still used to test whether a port is open → nc -zv host port
+- rsh / rlogin :: Remote commands and logins → ssh
+- ftp :: File transfer → sftp, scp, rsync or curl
+$ nc -zv mail.example.com 25 ;; Port test without telnet
+@ 1970s–80s Unix. Not installed by default on modern distributions; rsh and rlogin are long removed from most.
+## ifup,ifdown | legacy | d
+Bring interfaces up or down from /etc/network/interfaces (Debian ifupdown) or ifcfg files (RHEL network-scripts).
+> ifup [-a] [--force] IFACE
+> ifdown [-a] [--force] IFACE
+- -a :: Every interface marked auto
+- /etc/network/interfaces :: Debian config
+- /etc/sysconfig/network-scripts/ifcfg-* :: RHEL config, removed in RHEL 9 (NetworkManager keyfiles instead)
+$ nmcli connection up "Wired connection 1" ;; NetworkManager equivalent
+@ Still Debian's default on servers without NetworkManager. RHEL's network-scripts were deprecated in RHEL 8 and removed in RHEL 9.
+## mkisofs,genisoimage | legacy | d
+Make ISO images. Use xorriso.
+> mkisofs -o out.iso [-J] [-R] [-V label] folder
+> xorriso -as mkisofs -o out.iso -J -R -V LABEL folder
+- -J / -R :: Joliet / Rock Ridge extensions
+- -V :: Volume label
+$ xorriso -as mkisofs -o data.iso -J -R -V DATA ./data
+@ cdrtools mkisofs and its fork genisoimage are unmaintained; xorriso is the maintained replacement.
+## vconfig,ifenslave | legacy | d
+Other tools replaced by systemd or iproute2.
+> vconfig add IF VLAN_ID
+> ifenslave bond0 eth0 eth1
+- vconfig add eth0 10 :: Now: ip link add link eth0 name eth0.10 type vlan id 10
+- ifenslave :: Now: ip link set eth0 master bond0
+- lsb_release :: Now: /etc/os-release (lsb_release may not be installed)
+$ sudo ip link add link eth0 name eth0.10 type vlan id 10
+@ Superseded by iproute2 and systemd; still packaged on some distributions.
+</script>
 
 <script>
 {
@@ -5473,6 +7442,22 @@ mac:{
   fl:{b:['Built-in','Part of the zsh shell itself'],a:['sudo','Needs administrator rights: put sudo in front'],d:['Deprecated','Still present but being phased out'],r:['Recovery only','Changes only work in macOS Recovery'],l:['Legacy','Removed from current macOS']},
   ops:[['&','Run in the background','npm run dev &'],['&&','Run the next command only if this one succeeds','mkdir out && cd out'],['||','Run the next only if this one fails','ping -c1 host || echo down'],[';','Run one after the other, whatever happens','cd ~; ls'],['|','Pipe output into the next command','ps aux | grep node'],['|&','Pipe output and errors together (zsh)','make |& tee build.log'],['>','Send output to a file, overwriting it','ls > files.txt'],['>>','Append output to a file','echo hi >> log.txt'],['<','Feed a file in as input','sort < names.txt'],['2>','Send errors to a file','cmd 2> errors.txt'],['2>&1','Send errors to the same place as output','cmd > all.log 2>&1'],['&>','Output and errors to one file','cmd &> all.log'],['> /dev/null','Throw output away','cmd > /dev/null 2>&1'],['<<EOF','Here-document: several lines of input','cat <<EOF > notes.txt'],['<<<','Here-string: one string as input','wc -w <<< "a b c"'],['$( )','Insert a command\'s output','echo "Today is $(date +%A)"'],['$VAR, ${VAR:-x}','A variable, or a default if it\'s unset','echo ${EDITOR:-nano}'],['~','Your home folder','cd ~/Downloads'],['* ? [abc]','Wildcards: any characters, one character, one of a set','ls *.png'],['**/','Any depth of folders (zsh)','ls **/*.md'],['{a,b} {1..5}','Brace expansion','mkdir -p src/{lib,test}'],['!! !$','Last command, its last argument','sudo !!'],['\\ \' "','Escape one character, literal quotes, quotes that still expand $vars','cd My\\ Folder'],['$? $# $@ $1','Last exit code, argument count, all arguments, first argument','echo $?']],
   keys:[['Tab','Complete names; press twice for a list'],['↑ / ↓','Previous or next command'],['Ctrl + R','Search history as you type'],['Ctrl + C','Stop the running command'],['Ctrl + D','End input; on an empty line, closes the shell'],['Ctrl + Z','Suspend the running command (fg resumes it)'],['Ctrl + A / Ctrl + E','Start or end of the line'],['Ctrl + U','Delete the whole line'],['Ctrl + W','Delete the previous word'],['Ctrl + L','Clear the screen'],['Option + ← / →','Move by word'],['Option + click','Move the cursor to the click'],['Cmd + K','Clear the screen and scrollback'],['Cmd + T / Cmd + N','New tab or new window'],['Drag a file in','Types its full path']]
+},
+lin:{
+  h1:'Linux terminal, command by command',doc:'Linux Command Reference',data:'#data-lin',
+  bar:`<div class="gtitle">you@linux: ~</div><div class="gbtns" aria-hidden="true"><span>&#8212;</span><span>&#9633;</span><span class="x">&#10005;</span></div>`,
+  prompt:'you@linux:~$ ',clear:'clear',start:'systemctl',legacyWhat:'replaced by modern tools',
+  welcome:'GNU/Linux command reference (bash). Type a command, or ',
+  notFound:w=>`${w}: command not found`,
+  sugg:['help','ls','grep','find','systemctl','journalctl','ip','apt'],
+  ph:'try ss, journalctl, find, help',fph:'Filter by name, switch or purpose, e.g. port, -r, firewall, apt',
+  lb:'Shell built-in',la:'Needs sudo',
+  hint:'<kbd>Enter</kbd> runs, <kbd>Tab</kbd> completes, <kbd>&uarr;</kbd><kbd>&darr;</kbd> history. <code>help</code> lists everything, <code>clear</code> clears. Options after a name are fine: <code>ls -la</code> still finds <code>ls</code>, and so do <code>man ls</code> and <code>ls --help</code>.',
+  opsl:'bash syntax for chaining, redirecting and expanding.',keysl:'In bash, in a typical Linux terminal such as GNOME Terminal or Konsole.',
+  cat:{files:['Files & folders','#3a96dd'],text:['Text & search','#2fb8b8'],disk:['Disks & storage','#c19c00'],sys:['System & systemd','#3b78ff'],proc:['Processes','#b4009e'],net:['Networking & firewall','#13a10e'],sec:['Users & permissions','#e74856'],pkg:['Packages','#e8912d'],shell:['Shell (bash) & scripting','#8a8a8a'],legacy:['Legacy: replaced tools','#a77ee0']},
+  fl:{b:['Built-in','Part of the bash shell itself'],a:['sudo','Needs root: put sudo in front'],d:['Deprecated','Still around but replaced by a newer tool'],r:['Recovery only','Only from a rescue environment'],l:['Legacy','No longer shipped by default']},
+  ops:[['&','Run in the background','./server &'],['&&','Run the next only if this one succeeds','make && sudo make install'],['||','Run the next only if this one fails','ping -c1 host || echo down'],[';','Run one after the other','cd /tmp; ls'],['|','Pipe output into the next command','ps aux | grep nginx'],['|&','Pipe output and errors together','make |& tee build.log'],['>','Send output to a file, overwriting it','ls > files.txt'],['>>','Append output to a file','echo hi >> log.txt'],['<','Feed a file in as input','sort < names.txt'],['2>','Send errors to a file','cmd 2> errors.txt'],['2>&1','Send errors where output goes','cmd > all.log 2>&1'],['&>','Output and errors to one file','cmd &> all.log'],['> /dev/null','Throw output away','cmd > /dev/null 2>&1'],['<<EOF','Here-document: several lines of input','cat <<EOF > notes.txt'],['<<<','Here-string: one string as input','wc -w <<< "a b c"'],['<( )','Process substitution: a command\'s output as a file','diff <(ls a) <(ls b)'],['$( )','Insert a command\'s output','echo "Kernel $(uname -r)"'],['$VAR, ${VAR:-x}','A variable, or a default if unset','echo ${EDITOR:-nano}'],['~','Your home folder','cd ~/Downloads'],['* ? [abc]','Wildcards: any characters, one character, one of a set','ls *.log'],['**/','Any depth of folders (after shopt -s globstar)','ls **/*.md'],['{a,b} {1..5}','Brace expansion','mkdir -p app/{src,tests}'],['!! !$','Last command, its last argument','sudo !!'],['\\ \' "','Escape one character, literal quotes, quotes that still expand $vars','cd My\\ Folder'],['$? $# $@ $1','Last exit code, argument count, all arguments, first argument','echo $?']],
+  keys:[['Tab','Complete names; press twice for a list'],['↑ / ↓','Previous or next command'],['Ctrl + R','Search history as you type'],['Ctrl + C','Stop the running command'],['Ctrl + D','End input; on an empty line, closes the shell'],['Ctrl + Z','Suspend the running command (fg resumes it)'],['Ctrl + A / Ctrl + E','Start or end of the line'],['Ctrl + U / Ctrl + K','Delete to the start / end of the line'],['Ctrl + W','Delete the previous word'],['Ctrl + L','Clear the screen'],['Alt + B / Alt + F','Move back or forward a word'],['Alt + .','Insert the last argument of the previous command'],['Ctrl + Shift + C / Ctrl + Shift + V','Copy and paste in the terminal window'],['Ctrl + Alt + T','Open a terminal (GNOME, Ubuntu)'],['Ctrl + Alt + F3','Switch to a text console (Ctrl + Alt + F1 or F2 goes back)']]
 }};
 
 const cache={};
@@ -5538,7 +7523,7 @@ $('#win').addEventListener('click',e=>{if(!e.target.closest('button,input')&&!St
 /* list */
 const active=new Set();const fq=$('#fq'),onlyB=$('#onlyB'),onlyA=$('#onlyA'),incL=$('#incL'),list=$('#list');
 const badges=c=>`<span class="bdg">${[...c.fl].map(k=>`<span class="b ${k}" title="${esc(P.fl[k][1])}">${esc(P.fl[k][0])}</span>`).join('')}</span>`;
-const row=c=>`<details class="cmd" id="c-${c.id}"><summary><code class="nm">${c.names.map(esc).join(' <span class="sep">/</span> ')}</code>${badges(c)}<span class="ds">${esc(c.desc)}</span></summary><div class="body"><div class="lbl">Syntax${c.syn.length>1?` (${c.syn.length} forms)`:''}</div><div class="syn">${c.syn.map(s=>`<code>${esc(s)}</code>`).join('')}</div>${c.opt.length?`<div class="lbl">Options (${c.opt.length})</div><dl class="opts">${c.opt.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${c.ex.length?`<div class="lbl">Examples</div><ul class="ex">${c.ex.map(([x,n])=>`<li><code>${esc(x)}</code><button class="cp" data-cp="${esc(x)}">Copy</button>${n?`<span class="nt">${esc(n)}</span>`:''}</li>`).join('')}</ul>`:''}${c.hist?`<p class="hist"><b>History.</b> ${esc(c.hist)}</p>`:''}<button class="run" data-show="${esc(c.names[0])}">Show in ${os==='mac'?'Terminal':'console'}</button></div></details>`;
+const row=c=>`<details class="cmd" id="c-${c.id}"><summary><code class="nm">${c.names.map(esc).join(' <span class="sep">/</span> ')}</code>${badges(c)}<span class="ds">${esc(c.desc)}</span></summary><div class="body"><div class="lbl">Syntax${c.syn.length>1?` (${c.syn.length} forms)`:''}</div><div class="syn">${c.syn.map(s=>`<code>${esc(s)}</code>`).join('')}</div>${c.opt.length?`<div class="lbl">Options (${c.opt.length})</div><dl class="opts">${c.opt.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${c.ex.length?`<div class="lbl">Examples</div><ul class="ex">${c.ex.map(([x,n])=>`<li><code>${esc(x)}</code><button class="cp" data-cp="${esc(x)}">Copy</button>${n?`<span class="nt">${esc(n)}</span>`:''}</li>`).join('')}</ul>`:''}${c.hist?`<p class="hist"><b>History.</b> ${esc(c.hist)}</p>`:''}<button class="run" data-show="${esc(c.names[0])}">Show in ${os==='win'?'console':'terminal'}</button></div></details>`;
 function chips(){
   $('#chips').innerHTML=`<button class="chip" data-cat="" aria-pressed="${!active.size}">All</button>`+Object.entries(P.cat).map(([k,[l,col]])=>`<button class="chip" style="--c:${col}" data-cat="${k}" aria-pressed="${active.has(k)}"><span class="dot"></span>${esc(l)} <span>${D.C.filter(c=>c.cat===k).length}</span></button>`).join('')}
 function render(){
@@ -5558,7 +7543,7 @@ list.addEventListener('click',async e=>{
   if(cp){let ok=false;try{await navigator.clipboard.writeText(cp.dataset.cp);ok=true}catch(_){try{const t=document.createElement('textarea');t.value=cp.dataset.cp;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
     cp.textContent=ok?'Copied':'Select it';setTimeout(()=>cp.textContent='Copy',1400);return}
   const sh=e.target.closest('[data-show]');
-  if(sh){run(sh.dataset.show+(os==='mac'?' --help':' /?'));$('#win').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})}});
+  if(sh){run(sh.dataset.show+(os==='win'?' /?':' --help'));$('#win').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})}});
 
 /* platform switch */
 function setOS(k){
@@ -5567,8 +7552,8 @@ function setOS(k){
   document.documentElement.dataset.os=k;document.title=P.doc;
   for(const b of document.querySelectorAll('.plat [role=tab]'))b.setAttribute('aria-selected',String(b.dataset.os===k));
   $('#h1').textContent=P.h1;
-  $('#lede').textContent=`${D.C.length} commands, including ${D.NLEG} legacy ones (${P.legacyWhat}), with every syntax form, ${D.NOPT.toLocaleString()} documented switches and when each command appeared or was removed. Type one into the ${k==='mac'?'Terminal':'console'}, or browse by group below.`;
-  $('#win').classList.toggle('mac',k==='mac');$('#bar').innerHTML=P.bar;$('#pr').textContent=P.prompt;
+  $('#lede').textContent=`${D.C.length} commands, including ${D.NLEG} legacy ones (${P.legacyWhat}), with every syntax form, ${D.NOPT.toLocaleString()} documented switches and when each command appeared or was removed. Type one into the ${k==='win'?'console':'terminal'}, or browse by group below.`;
+  $('#win').classList.toggle('mac',k==='mac');$('#win').classList.toggle('lin',k==='lin');$('#bar').innerHTML=P.bar;$('#pr').textContent=P.prompt;
   inp.placeholder=P.ph;fq.placeholder=P.fph;$('#lb').textContent=P.lb;$('#la').textContent=P.la;$('#hint').innerHTML=P.hint;
   $('#opsl').textContent=P.opsl;$('#keysl').textContent=P.keysl;
   $('#ops').innerHTML=P.ops.map(([a,b,c])=>`<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td><td><code>${esc(c)}</code></td></tr>`).join('');
@@ -5577,9 +7562,11 @@ function setOS(k){
   out.innerHTML='';hist=[];hi=0;inp.value='';
   print(`<div class="dim">${esc(P.welcome)}${lk('help')} for the full list.\n</div>`);run(P.start);suggest();
 }
-document.querySelector('.plat').addEventListener('click',e=>{const b=e.target.closest('[data-os]');if(!b||b.dataset.os===os)return;const h=b.dataset.os==='mac'?'#macos':'#windows';if(location.hash!==h){try{history.replaceState(null,'',h)}catch(_){location.hash=h}}setOS(b.dataset.os)});
-document.querySelector('.plat').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const t=document.querySelector(`.plat [data-os="${os==='win'?'mac':'win'}"]`);t.focus();t.click()});
-const fromHash=()=>location.hash==='#macos'?'mac':'win';
+const HASH={win:'#windows',mac:'#macos',lin:'#linux'};
+document.querySelector('.plat').addEventListener('click',e=>{const b=e.target.closest('[data-os]');if(!b||b.dataset.os===os)return;const h=HASH[b.dataset.os];if(location.hash!==h){try{history.replaceState(null,'',h)}catch(_){location.hash=h}}setOS(b.dataset.os)});
+const ORDER=['win','mac','lin'];
+document.querySelector('.plat').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const i=(ORDER.indexOf(os)+(e.key==='ArrowRight'?1:2))%3;const t=document.querySelector(`.plat [data-os="${ORDER[i]}"]`);t.focus();t.click()});
+const fromHash=()=>({'#macos':'mac','#linux':'lin'})[location.hash]||'win';
 addEventListener('hashchange',()=>{const k=fromHash();if(k!==os)setOS(k)});
 setOS(fromHash());
 }
