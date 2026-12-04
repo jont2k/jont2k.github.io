@@ -124,6 +124,32 @@ td:first-child code{font-weight:600;white-space:nowrap}
 .win.lin .out .h{color:#fce94f}.win.lin .out .x,.win.lin .lk{color:#8ae234}.win.lin .inl .pr,.win.lin .out .pr{color:#8ae234}
 @media(max-width:560px){.plat button{padding:8px 8px;font-size:13px;gap:6px}}
 @media(max-width:420px){.plat button svg,.plat button>span[aria-hidden]{display:none}}
+.hero{padding-bottom:18px}
+.split-band{padding-top:0}
+.split{--ph:clamp(520px,calc(100vh - 110px),900px);display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:20px;align-items:start}
+.side{height:var(--ph);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.side-top{padding:14px 14px 10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.side-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.side-h h2{font-size:20px;margin:0}
+.side #count{margin:0;font-size:13px;width:auto}
+.side input[type=search],.side select{width:100%;font:16px var(--sans);min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.side input:focus-visible,.side select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.tgs{display:flex;flex-wrap:wrap;gap:0 12px}.tgs .tg{min-height:36px;padding:4px 0;font-size:13px}.tgs .tg input{width:16px;height:16px}
+#list{flex:1;min-height:0;overflow-y:auto;padding:0 8px 12px;overscroll-behavior:contain}
+#list .grp{margin-top:4px}
+#list .grp h3{position:sticky;top:0;z-index:1;background:var(--panel);font-size:13px;font-weight:600;color:var(--mute);margin:0;padding:10px 8px 6px;gap:8px}
+#list .grp h3 .dot{width:9px;height:9px}
+.it{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:8px 10px;border-radius:8px;cursor:pointer;font:inherit;min-height:44px}
+.it:hover{background:var(--bg)}.it:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.it[aria-current]{background:color-mix(in srgb,var(--acc) 13%,transparent);box-shadow:inset 3px 0 0 var(--acc)}
+.it1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.it .nm{font-size:14px;font-weight:600}
+.it .ds{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.4;color:var(--mute);margin-top:2px}
+.it .b{font-size:11px;padding:0 5px}
+.term .win{display:flex;flex-direction:column;height:var(--ph)}
+.term .out{flex:1;height:auto;min-height:0}
+.term .hint{margin-top:10px}
+.cpx{font:12px var(--mono);background:#2a2a2a;color:#cfcfcf;border:1px solid #4a4a4a;border-radius:4px;padding:1px 7px;margin-left:6px;cursor:pointer;vertical-align:1px}
+.cpx:hover,.cpx:focus-visible{border-color:#8ab4f8;outline:none}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr);--ph:auto}.term{order:-1}.term .win{height:clamp(420px,72vh,700px)}.side{height:70vh;min-height:420px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band hero"><div class="wrap">
@@ -134,8 +160,25 @@ td:first-child code{font-weight:600;white-space:nowrap}
   <button role="tab" id="t-lin" data-os="lin" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 6l2.5 2L4 10M8 10.5h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Linux</button>
 </div>
 <h1 id="h1">Windows Command Prompt, command by command</h1>
-<p class="lede" id="lede">Type a command below to see every syntax form, every switch, real examples and its version history, or browse by group further down.</p>
+<p class="lede" id="lede">Pick a command from the list or type it into the console to see every syntax form, every switch, real examples and its version history.</p>
 
+</div></header>
+
+<main class="band split-band"><div class="wrap split">
+<aside class="side" aria-label="Command list">
+  <div class="side-top">
+    <div class="side-h"><h2>Commands</h2><span id="count"></span></div>
+    <input type="search" id="fq" aria-label="Filter commands">
+    <select id="grp" aria-label="Group"></select>
+    <div class="tgs">
+      <label class="tg"><input type="checkbox" id="onlyB"> <span id="lb"></span></label>
+      <label class="tg"><input type="checkbox" id="onlyA"> <span id="la"></span></label>
+      <label class="tg"><input type="checkbox" id="incL" checked> Legacy</label>
+    </div>
+  </div>
+  <div id="list"></div>
+</aside>
+<div class="term">
 <div class="win" id="win" aria-label="Interactive command line">
   <div class="bar" id="bar"></div>
   <div class="out" id="out" role="log" aria-live="polite"></div>
@@ -143,19 +186,7 @@ td:first-child code{font-weight:600;white-space:nowrap}
   <div class="sug" id="sug" aria-label="Suggestions"></div>
 </div>
 <p class="hint" id="hint"></p>
-</div></header>
-
-<main class="band" style="padding-top:12px"><div class="wrap">
-<h2>Browse all commands</h2>
-<div class="tools">
-  <input type="search" id="fq" aria-label="Filter commands">
-  <label class="tg"><input type="checkbox" id="onlyB"> <span id="lb"></span></label>
-  <label class="tg"><input type="checkbox" id="onlyA"> <span id="la"></span></label>
-  <label class="tg"><input type="checkbox" id="incL" checked> Include legacy</label>
-  <span id="count"></span>
 </div>
-<div class="chips" id="chips"></div>
-<div id="list"></div>
 </div></main>
 
 <section class="band" style="padding-top:8px"><div class="wrap cols">
@@ -7418,7 +7449,7 @@ win:{
   welcome:'Microsoft Windows command reference. Type a command, or ',
   notFound:w=>`'${w}' is not recognized as an internal or external command,\noperable program or batch file.`,
   sugg:['help','dir','ipconfig','robocopy','netstat','for','findstr','sfc'],
-  ph:'try robocopy, netstat, for, help',fph:'Filter by name, switch or purpose, e.g. port, /mir, hash, floppy',
+  ph:'try robocopy, netstat, for, help',fph:'Filter, e.g. port, /mir, hash',
   lb:'Built into cmd.exe',la:'Needs admin',
   hint:'<kbd>Enter</kbd> runs, <kbd>Tab</kbd> completes, <kbd>&uarr;</kbd><kbd>&darr;</kbd> history. <code>help</code> lists everything, <code>cls</code> clears. Options after a name are fine: <code>dir /s</code> still finds <code>dir</code>, and so do <code>help dir</code> and <code>dir /?</code>.',
   opsl:'These glue commands together. They work at the prompt and in batch files.',keysl:'In a real Command Prompt window.',
@@ -7434,7 +7465,7 @@ mac:{
   welcome:`Last login: ${new Date().toDateString()} on ttys000\nmacOS Terminal command reference. Type a command, or `,
   notFound:w=>`zsh: command not found: ${w}`,
   sugg:['help','ls','find','grep','defaults','lsof','diskutil','pmset'],
-  ph:'try lsof, defaults, diskutil, help',fph:'Filter by name, switch or purpose, e.g. port, -R, wi-fi, sleep',
+  ph:'try lsof, defaults, diskutil, help',fph:'Filter, e.g. port, -R, wi-fi',
   lb:'Shell built-in',la:'Needs sudo',
   hint:'<kbd>Enter</kbd> runs, <kbd>Tab</kbd> completes, <kbd>&uarr;</kbd><kbd>&darr;</kbd> history. <code>help</code> lists everything, <code>clear</code> clears. Options after a name are fine: <code>ls -la</code> still finds <code>ls</code>, and so do <code>man ls</code> and <code>ls --help</code>.',
   opsl:'zsh syntax for chaining, redirecting and expanding. Most of it works in bash too.',keysl:'In Terminal with the default zsh shell.',
@@ -7450,7 +7481,7 @@ lin:{
   welcome:'GNU/Linux command reference (bash). Type a command, or ',
   notFound:w=>`${w}: command not found`,
   sugg:['help','ls','grep','find','systemctl','journalctl','ip','apt'],
-  ph:'try ss, journalctl, find, help',fph:'Filter by name, switch or purpose, e.g. port, -r, firewall, apt',
+  ph:'try ss, journalctl, find, help',fph:'Filter, e.g. port, -r, firewall',
   lb:'Shell built-in',la:'Needs sudo',
   hint:'<kbd>Enter</kbd> runs, <kbd>Tab</kbd> completes, <kbd>&uarr;</kbd><kbd>&darr;</kbd> history. <code>help</code> lists everything, <code>clear</code> clears. Options after a name are fine: <code>ls -la</code> still finds <code>ls</code>, and so do <code>man ls</code> and <code>ls --help</code>.',
   opsl:'bash syntax for chaining, redirecting and expanding.',keysl:'In bash, in a typical Linux terminal such as GNOME Terminal or Konsole.',
@@ -7488,7 +7519,7 @@ const print=h=>{out.insertAdjacentHTML('beforeend',h);out.scrollTop=out.scrollHe
 const lk=n=>`<button class="lk" data-run="${esc(n)}">${esc(n)}</button>`;
 function card(c){
   const col=P.cat[c.cat][1];const f=[...c.fl].map(k=>P.fl[k][0]).join(' · ');
-  return `<div class="card"><div class="ttl"><b>${esc(c.names.join(' / ').toUpperCase())}</b>  <span style="color:${col}">■</span> ${esc(P.cat[c.cat][0])}${f?`  <span class="dim">[${esc(f)}]</span>`:''}</div><div>${esc(c.desc)}</div><div class="h">Syntax</div>${c.syn.map(s=>`<div class="i">${esc(s)}</div>`).join('')}${c.opt.length?`<div class="h">Options</div>${c.opt.map(([k,v])=>`<div class="i"><span class="x">${esc(k)}</span>${v?`<span class="n">${esc(v)}</span>`:''}</div>`).join('')}`:''}${c.ex.length?`<div class="h">Examples</div>${c.ex.map(([x,n])=>`<div class="i"><span class="x">${esc(x)}</span>${n?`<span class="n">↳ ${esc(n)}</span>`:''}</div>`).join('')}`:''}${c.hist?`<div class="h">History</div><div class="i dim">${esc(c.hist)}</div>`:''}</div>`}
+  return `<div class="card"><div class="ttl"><b>${esc(c.names.join(' / ').toUpperCase())}</b>  <span style="color:${col}">■</span> ${esc(P.cat[c.cat][0])}${f?`  <span class="dim">[${esc(f)}]</span>`:''}</div><div>${esc(c.desc)}</div><div class="h">Syntax</div>${c.syn.map(s=>`<div class="i">${esc(s)}</div>`).join('')}${c.opt.length?`<div class="h">Options</div>${c.opt.map(([k,v])=>`<div class="i"><span class="x">${esc(k)}</span>${v?`<span class="n">${esc(v)}</span>`:''}</div>`).join('')}`:''}${c.ex.length?`<div class="h">Examples</div>${c.ex.map(([x,n])=>`<div class="i"><span class="x">${esc(x)}</span> <button class="cpx" data-cp="${esc(x)}" aria-label="Copy ${esc(x)}">copy</button>${n?`<span class="n">↳ ${esc(n)}</span>`:''}</div>`).join('')}`:''}${c.hist?`<div class="h">History</div><div class="i dim">${esc(c.hist)}</div>`:''}</div>`}
 function helpList(){
   return `<div class="card"><div class="dim">Type a name or click one for its syntax, options and examples.</div>${Object.entries(P.cat).map(([k,[l,col]])=>`<div class="h"><span style="color:${col}">■</span> ${esc(l)}</div><div class="i">${D.C.filter(c=>c.cat===k).map(c=>lk(c.names[0])).join('  ')}</div>`).join('')}</div>`}
 function run(v){
@@ -7499,7 +7530,7 @@ function run(v){
   if(s==='help'||s==='/?'||s==='man'){print(helpList());return}
   s=s.replace(/^(help|man) /,'').replace(/ ?(\/\?|--help)$/,'');
   const c=resolve(s);
-  if(c){const top=out.lastElementChild;print(card(c));out.scrollTop=Math.max(0,top.offsetTop-10);return}
+  if(c){const top=out.lastElementChild;print(card(c));mark(c);out.scrollTop=Math.max(0,top.offsetTop-10);return}
   const w=s.split(' ')[0];
   let near=uniq(D.NAMES.filter(([n])=>n.includes(w)||w.includes(n.split(' ')[0])&&n.length>2).map(([n])=>n));
   if(!near.length)near=uniq(D.NAMES.map(([n])=>[n,lev(w,n)]).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]).map(x=>x[0]));
@@ -7517,33 +7548,40 @@ inp.addEventListener('keydown',e=>{
   else if(e.key==='ArrowDown'&&hist.length){e.preventDefault();hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||''}
   else if(e.key==='Tab'&&inp.value.trim()){const w=inp.value.trim().toLowerCase();const m=D.NAMES.map(x=>x[0]).filter(n=>n.startsWith(w)).sort()[0];if(m){e.preventDefault();inp.value=m+' ';suggest()}}});
 sug.addEventListener('click',e=>{const b=e.target.closest('[data-fill]');if(!b)return;run(b.dataset.fill);inp.value='';suggest()});
-out.addEventListener('click',e=>{const b=e.target.closest('[data-run]');if(b)run(b.dataset.run)});
+out.addEventListener('click',e=>{const cp=e.target.closest('.cpx');if(cp){copy(cp);return}const b=e.target.closest('[data-run]');if(b)run(b.dataset.run)});
 $('#win').addEventListener('click',e=>{if(!e.target.closest('button,input')&&!String(getSelection()))inp.focus({preventScroll:true})});
 
-/* list */
-const active=new Set();const fq=$('#fq'),onlyB=$('#onlyB'),onlyA=$('#onlyA'),incL=$('#incL'),list=$('#list');
-const badges=c=>`<span class="bdg">${[...c.fl].map(k=>`<span class="b ${k}" title="${esc(P.fl[k][1])}">${esc(P.fl[k][0])}</span>`).join('')}</span>`;
-const row=c=>`<details class="cmd" id="c-${c.id}"><summary><code class="nm">${c.names.map(esc).join(' <span class="sep">/</span> ')}</code>${badges(c)}<span class="ds">${esc(c.desc)}</span></summary><div class="body"><div class="lbl">Syntax${c.syn.length>1?` (${c.syn.length} forms)`:''}</div><div class="syn">${c.syn.map(s=>`<code>${esc(s)}</code>`).join('')}</div>${c.opt.length?`<div class="lbl">Options (${c.opt.length})</div><dl class="opts">${c.opt.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${c.ex.length?`<div class="lbl">Examples</div><ul class="ex">${c.ex.map(([x,n])=>`<li><code>${esc(x)}</code><button class="cp" data-cp="${esc(x)}">Copy</button>${n?`<span class="nt">${esc(n)}</span>`:''}</li>`).join('')}</ul>`:''}${c.hist?`<p class="hist"><b>History.</b> ${esc(c.hist)}</p>`:''}<button class="run" data-show="${esc(c.names[0])}">Show in ${os==='win'?'console':'terminal'}</button></div></details>`;
-function chips(){
-  $('#chips').innerHTML=`<button class="chip" data-cat="" aria-pressed="${!active.size}">All</button>`+Object.entries(P.cat).map(([k,[l,col]])=>`<button class="chip" style="--c:${col}" data-cat="${k}" aria-pressed="${active.has(k)}"><span class="dot"></span>${esc(l)} <span>${D.C.filter(c=>c.cat===k).length}</span></button>`).join('')}
+/* side list */
+let grp='';const fq=$('#fq'),onlyB=$('#onlyB'),onlyA=$('#onlyA'),incL=$('#incL'),list=$('#list'),gsel=$('#grp');
+const badges=c=>c.fl?`<span class="bdg">${[...c.fl].map(k=>`<span class="b ${k}" title="${esc(P.fl[k][1])}">${esc(P.fl[k][0])}</span>`).join('')}</span>`:'';
+const row=c=>`<button class="it" id="c-${c.id}" data-show="${esc(c.names[0])}"><span class="it1"><code class="nm">${c.names.map(esc).join('<span class="sep"> / </span>')}</code>${badges(c)}</span><span class="ds">${esc(c.desc)}</span></button>`;
+function groups(){
+  gsel.innerHTML=`<option value="">All groups (${D.C.length})</option>`+Object.entries(P.cat).map(([k,[l]])=>`<option value="${k}"${grp===k?' selected':''}>${esc(l)} (${D.C.filter(c=>c.cat===k).length})</option>`).join('')}
 function render(){
   const q=fq.value.trim().toLowerCase();let n=0;const parts=[];
   for(const k in P.cat){
-    if(active.size&&!active.has(k))continue;
-    if(k==='legacy'&&!incL.checked&&!active.has(k))continue;
+    if(grp&&grp!==k)continue;
+    if(k==='legacy'&&!incL.checked&&grp!==k)continue;
     const items=D.C.filter(c=>c.cat===k&&(!onlyB.checked||c.fl.includes('b'))&&(!onlyA.checked||c.fl.includes('a'))&&(!q||c.hay.includes(q)));
     if(!items.length)continue;n+=items.length;
     parts.push(`<section class="grp" style="--c:${P.cat[k][1]}"><h3><span class="dot"></span>${esc(P.cat[k][0])} <span class="ct">${items.length}</span></h3>${items.map(row).join('')}</section>`)}
   list.innerHTML=parts.join('')||'<p class="empty">No commands match. Try a shorter word, or clear the filters.</p>';
-  $('#count').textContent=`Showing ${n} of ${D.C.length}`}
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.cat;if(!k)active.clear();else active.has(k)?active.delete(k):active.add(k);chips();render()});
-fq.addEventListener('input',render);for(const x of [onlyB,onlyA,incL])x.addEventListener('change',render);
-list.addEventListener('click',async e=>{
-  const cp=e.target.closest('.cp');
-  if(cp){let ok=false;try{await navigator.clipboard.writeText(cp.dataset.cp);ok=true}catch(_){try{const t=document.createElement('textarea');t.value=cp.dataset.cp;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
-    cp.textContent=ok?'Copied':'Select it';setTimeout(()=>cp.textContent='Copy',1400);return}
-  const sh=e.target.closest('[data-show]');
-  if(sh){run(sh.dataset.show+(os==='win'?' /?':' --help'));$('#win').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})}});
+  $('#count').textContent=`${n} of ${D.C.length}`;
+  if(cur)mark(cur,false)}
+let cur=null;
+function mark(c,scroll=true){
+  cur=c;for(const x of list.querySelectorAll('[aria-current]'))x.removeAttribute('aria-current');
+  const el=document.getElementById('c-'+c.id);if(!el)return;el.setAttribute('aria-current','true');
+  if(scroll){const lt=list.getBoundingClientRect(),et=el.getBoundingClientRect();if(et.top<lt.top||et.bottom>lt.bottom)list.scrollTop+=et.top-lt.top-list.clientHeight/3}}
+gsel.addEventListener('change',()=>{grp=gsel.value;list.scrollTop=0;render()});
+fq.addEventListener('input',()=>{list.scrollTop=0;render()});for(const x of [onlyB,onlyA,incL])x.addEventListener('change',render);
+const narrow=matchMedia('(max-width:900px)');
+list.addEventListener('click',e=>{
+  const sh=e.target.closest('[data-show]');if(!sh)return;
+  run(sh.dataset.show+(os==='win'?' /?':' --help'));
+  if(narrow.matches)$('#win').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+async function copy(btn){let ok=false;try{await navigator.clipboard.writeText(btn.dataset.cp);ok=true}catch(_){try{const t=document.createElement('textarea');t.value=btn.dataset.cp;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}
+  const o=btn.textContent;btn.textContent=ok?'copied':'select it';setTimeout(()=>btn.textContent=o,1400)}
 
 /* platform switch */
 function setOS(k){
@@ -7552,13 +7590,13 @@ function setOS(k){
   document.documentElement.dataset.os=k;document.title=P.doc;
   for(const b of document.querySelectorAll('.plat [role=tab]'))b.setAttribute('aria-selected',String(b.dataset.os===k));
   $('#h1').textContent=P.h1;
-  $('#lede').textContent=`${D.C.length} commands, including ${D.NLEG} legacy ones (${P.legacyWhat}), with every syntax form, ${D.NOPT.toLocaleString()} documented switches and when each command appeared or was removed. Type one into the ${k==='win'?'console':'terminal'}, or browse by group below.`;
+  $('#lede').textContent=`${D.C.length} commands, including ${D.NLEG} legacy ones (${P.legacyWhat}), with every syntax form, ${D.NOPT.toLocaleString()} documented switches and when each command appeared or was removed. Pick one from the list or type it into the ${k==='win'?'console':'terminal'}.`;
   $('#win').classList.toggle('mac',k==='mac');$('#win').classList.toggle('lin',k==='lin');$('#bar').innerHTML=P.bar;$('#pr').textContent=P.prompt;
   inp.placeholder=P.ph;fq.placeholder=P.fph;$('#lb').textContent=P.lb;$('#la').textContent=P.la;$('#hint').innerHTML=P.hint;
   $('#opsl').textContent=P.opsl;$('#keysl').textContent=P.keysl;
   $('#ops').innerHTML=P.ops.map(([a,b,c])=>`<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td><td><code>${esc(c)}</code></td></tr>`).join('');
   $('#keys').innerHTML=P.keys.map(([a,b])=>`<tr><td>${a.split(' / ').map(kb).join(' / ')}</td><td>${esc(b)}</td></tr>`).join('');
-  active.clear();fq.value='';onlyB.checked=onlyA.checked=false;incL.checked=true;chips();render();
+  grp='';cur=null;fq.value='';onlyB.checked=onlyA.checked=false;incL.checked=true;groups();render();list.scrollTop=0;
   out.innerHTML='';hist=[];hi=0;inp.value='';
   print(`<div class="dim">${esc(P.welcome)}${lk('help')} for the full list.\n</div>`);run(P.start);suggest();
 }
