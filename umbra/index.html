@@ -3,44 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UMBRA – Outrun the Blackout</title>
-  <meta name="description" content="A dieselpunk melee roguelike platformer in Lua/LÖVE. Outrun the Blackout, parry what it throws at you, and take down five war machines.">
+  <title>UMBRA – Outrun the Gloom</title>
+  <meta name="description" content="A high-fantasy roguelike platformer in Lua/LÖVE. Outrun the Gloom with sword, bow or staff, parry what it throws at you, and slay five bosses.">
   <link rel="icon" href="../umbra.svg">
   <style>
-    @font-face { font-family: "Black Ops One"; src: url("fonts/BlackOpsOne-Regular.ttf") format("truetype"); font-display: swap; }
-    @font-face { font-family: "Barlow Condensed"; src: url("fonts/BarlowCondensed-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
-    @font-face { font-family: "Barlow Condensed"; src: url("fonts/BarlowCondensed-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+    @font-face { font-family: "Uncial Antiqua"; src: url("fonts/UncialAntiqua-Regular.ttf") format("truetype"); font-display: swap; }
+    @font-face { font-family: "Alegreya SC"; src: url("fonts/AlegreyaSC-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Alegreya Sans"; src: url("fonts/AlegreyaSans-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #121214 radial-gradient(ellipse at top, #3a2414 0%, #17140f 45%, #0d0d0f 80%); color: #e8e1d2; font: 500 19px/1.45 "Barlow Condensed", "Arial Narrow", sans-serif; }
+    body { margin: 0; background: #0e0d18 radial-gradient(ellipse at top, #3a2a52 0%, #181530 45%, #0b0a14 80%); color: #eee6d2; font: 500 18px/1.5 "Alegreya Sans", "Trebuchet MS", sans-serif; }
     header { max-width: 1280px; margin: 0 auto; padding: 18px 16px 10px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-    h1 { margin: 0; font: 400 34px/1 "Black Ops One", Impact, sans-serif; letter-spacing: 4px; color: #ffa83d; text-shadow: 0 2px 0 #000; }
-    .tag { color: #b9b1a2; letter-spacing: 1px; text-transform: uppercase; font-size: 16px; }
+    h1 { margin: 0; font: 400 38px/1 "Uncial Antiqua", Georgia, serif; letter-spacing: 3px; color: #ffd26b; text-shadow: 0 2px 0 #000, 0 0 18px rgba(255,190,90,.35); }
+    .tag { color: #c8bfd8; letter-spacing: 1px; font: 500 17px "Alegreya SC", Georgia, serif; }
     header nav { margin-left: auto; display: flex; gap: 16px; align-items: baseline; }
-    a { color: #ffa83d; text-decoration: none; }
+    a { color: #ffd26b; text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .stage { position: relative; width: 1280px; height: 720px; margin: 0 auto; background: #000; border: 3px solid #3a3b3f; outline: 2px solid #c99b4c; outline-offset: 2px; border-radius: 2px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.7); }
-    .stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 2; pointer-events: none;
-      background: repeating-linear-gradient(45deg, #f2b71f 0 10px, #111 10px 20px); opacity: .85; }
+    .stage { position: relative; width: 1280px; height: 720px; margin: 0 auto; background: #000; border: 3px solid #1c1a33; outline: 2px solid #e5b857; outline-offset: 3px; border-radius: 6px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.7), 0 0 60px rgba(150,100,255,.12); }
     canvas { display: block; }
     #canvas { visibility: hidden; position: absolute; top: 0; left: 0; }
     #loadingCanvas { position: absolute; top: 0; left: 0; }
     .info { max-width: 1280px; margin: 0 auto; padding: 22px 16px 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-    .info > div { background: linear-gradient(#2a2b2f, #1f2023); color: #e2dccf; border: 1px solid #0a0a0b; box-shadow: inset 0 0 0 4px #1f2023, inset 0 0 0 5px rgba(201,155,76,.65); padding: 18px 22px; border-radius: 3px; }
-    .info h2 { font: 400 17px/1.2 "Black Ops One", Impact, sans-serif; letter-spacing: 2px; color: #ffa83d; margin: 0 0 8px; text-transform: uppercase; }
+    .info > div { background: linear-gradient(#1d1b33, #14122a); color: #e8e0cf; border: 1px solid #07060e; box-shadow: inset 0 0 0 4px #17152d, inset 0 0 0 5px rgba(229,184,87,.7); padding: 18px 22px; border-radius: 6px; }
+    .info h2 { font: 400 20px/1.2 "Uncial Antiqua", Georgia, serif; letter-spacing: 1px; color: #ffd26b; margin: 0 0 8px; }
     .info p, .info ul { margin: 0; }
     .info ul { padding-left: 18px; }
-    .info a { color: #ffa83d; }
+    .info a { color: #ffd26b; }
     .info b { color: #fff; }
-    kbd { background: #111; border: 1px solid #555; border-bottom-width: 2px; border-radius: 3px; padding: 0 6px; font: 600 15px "Barlow Condensed", sans-serif; color: #ffd08a; }
-    button { background: #2a2b2f; color: #ffa83d; border: 1px solid #c99b4c; border-radius: 2px; padding: 3px 14px; cursor: pointer; font: 400 14px "Black Ops One", Impact, sans-serif; letter-spacing: 1px; }
-    button:hover { background: #3a3b3f; }
-    .narrow { display: none; max-width: 1280px; margin: 0 auto; padding: 10px 16px; color: #ff8a6a; }
+    kbd { background: #0d0c1a; border: 1px solid #5a5478; border-bottom-width: 2px; border-radius: 3px; padding: 0 6px; font: 500 15px "Alegreya Sans", sans-serif; color: #ffd98a; }
+    button { background: #1d1b33; color: #ffd26b; border: 1px solid #e5b857; border-radius: 4px; padding: 3px 14px; cursor: pointer; font: 500 15px "Alegreya SC", Georgia, serif; letter-spacing: 1px; }
+    button:hover { background: #2b2848; }
+    .narrow { display: none; max-width: 1280px; margin: 0 auto; padding: 10px 16px; color: #ff9a8a; }
     @media (max-width: 1300px) { .narrow { display: block; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>UMBRA</h1><span class="tag">The Blackout is coming. Outrun it.</span>
+    <h1>UMBRA</h1><span class="tag">The Gloom rises. Outrun it.</span>
     <nav>
       <button onclick="goFullScreen()">Fullscreen</button>
       <a href="umbra.love" download>Desktop download (.love)</a>
@@ -58,22 +56,22 @@
       <h2>Controls</h2>
       <ul>
         <li><kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd>/<kbd>Space</kbd> jump · <kbd>S</kbd> drop</li>
-        <li>Mouse aims · <b>Left click</b> strike (hold to combo)</li>
+        <li>Mouse aims · <b>Left click</b> strike or shoot (hold to combo)</li>
         <li><b>Right click</b> / <kbd>F</kbd> parry · <kbd>Shift</kbd> dodge roll</li>
-        <li><kbd>E</kbd> gadget · <kbd>Q</kbd> trade with the fence · <kbd>F3</kbd> show hitboxes · <kbd>Esc</kbd> pause</li>
+        <li><kbd>E</kbd> spell · <kbd>Q</kbd> trade with the merchant · <kbd>F3</kbd> show hitboxes · <kbd>Esc</kbd> pause</li>
       </ul>
     </div>
     <div>
-      <h2>Five Sectors</h2>
-      <p>Each Sector of Ironhaven rolls one of two settings: the Tenements or the Shell Quarter, the Undercity or the Sluice Works, the Foundry or the Mountain Battery, the Oil Canals or the Naval Yard, the Citadel or the Dynamo Hall. Each ends with a war machine: Bulwark Mk.&nbsp;IV, the Aeronaut, the Smelter, the Dredge and the Black Engine. Later Sectors field more foes and more kinds of them.</p>
+      <h2>Five chapters</h2>
+      <p>Each chapter rolls one of two settings: Thornwick Village or the Elven Ruins, the Barrow Deep or the Drowned Grotto, the Dwarven Forge or Frostpeak Pass, the Witchmarsh or Corsair Cove, the Lich's Citadel or the Astral Sanctum. Each ends with a boss: the Ironbound Knight, Morwen the Bone Witch, the Rune Golem, the Marsh Wyrm and the Hollow Sun.</p>
     </div>
     <div>
-      <h2>Close quarters</h2>
-      <p>Every attack is flagged in red before it lands. Parry on the hit to stun the attacker or send a shot back, then riposte for double damage. Roll through what you can't parry; running into a foe hurts. Riot troopers block from the front, so get behind them or break the shield with a hammer.</p>
+      <h2>Blade, bow or staff</h2>
+      <p>Six melee weapons, from a rapier to a dwarven warhammer, plus two ranged ones: a <b>Hunter's Longbow</b> whose arrows pierce and drop with distance (every 3rd shot a volley) and an <b>Ember Staff</b> whose 3rd cast is a bursting fireball. Every attack against you is flagged in red first. Parry to stun or reflect, roll through the rest.</p>
     </div>
     <div>
       <h2>Relics</h2>
-      <p>No stat boosts: relics change how you fight. A breech that swaps in a random weapon every 4th swing, an echo blade, Tesla arcs, thermite, mines dropped as you roll, a parry capacitor, a spare heart. Salvage them from workbenches and wrecked bosses, or buy them from the fence with scrip.</p>
+      <p>No stat boosts: relics change how you fight. A trickster's coin that swaps in a random weapon every 4th attack, a phantom blade, storm runes, an ember sigil, rune traps dropped as you roll, a phoenix feather. They work with arrows and firebolts too. Claim them at shrines and from fallen bosses, or buy them from the wandering merchant.</p>
     </div>
     <div>
       <h2>Co-op</h2>
@@ -89,14 +87,14 @@
     var loadingContext = document.getElementById('loadingCanvas').getContext('2d');
     function drawLoadingText(text) {
       var c = loadingContext.canvas;
-      loadingContext.fillStyle = "#0d0d0f";
+      loadingContext.fillStyle = "#0e0d18";
       loadingContext.fillRect(0, 0, c.width, c.height);
       loadingContext.textAlign = 'center';
-      loadingContext.fillStyle = "#ffa83d";
-      loadingContext.font = '72px "Black Ops One", Impact, sans-serif';
+      loadingContext.fillStyle = "#ffd26b";
+      loadingContext.font = '76px "Uncial Antiqua", Georgia, serif';
       loadingContext.fillText("UMBRA", c.width / 2, c.height / 2 - 30);
-      loadingContext.fillStyle = "#b9b1a2";
-      loadingContext.font = '600 22px "Barlow Condensed", sans-serif';
+      loadingContext.fillStyle = "#c8bfd8";
+      loadingContext.font = '500 22px "Alegreya SC", Georgia, serif';
       loadingContext.fillText(text, c.width / 2, c.height / 2 + 20);
     }
     window.onload = function () { window.focus(); };
